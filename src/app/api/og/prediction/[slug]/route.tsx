@@ -40,7 +40,8 @@ function Card({ p }: { p: Prediction | null }) {
   const status = p ? effectiveStatus(p) : "pending";
   const settled = p && isSettled(status) ? STATUS_STYLE[status as keyof typeof STATUS_STYLE] : null;
   const odds = p ? totalOdds(p) : null;
-  const rows = p ? p.selections.slice(0, 3) : [];
+  // A two-line title leaves room for two selection rows, not three.
+  const rows = p ? p.selections.slice(0, title.length > 64 ? 2 : 3) : [];
   const more = p ? p.selections.length - rows.length : 0;
   const codeUsable = Boolean(p?.booking?.code) && p !== null && isCodeCopyable(codeStatus(p));
 
@@ -166,7 +167,9 @@ function Card({ p }: { p: Prediction | null }) {
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = isPlausibleSlug(slug) ? await getPredictionBySlug(slug) : null;
+  // A CMS error falls back to the generic branded card (briefly cached
+  // below) rather than failing the image for every platform crawler.
+  const p = isPlausibleSlug(slug) ? await getPredictionBySlug(slug).catch(() => null) : null;
   const versioned = request.nextUrl.searchParams.has("v");
 
   return new ImageResponse(<Card p={p} />, {

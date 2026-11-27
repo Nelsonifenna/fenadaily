@@ -4,7 +4,7 @@ import { FeaturedPrediction } from "@/components/predictions/FeaturedPrediction"
 import { PredictionCard } from "@/components/predictions/PredictionCard";
 import { StatsSummary } from "@/components/predictions/StatsSummary";
 import { PredictionsEmpty, SectionTitle } from "@/components/predictions/ui";
-import { getAllPredictions } from "@/predictions/data";
+import { getAllPredictionsStrict as getAllPredictions } from "@/predictions/data";
 import { TODAY_GROUPS, computeStats, dayKey, effectiveStatus, isForDay, pickFeatured } from "@/predictions/logic";
 import { breadcrumbSchema, hubMetadata } from "@/predictions/page-meta";
 import { SITE_URL } from "@/predictions/urls";

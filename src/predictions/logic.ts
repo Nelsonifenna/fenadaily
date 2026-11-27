@@ -147,16 +147,18 @@ export function codeStatus(p: Prediction, now: Date = new Date()): CodeStatus {
   if (b.expires && b.expires < dayKey(now)) return "expired";
   // Once the prediction is settled the code can no longer be placed.
   if (isSettled(effectiveStatus(p))) return "expired";
-  if (lastKickoffPassed(p, now)) return "expired";
+  // Bookmakers drop matches that have started from a booking code, so once
+  // the first match kicks off the code no longer loads the full ticket.
+  if (firstKickoffPassed(p, now)) return "expired";
   if (b.declaredStatus === "active") return "active";
   return "unverified";
 }
 
-function lastKickoffPassed(p: Prediction, now: Date): boolean {
-  const kickoffs = p.selections.map((s) => s.kickoff).filter((k): k is string => Boolean(k));
-  if (kickoffs.length !== p.selections.length || kickoffs.length === 0) return false;
-  const last = Math.max(...kickoffs.map((k) => new Date(k).getTime()));
-  return Number.isFinite(last) && last < now.getTime();
+function firstKickoffPassed(p: Prediction, now: Date): boolean {
+  const times = p.selections
+    .map((s) => (s.kickoff ? new Date(s.kickoff).getTime() : NaN))
+    .filter((t) => Number.isFinite(t));
+  return times.length > 0 && Math.min(...times) <= now.getTime();
 }
 
 /** Whether a visitor can usefully copy the code. */

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ListingPage } from "@/components/predictions/ListingPage";
-import { getAllPredictions } from "@/predictions/data";
+import { getAllPredictionsStrict as getAllPredictions } from "@/predictions/data";
 import { isAccumulator } from "@/predictions/logic";
 import { hubMetadata } from "@/predictions/page-meta";
 

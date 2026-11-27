@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import { PredictionCard } from "@/components/predictions/PredictionCard";
 import { PredictionsEmpty } from "@/components/predictions/ui";
-import { getAllPredictions } from "@/predictions/data";
+import { getAllPredictionsStrict as getAllPredictions } from "@/predictions/data";
 import {
   OUTCOME_LABELS,
   effectiveStatus,

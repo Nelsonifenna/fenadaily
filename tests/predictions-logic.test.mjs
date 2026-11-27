@@ -178,3 +178,85 @@ test("slug guard rejects path tricks", () => {
   assert.equal(isPlausibleSlug("a/b"), false);
   assert.equal(isPlausibleSlug(""), false);
 });
+
+// ── Settlement edge cases (pre-deployment audit) ────────────────────────────
+
+const legs = (...statuses) => statuses.map((status) => sel({ status }));
+
+test("settlement: accumulator edge cases", () => {
+  assert.equal(deriveFromSelections(legs("void", "void", "void")), "void", "all void → void, never won");
+  assert.equal(deriveFromSelections(legs("won", "void")), "won", "win + void → won");
+  assert.equal(deriveFromSelections(legs("lost", "void", "void")), "lost", "loss + voids → lost");
+  assert.equal(deriveFromSelections(legs("won", "pending")), "pending", "win + pending → pending");
+  assert.equal(deriveFromSelections(legs("lost", "pending")), "lost", "a loss settles it even with legs open");
+  assert.equal(deriveFromSelections(legs("void", "pending")), "pending", "void + pending → pending");
+  assert.equal(deriveFromSelections(legs("won", "won", "won")), "won");
+  assert.equal(deriveFromSelections(legs("won", "postponed")), "pending", "postponed leg keeps the ticket open");
+  assert.equal(deriveFromSelections([]), "pending", "no selections → pending");
+});
+
+test("settlement: missing results stay pending", () => {
+  // Score typed but leg result not set → still pending (result, not score, decides).
+  assert.equal(deriveFromSelections([sel({ result: "2-1", status: "pending" })]), "pending");
+  // Leg with no result and no score.
+  assert.equal(deriveFromSelections([sel({ result: "" })]), "pending");
+});
+
+test("settlement: singles", () => {
+  for (const s of ["won", "lost", "void", "pending"]) {
+    assert.equal(effectiveStatus(pred({ type: "single", selections: legs(s) })), s);
+  }
+  assert.equal(effectiveStatus(pred({ type: "single", selections: legs("postponed") })), "pending");
+});
+
+test("settlement: manual override precedence", () => {
+  // Explicit editor result beats the legs, in both directions.
+  assert.equal(effectiveStatus(pred({ declaredStatus: "won", selections: legs("lost", "won") })), "won");
+  assert.equal(effectiveStatus(pred({ declaredStatus: "lost", selections: legs("won", "won") })), "lost");
+  assert.equal(effectiveStatus(pred({ declaredStatus: "void", selections: legs("won") })), "void");
+  assert.equal(effectiveStatus(pred({ declaredStatus: "postponed", selections: legs("pending") })), "postponed");
+  // "pending" is the absence of an override → legs decide.
+  assert.equal(effectiveStatus(pred({ declaredStatus: "pending", selections: legs("won", "won") })), "won");
+  assert.equal(effectiveStatus(pred({ declaredStatus: "pending", selections: [] })), "pending");
+});
+
+test("settlement: all-void tickets never count as wins in stats", () => {
+  const list = [];
+  for (let i = 0; i < 10; i++) list.push(pred({ slug: `v${i}`, selections: legs("void", "void"), stake: 1, declaredTotalOdds: 3 }));
+  const s = computeStats(list);
+  assert.equal(s.void, 10);
+  assert.equal(s.won, 0);
+  assert.equal(s.decided, 0);
+  assert.equal(s.winRate, null);
+  assert.equal(s.profit, null);
+});
+
+test("settlement: win + void pays only the remaining legs", () => {
+  const p = pred({ declaredTotalOdds: 3.6, stake: 1, selections: [sel({ odds: 1.8, status: "won" }), sel({ odds: 2.0, status: "void" })] });
+  assert.equal(effectiveStatus(p), "won");
+  assert.equal(settlementOdds(p), 1.8);
+});
+
+test("booking code: expires at the first kickoff, never shown active afterwards", () => {
+  const booking = { code: "AbC123", bookmaker: "SportyBet", bookmakerUrl: "", declaredStatus: "active", expires: null };
+  const p = pred({
+    booking,
+    selections: [sel({ kickoff: "2026-11-28T15:00:00+01:00" }), sel({ kickoff: "2026-11-28T20:00:00+01:00" })],
+  });
+  assert.equal(codeStatus(p, new Date("2026-11-28T13:59:00Z")), "active", "before first kickoff");
+  assert.equal(codeStatus(p, new Date("2026-11-28T14:00:00Z")), "expired", "at first kickoff");
+  assert.equal(codeStatus(p, new Date("2026-11-28T16:00:00Z")), "expired", "between kickoffs");
+  // Unknown kickoffs on some legs: any known kickoff that has passed expires it.
+  const partial = pred({ booking, selections: [sel({ kickoff: null }), sel({ kickoff: "2026-11-28T15:00:00+01:00" })] });
+  assert.equal(codeStatus(partial, new Date("2026-11-28T16:00:00Z")), "expired");
+  // No kickoffs at all + not settled + not expired → editor's status stands.
+  assert.equal(codeStatus(pred({ booking, selections: [sel({ kickoff: null })] }), new Date("2030-01-01")), "active");
+  // Default (no declared status) is never "active".
+  assert.equal(codeStatus(pred({ booking: { ...booking, declaredStatus: null }, selections: [sel({ kickoff: null })] })), "unverified");
+  // Settled → expired even if the editor left it marked active.
+  assert.equal(codeStatus(pred({ booking, declaredStatus: "lost", selections: [sel({ kickoff: null })] })), "expired");
+  // Expiry date is inclusive of that day (Lagos time).
+  const dated = pred({ booking: { ...booking, expires: "2026-11-28" }, selections: [sel({ kickoff: null })] });
+  assert.equal(codeStatus(dated, new Date("2026-11-28T22:30:00Z")), "active", "23:30 WAT on the expiry day");
+  assert.equal(codeStatus(dated, new Date("2026-11-28T23:30:00Z")), "expired", "00:30 WAT the next day");
+});

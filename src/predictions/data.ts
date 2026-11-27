@@ -6,6 +6,7 @@
 // rather than a 500.
 
 import { cache } from "react";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import {
   WP_API,
   wpFetch,
@@ -174,7 +175,17 @@ function mapPrediction(raw: RawPrediction): Prediction {
 
 function isRawPrediction(v: unknown): v is RawPrediction {
   const r = v as RawPrediction;
-  return Boolean(r) && typeof r.id === "number" && typeof r.slug === "string" && r.slug.length > 0 && typeof r.date_gmt === "string";
+  return (
+    Boolean(r) &&
+    typeof r.id === "number" &&
+    typeof r.slug === "string" &&
+    r.slug.length > 0 &&
+    typeof r.date_gmt === "string" &&
+    // The plugin withholds `fd` (returns null) for anything that isn't a
+    // plain public prediction, e.g. password-protected ones.
+    typeof r.fd === "object" &&
+    r.fd !== null
+  );
 }
 
 // ── Fetching ─────────────────────────────────────────────────────────────────
@@ -182,20 +193,31 @@ function isRawPrediction(v: unknown): v is RawPrediction {
 const FETCH_OPTS: RequestInit = { next: { revalidate: PREDICTIONS_REVALIDATE, tags: [PREDICTIONS_TAG] } };
 
 /**
- * Every published prediction, newest first (without analysis HTML). One
- * cached request per 100 items; deduplicated per render with React cache().
+ * Thrown when the CMS can't be reached or returns an error. Prediction pages
+ * let it propagate on purpose: during ISR regeneration Next.js then keeps
+ * serving the last good version of the page, instead of caching an empty,
+ * noindexed hub or a 404 for a prediction that people are sharing.
  */
-export const getAllPredictions = cache(async (): Promise<Prediction[]> => {
+export class PredictionsUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PredictionsUnavailableError";
+  }
+}
+
+type ListResult = { items: Prediction[]; ok: boolean };
+
+const fetchList = cache(async (): Promise<ListResult> => {
   const base = `${ENDPOINT}?per_page=100&orderby=date&order=desc&_embed=wp:featuredmedia&_fields=${LIST_FIELDS}`;
   try {
     const first = await wpFetch(`${base}&page=1`, FETCH_OPTS);
     if (first.status === 404) {
       // Plugin not installed/activated yet — an expected state, not an error.
-      return [];
+      return { items: [], ok: true };
     }
     if (!first.ok) {
       console.error(`[predictions] list failed — ${first.status} ${first.statusText}`);
-      return [];
+      return { items: [], ok: false };
     }
     const items: unknown[] = [];
     const page1 = await first.json();
@@ -207,33 +229,69 @@ export const getAllPredictions = cache(async (): Promise<Prediction[]> => {
         Array.from({ length: totalPages - 1 }, (_, i) => wpFetch(`${base}&page=${i + 2}`, FETCH_OPTS))
       );
       for (const res of rest) {
-        if (!res.ok) continue;
+        // A missing page would silently drop predictions from the results
+        // history and skew the track record — treat it as a failed fetch.
+        if (!res.ok) {
+          console.error(`[predictions] list page failed — ${res.status} ${res.statusText}`);
+          return { items: [], ok: false };
+        }
         const page = await res.json();
         if (Array.isArray(page)) items.push(...page);
       }
     }
-    return items.filter(isRawPrediction).map(mapPrediction);
+    return { items: items.filter(isRawPrediction).map(mapPrediction), ok: true };
   } catch (err) {
     console.error("[predictions] list fetch error:", err);
-    return [];
+    return { items: [], ok: false };
   }
 });
 
+/**
+ * Every published prediction, newest first (without analysis HTML).
+ * Lenient: returns [] when the CMS is unavailable. For secondary surfaces
+ * (homepage/football strips, related predictions, sitemap) that must never
+ * fail because of predictions.
+ */
+export async function getAllPredictions(): Promise<Prediction[]> {
+  return (await fetchList()).items;
+}
+
+/**
+ * Same list, but throws PredictionsUnavailableError when the CMS is
+ * unavailable. For the Predictions pages themselves — see the error class.
+ */
+export async function getAllPredictionsStrict(): Promise<Prediction[]> {
+  const r = await fetchList();
+  // Never fail `next build` (and so a deploy) because the CMS blipped: the
+  // pre-rendered page is replaced by ISR/the publish webhook shortly after.
+  if (!r.ok && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
+    throw new PredictionsUnavailableError("Predictions list unavailable");
+  }
+  return r.items;
+}
+
+/**
+ * One published prediction. Returns null only when WordPress says it doesn't
+ * exist (so the page 404s); throws on CMS/network errors (so ISR keeps the
+ * last good page rather than caching a 404).
+ */
 export const getPredictionBySlug = cache(async (slug: string): Promise<Prediction | null> => {
   const url = `${ENDPOINT}?slug=${encodeURIComponent(slug)}&_embed=wp:featuredmedia`;
+  let res: Response;
   try {
-    const res = await wpFetch(url, FETCH_OPTS);
-    if (!res.ok) {
-      if (res.status !== 404) console.error(`[predictions] getPredictionBySlug("${slug}") — ${res.status}`);
-      return null;
-    }
-    const data = await res.json();
-    if (!Array.isArray(data) || !isRawPrediction(data[0])) return null;
-    return mapPrediction(data[0]);
+    res = await wpFetch(url, FETCH_OPTS);
   } catch (err) {
     console.error(`[predictions] getPredictionBySlug("${slug}") fetch error:`, err);
-    return null;
+    throw new PredictionsUnavailableError(`Prediction "${slug}" unavailable`);
   }
+  if (res.status === 404) return null; // plugin not active → nothing exists
+  if (!res.ok) {
+    console.error(`[predictions] getPredictionBySlug("${slug}") — ${res.status}`);
+    throw new PredictionsUnavailableError(`Prediction "${slug}" unavailable (${res.status})`);
+  }
+  const data = await res.json().catch(() => null);
+  if (!Array.isArray(data) || !isRawPrediction(data[0])) return null;
+  return mapPrediction(data[0]);
 });
 
 /**

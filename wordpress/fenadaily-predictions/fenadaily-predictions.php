@@ -158,19 +158,24 @@ add_filter('wp_post_revision_meta_keys', function ($keys, $post_type) {
 
 // ── Sanitizers ───────────────────────────────────────────────────────────────
 
+/** Request values arrive as strings; anything else (arrays, objects) is rejected. */
+function fdp_scalar($value) {
+	return is_scalar($value) ? (string) $value : '';
+}
+
 function fdp_text($value, $max = 200) {
-	$value = sanitize_text_field(wp_unslash((string) $value));
+	$value = sanitize_text_field(wp_unslash(fdp_scalar($value)));
 	return function_exists('mb_substr') ? mb_substr($value, 0, $max) : substr($value, 0, $max);
 }
 
 function fdp_choice($value, $choices, $default) {
-	$value = (string) $value;
+	$value = fdp_scalar($value);
 	return array_key_exists($value, $choices) ? $value : $default;
 }
 
-/** Decimal odds, 1.01–1000, as a normalized string ('' when absent/invalid). */
+/** Decimal odds, 1.01–100000, as a normalized string ('' when absent/invalid). */
 function fdp_odds($value) {
-	$value = str_replace(',', '.', trim((string) $value));
+	$value = str_replace(',', '.', trim(fdp_scalar($value)));
 	if ($value === '' || !is_numeric($value)) {
 		return '';
 	}
@@ -182,27 +187,35 @@ function fdp_odds($value) {
 }
 
 function fdp_url($value) {
-	$value = esc_url_raw(trim((string) $value), array('https', 'http'));
+	$value = esc_url_raw(trim(wp_unslash(fdp_scalar($value))), array('https', 'http'));
 	return $value ? $value : '';
 }
 
+/** The website URL receives the revalidate secret, so it must be HTTPS. */
+function fdp_https_url($value) {
+	$value = esc_url_raw(trim(wp_unslash(fdp_scalar($value))), array('https'));
+	return $value ? untrailingslashit($value) : 'https://www.fenadaily.com';
+}
+
 function fdp_date($value) {
-	$value = trim((string) $value);
-	return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : '';
+	$value = trim(fdp_scalar($value));
+	if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+		return '';
+	}
+	return checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $value : '';
 }
 
 /** datetime-local value ("2026-11-28T15:00") in FDP_TIMEZONE → ISO 8601 with offset. */
 function fdp_kickoff_to_iso($value) {
-	$value = trim((string) $value);
-	if ($value === '') {
+	$value = trim(fdp_scalar($value));
+	// Only accept the datetime-local format; DateTime() would otherwise
+	// accept free text such as "now" or "+1 week".
+	if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/', $value)) {
 		return '';
 	}
-	try {
-		$dt = new DateTime($value, new DateTimeZone(FDP_TIMEZONE));
-		return $dt->format('c');
-	} catch (Exception $e) {
-		return '';
-	}
+	// "!" resets fields not in the format (otherwise seconds = current time).
+	$dt = DateTime::createFromFormat(strlen($value) === 16 ? '!Y-m-d\TH:i' : '!Y-m-d\TH:i:s', $value, new DateTimeZone(FDP_TIMEZONE));
+	return $dt ? $dt->format('c') : '';
 }
 
 /** ISO 8601 → datetime-local value in FDP_TIMEZONE (for the edit form). */
@@ -219,10 +232,9 @@ function fdp_iso_to_kickoff($iso) {
 	}
 }
 
-/** Booking codes: letters, digits, dash and underscore only. */
+/** Booking codes: letters, digits, dash and underscore only. Case is kept as typed. */
 function fdp_code($value) {
-	$value = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', (string) $value));
-	return substr($value, 0, 40);
+	return substr(preg_replace('/[^A-Za-z0-9_-]/', '', fdp_scalar($value)), 0, 40);
 }
 
 function fdp_get_selections($post_id) {
@@ -416,7 +428,7 @@ add_action('save_post_' . FDP_POST_TYPE, function ($post_id, $post) {
 	update_post_meta($post_id, '_fd_acca_kind', fdp_choice($p['fdp_acca_kind'] ?? '', fdp_acca_kinds(), ''));
 	update_post_meta($post_id, '_fd_featured', !empty($p['fdp_featured']) ? '1' : '');
 	update_post_meta($post_id, '_fd_total_odds', fdp_odds($p['fdp_total_odds'] ?? ''));
-	$stake = str_replace(',', '.', trim((string) ($p['fdp_stake'] ?? '')));
+	$stake = str_replace(',', '.', trim(fdp_scalar($p['fdp_stake'] ?? '')));
 	update_post_meta($post_id, '_fd_stake', (is_numeric($stake) && (float) $stake > 0 && (float) $stake <= 1000) ? (string) (float) $stake : '');
 	update_post_meta($post_id, '_fd_confidence', fdp_choice($p['fdp_confidence'] ?? '', array('' => '', '1' => '', '2' => '', '3' => '', '4' => '', '5' => ''), ''));
 	update_post_meta($post_id, '_fd_risk_note', fdp_text($p['fdp_risk_note'] ?? '', 400));
@@ -472,10 +484,34 @@ add_action('save_post_' . FDP_POST_TYPE, function ($post_id, $post) {
 
 // ── Read-only REST field ─────────────────────────────────────────────────────
 
+// Password-protected predictions are not public: leave them out of REST
+// listings for anyone who can't edit predictions.
+add_filter('rest_' . FDP_POST_TYPE . '_query', function ($args) {
+	if (!current_user_can('edit_posts')) {
+		$args['has_password'] = false;
+	}
+	return $args;
+});
+
+// The endpoint is a data source for the website, which caches it itself.
+// Stop LiteSpeed Cache from serving a stale copy after an edit/unpublish.
+add_filter('rest_pre_dispatch', function ($result, $server, $request) {
+	if (strpos($request->get_route(), '/wp/v2/predictions') === 0) {
+		do_action('litespeed_control_set_nocache', 'FenaDaily predictions API');
+	}
+	return $result;
+}, 10, 3);
+
 add_action('rest_api_init', function () {
 	register_rest_field(FDP_POST_TYPE, 'fd', array(
 		'get_callback' => function ($obj) {
 			$id  = (int) $obj['id'];
+			$post = get_post($id);
+			// Withhold selections and booking codes unless the prediction is a
+			// plain published one (or the requester can edit it).
+			if (!$post || (!current_user_can('edit_post', $id) && ($post->post_status !== 'publish' || $post->post_password !== ''))) {
+				return null;
+			}
 			$log = json_decode((string) get_post_meta($id, '_fd_status_log', true), true);
 			return array(
 				'version'      => FDP_VERSION,
@@ -570,7 +606,8 @@ add_filter('post_row_actions', function ($actions, $post) {
 
 function fdp_frontend_url() {
 	$url = defined('FENADAILY_FRONTEND_URL') ? FENADAILY_FRONTEND_URL : get_option('fdp_frontend_url', 'https://www.fenadaily.com');
-	return untrailingslashit($url ? $url : 'https://www.fenadaily.com');
+	$url = untrailingslashit($url ? $url : 'https://www.fenadaily.com');
+	return strpos($url, 'https://') === 0 ? $url : 'https://www.fenadaily.com';
 }
 
 function fdp_revalidate_secret() {
@@ -582,7 +619,7 @@ add_action('admin_menu', function () {
 });
 
 add_action('admin_init', function () {
-	register_setting('fdp_settings', 'fdp_frontend_url', array('type' => 'string', 'sanitize_callback' => 'fdp_url', 'default' => 'https://www.fenadaily.com'));
+	register_setting('fdp_settings', 'fdp_frontend_url', array('type' => 'string', 'sanitize_callback' => 'fdp_https_url', 'default' => 'https://www.fenadaily.com'));
 	register_setting('fdp_settings', 'fdp_revalidate_secret', array('type' => 'string', 'sanitize_callback' => function ($v) { return preg_replace('/[^A-Za-z0-9_-]/', '', (string) $v); }));
 });
 
@@ -618,7 +655,7 @@ function fdp_ping_frontend($post) {
 		'timeout'  => 5,
 		'blocking' => false,
 		'headers'  => array('Content-Type' => 'application/json', 'x-revalidate-secret' => $secret),
-		'body'     => wp_json_encode(array('type' => 'prediction', 'slug' => $post->post_name)),
+		'body'     => wp_json_encode(array('type' => 'prediction', 'slug' => preg_replace('/__trashed(-\d+)?$/', '', $post->post_name))),
 	));
 }
 
@@ -636,3 +673,10 @@ add_action('transition_post_status', function ($new_status, $old_status, $post) 
 		fdp_ping_frontend($post);
 	}
 }, 10, 3);
+
+// Deleted permanently while still published (skipping the trash).
+add_action('deleted_post', function ($post_id, $post) {
+	if ($post && $post->post_type === FDP_POST_TYPE && $post->post_status === 'publish') {
+		fdp_ping_frontend($post);
+	}
+}, 10, 2);
