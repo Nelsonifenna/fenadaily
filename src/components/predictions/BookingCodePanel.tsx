@@ -17,8 +17,8 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
 
   if (!b || status === "not-provided") {
     return (
-      <section id="booking-code" aria-labelledby="booking-code-h" className="scroll-mt-28 rounded-2xl border border-white/10 bg-zinc-950/70 p-5 sm:p-6">
-        <h2 id="booking-code-h" className="text-xs font-semibold uppercase tracking-[0.35em] text-amber-300">Booking code</h2>
+      <section id="booking-code" aria-labelledby="booking-code-h" className="scroll-mt-28 rounded-md border border-rule bg-white/[0.02] p-5 sm:p-6">
+        <h2 id="booking-code-h" className="kicker">Booking code</h2>
         <p className="mt-3 text-sm text-zinc-400">No booking code was provided for this prediction. The selections are listed above.</p>
       </section>
     );
@@ -30,10 +30,10 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
     <section
       id="booking-code"
       aria-labelledby="booking-code-h"
-      className="scroll-mt-28 rounded-2xl border border-amber-400/25 bg-[linear-gradient(135deg,rgba(251,191,36,0.07),rgba(9,9,11,0.85)_55%)] p-5 sm:p-6"
+      className="scroll-mt-28 rounded-md border border-amber-400/25 p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="booking-code-h" className="text-xs font-semibold uppercase tracking-[0.35em] text-amber-300">
+        <h2 id="booking-code-h" className="kicker">
           {b.bookmaker ? `${b.bookmaker} booking code` : "Booking code"}
         </h2>
         <CodeStatusBadge status={status} />

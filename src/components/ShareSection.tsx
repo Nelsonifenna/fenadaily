@@ -57,7 +57,7 @@ export const CheckIcon = () => (
 );
 
 const BUTTON_CLASS =
-  'inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900/60 px-4 py-2 text-sm font-medium text-zinc-200 transition-all duration-200 hover:border-amber-400/50 hover:bg-amber-400 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 active:scale-95';
+  'inline-flex min-h-10 items-center gap-2 rounded-md border border-rule-strong px-3 py-2 text-[0.8125rem] font-medium text-zinc-300 transition-colors duration-150 hover:border-zinc-400 hover:text-white';
 
 export function ShareSection({ title, url }: ShareSectionProps) {
   const [copied, setCopied] = useState(false);
@@ -120,11 +120,9 @@ export function ShareSection({ title, url }: ShareSectionProps) {
   }
 
   return (
-    <section aria-label="Share this article" className="mt-8 border-t border-white/10 pt-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.35em] text-amber-300">
-        Share this article
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2 sm:gap-3">
+    <section aria-label="Share this article" className="mt-10 border-t border-rule pt-6">
+      <p className="text-sm font-semibold text-white">Share this article</p>
+      <div className="mt-3 flex flex-wrap gap-2">
         {shareLinks.map(({ name, href, icon, label }) => (
           <a
             key={name}
@@ -147,7 +145,7 @@ export function ShareSection({ title, url }: ShareSectionProps) {
           className={BUTTON_CLASS}
         >
           {copied ? <CheckIcon /> : <CopyLinkIcon />}
-          <span>{copied ? 'Link copied successfully' : 'Copy Link'}</span>
+          <span>{copied ? 'Link copied' : 'Copy link'}</span>
         </button>
       </div>
     </section>

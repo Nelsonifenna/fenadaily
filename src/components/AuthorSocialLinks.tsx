@@ -61,7 +61,7 @@ export function AuthorSocialLinks({
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}
             aria-label={`${authorName} on ${label}`}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-300 transition-all duration-150 hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-rule bg-white/5 text-zinc-300 transition-all duration-150 hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
           >
             <Icon />
           </a>

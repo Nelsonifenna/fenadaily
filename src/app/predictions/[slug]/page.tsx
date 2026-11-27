@@ -138,7 +138,7 @@ export default async function PredictionPage({ params }: Params) {
 
       <article className="space-y-6">
         {/* ── Header ── */}
-        <header className="rounded-2xl border border-white/10 bg-zinc-950/85 p-5 shadow-2xl shadow-black/30 sm:rounded-[28px] sm:p-8 md:p-10">
+        <header className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-8 md:p-10">
           <div className="flex flex-wrap items-center gap-2">
             <TypePill label={typeLabel(p)} />
             <OutcomeBadge status={status} size="md" />
@@ -146,7 +146,7 @@ export default async function PredictionPage({ params }: Params) {
           <h1 className="mt-4 text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl md:text-4xl">{p.title}</h1>
           {p.excerpt && <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-300 sm:text-lg">{p.excerpt}</p>}
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-white/10 py-3 text-sm text-zinc-300">
+          <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-rule py-3 text-sm text-zinc-300">
             <AuthorByline authorName={author.name} authorSlug={author.slug} />
             <span className="text-zinc-600">·</span>
             <span>
@@ -163,22 +163,22 @@ export default async function PredictionPage({ params }: Params) {
           </div>
 
           <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
+            <div className="rounded-md bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
               <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Match date</dt>
               <dd className="mt-1 text-sm font-semibold text-white"><time dateTime={matchDate(p)}>{formatDay(matchDate(p), { weekday: true })}</time></dd>
             </div>
-            <div className="rounded-xl bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
+            <div className="rounded-md bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
               <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Selections</dt>
               <dd className="mt-1 text-sm font-semibold text-white">{p.selections.length > 0 ? selectionCountLabel(p.selections.length) : "Analysis only"}</dd>
             </div>
             {odds && (
-              <div className="rounded-xl bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
+              <div className="rounded-md bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
                 <dt className="text-[11px] uppercase tracking-wide text-zinc-500">{odds.source === "calculated" ? "Total odds (calculated)" : p.selections.length > 1 ? "Total odds" : "Odds"}</dt>
                 <dd className="mt-1 font-mono text-sm font-bold text-amber-200">{odds.value.toFixed(2)}</dd>
               </div>
             )}
             {p.booking?.bookmaker && (
-              <div className="rounded-xl bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
+              <div className="rounded-md bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
                 <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Bookmaker</dt>
                 <dd className="mt-1 text-sm font-semibold text-white">{p.booking.bookmaker}</dd>
               </div>
@@ -187,12 +187,12 @@ export default async function PredictionPage({ params }: Params) {
 
           <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
             {p.selections.length > 0 && (
-              <a href="#selections" className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-zinc-200 transition-colors hover:border-amber-400/40 hover:text-amber-200">
+              <a href="#selections" className="inline-flex min-h-10 items-center rounded-md border border-rule-strong px-4 text-zinc-200 transition-colors hover:border-amber-400/40 hover:text-amber-200">
                 Jump to selections ↓
               </a>
             )}
             {p.booking?.code && (
-              <a href="#booking-code" className="inline-flex min-h-10 items-center rounded-full bg-amber-400 px-4 font-semibold text-slate-950 transition-colors hover:bg-amber-300">
+              <a href="#booking-code" className="inline-flex min-h-10 items-center rounded-md bg-amber-400 px-4 font-semibold text-slate-950 transition-colors hover:bg-amber-300">
                 Booking code ↓
               </a>
             )}
@@ -200,7 +200,7 @@ export default async function PredictionPage({ params }: Params) {
           </div>
 
           {p.image && (
-            <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-xl sm:rounded-2xl">
+            <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-md sm:rounded-md">
               <Image src={p.image} alt={p.imageAlt || p.title} fill priority sizes="(max-width: 1152px) 100vw, 1100px" className="object-cover" />
             </div>
           )}
@@ -208,8 +208,8 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Result (once settled) ── */}
         {isSettled(status) && (
-          <section aria-labelledby="result-h" className={`rounded-2xl border p-5 sm:p-6 ${status === "won" ? "border-emerald-400/30 bg-emerald-400/[0.05]" : status === "lost" ? "border-red-400/30 bg-red-500/[0.05]" : "border-white/10 bg-zinc-950/70"}`}>
-            <h2 id="result-h" className="text-xs font-semibold uppercase tracking-[0.35em] text-zinc-300">Result</h2>
+          <section aria-labelledby="result-h" className={`rounded-md border p-5 sm:p-6 ${status === "won" ? "border-emerald-400/30 bg-emerald-400/[0.05]" : status === "lost" ? "border-red-400/30 bg-red-500/[0.05]" : "border-rule bg-white/[0.02]"}`}>
+            <h2 id="result-h" className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-300">Result</h2>
             <p className="mt-2 text-xl font-bold text-white">This prediction {status === "void" ? "was voided" : status === "won" ? "won" : "lost"}.</p>
             {p.resultNote && <p className="mt-2 text-sm text-zinc-300">{p.resultNote}</p>}
             {p.settledAt && (
@@ -223,10 +223,10 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Analysis ── */}
         {hasAnalysis && (
-          <section aria-labelledby="analysis-h" className="rounded-2xl border border-white/10 bg-zinc-950/85 p-5 sm:rounded-[28px] sm:p-8 md:p-10">
-            <h2 id="analysis-h" className="text-xs font-semibold uppercase tracking-[0.35em] text-amber-300">Analysis</h2>
+          <section aria-labelledby="analysis-h" className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-8 md:p-10">
+            <h2 id="analysis-h" className="text-xs font-semibold uppercase tracking-[0.08em] text-amber-300">Analysis</h2>
             <div
-              className="mt-4 max-w-none text-[1.0625rem] leading-[1.8] text-zinc-200 [&_a]:text-amber-300 [&_a:hover]:text-amber-200 [&_blockquote]:mt-6 [&_blockquote]:border-l-2 [&_blockquote]:border-amber-400/50 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-zinc-400 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-white [&_img]:max-w-full [&_img]:rounded-xl [&_li]:mt-1.5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-4 [&_table]:mt-4 [&_table]:w-full [&_table]:text-sm [&_td]:border-t [&_td]:border-white/10 [&_td]:py-2 [&_th]:py-2 [&_th]:text-left [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5"
+              className="mt-4 max-w-none text-[1.0625rem] leading-[1.8] text-zinc-200 [&_a]:text-amber-300 [&_a:hover]:text-amber-200 [&_blockquote]:mt-6 [&_blockquote]:border-l-2 [&_blockquote]:border-amber-400/50 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-zinc-400 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-white [&_img]:max-w-full [&_img]:rounded-md [&_li]:mt-1.5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-4 [&_table]:mt-4 [&_table]:w-full [&_table]:text-sm [&_td]:border-t [&_td]:border-rule [&_td]:py-2 [&_th]:py-2 [&_th]:text-left [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5"
               dangerouslySetInnerHTML={{ __html: p.content }}
             />
           </section>
@@ -259,8 +259,8 @@ export default async function PredictionPage({ params }: Params) {
         {(p.booking || p.selections.length > 1) && <BookingCodePanel prediction={p} now={now} />}
 
         {/* ── Risk ── */}
-        <section aria-labelledby="risk-h" className="rounded-2xl border border-white/10 bg-zinc-950/70 p-5 sm:p-6">
-          <h2 id="risk-h" className="text-xs font-semibold uppercase tracking-[0.35em] text-amber-300">Risk</h2>
+        <section aria-labelledby="risk-h" className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-6">
+          <h2 id="risk-h" className="text-xs font-semibold uppercase tracking-[0.08em] text-amber-300">Risk</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-300">
             {p.riskNote && <li>{p.riskNote}</li>}
             {p.confidence !== null && (
@@ -280,7 +280,7 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Change history ── */}
         {p.statusLog.length > 0 && (
-          <details className="rounded-2xl border border-white/10 bg-zinc-950/60 p-5 text-sm text-zinc-400">
+          <details className="rounded-md border border-rule bg-white/[0.02] p-5 text-sm text-zinc-400">
             <summary className="cursor-pointer font-medium text-zinc-300">Result history</summary>
             <ul className="mt-3 space-y-1 text-xs">
               {p.statusLog.map((e, i) => (

@@ -1,43 +1,67 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Article } from "@/lib/content";
+import { HEADLINE_LINK, categoryHref, displayExcerpt, shortDate } from "./story-utils";
 
-export function ArticleCard({ article }: { article: Article }) {
+/**
+ * Image-led story. The headline link is stretched over the whole card (a
+ * generous tap target) while the category link stays clickable above it.
+ * Stories without an image render text-led rather than showing a grey box.
+ *
+ * `compactOnMobile`: below the sm breakpoint the card becomes a row with a
+ * small thumbnail on the right, so a grid of stories doesn't turn into a
+ * tall stack of full-width images on phones.
+ */
+export function ArticleCard({
+  article,
+  showExcerpt = true,
+  compactOnMobile = false,
+  headingLevel = 3,
+  imageSizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
+}: {
+  article: Article;
+  showExcerpt?: boolean;
+  compactOnMobile?: boolean;
+  headingLevel?: 2 | 3;
+  imageSizes?: string;
+}) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const c = compactOnMobile;
   return (
-    <article className="group flex flex-col rounded-3xl border border-white/10 bg-zinc-950/80 p-4 shadow-2xl shadow-black/20 transition-all duration-200 hover:-translate-y-1 hover:border-amber-400/25 hover:shadow-amber-400/5 md:p-5">
-      <div className="relative mb-4 h-40 w-full overflow-hidden rounded-2xl">
-        {article.image ? (
+    <article className={`group relative flex ${c ? "flex-row-reverse items-start gap-4 sm:flex-col sm:gap-0" : "flex-col"}`}>
+      {article.image && (
+        <div
+          className={`relative shrink-0 overflow-hidden rounded-[2px] bg-ink-raised ${
+            c ? "aspect-[4/3] w-24 sm:mb-3 sm:aspect-[3/2] sm:w-full" : "mb-3 aspect-[3/2] w-full"
+          }`}
+        >
           <Image
             src={article.image}
             alt={article.title}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-[filter] duration-300 group-hover:brightness-110"
+            sizes={c ? `(max-width: 640px) 96px, ${imageSizes}` : imageSizes}
           />
-        ) : (
-          <div className="h-full w-full bg-zinc-800/60" />
-        )}
-      </div>
-      <p className="text-xs uppercase tracking-[0.32em] text-amber-300">{article.category}</p>
-      <h3 className="mt-2 text-base font-semibold leading-snug text-white transition-colors group-hover:text-amber-200 sm:text-lg md:text-xl">
-        {article.title}
-      </h3>
-      <p className="mt-2 line-clamp-3 text-sm text-zinc-300">{article.excerpt}</p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-y-1 text-xs text-zinc-400">
-        <Link
-          href={`/author/${article.authorSlug}`}
-          className="transition-colors hover:text-amber-300"
-        >
-          {article.author}
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Link href={categoryHref(article.category)} className="kicker relative z-10 self-start hover:text-amber-200">
+          {article.category}
         </Link>
-        <span>{article.readingTime}</span>
+        <Heading className={`mt-1.5 leading-snug text-white ${c ? "text-[1.0625rem] sm:text-xl" : "text-[1.1875rem] sm:text-xl"}`}>
+          <Link href={`/article/${article.slug}`} className={HEADLINE_LINK}>
+            {article.title}
+          </Link>
+        </Heading>
+        {showExcerpt && article.excerpt && (
+          <p className={`mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-zinc-400 ${c ? "hidden sm:block" : ""}`}>{displayExcerpt(article.excerpt)}</p>
+        )}
+        <p className="mt-2 text-xs text-zinc-500">
+          <time dateTime={article.datePublished}>{shortDate(article.datePublished)}</time>
+          <span aria-hidden> · </span>
+          {article.readingTime}
+        </p>
       </div>
-      <Link
-        href={`/article/${article.slug}`}
-        className="mt-4 inline-flex text-sm font-semibold text-amber-200 hover:text-white transition-colors"
-      >
-        Read story →
-      </Link>
     </article>
   );
 }

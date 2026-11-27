@@ -24,7 +24,7 @@ export function SearchForm({
         Search articles
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-zinc-500">
+        <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-zinc-500">
           <SearchIcon />
         </span>
         <input
@@ -34,7 +34,7 @@ export function SearchForm({
           defaultValue={defaultValue}
           placeholder="Search articles, topics, people…"
           autoComplete="off"
-          className="w-full rounded-full border border-white/10 bg-white/5 py-2.5 pl-11 pr-4 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
+          className="w-full rounded-md border border-rule-strong bg-ink-raised py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40"
         />
       </div>
     </form>

@@ -14,8 +14,8 @@ const LINKS = [
 export function PredictionsSubNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Predictions" className="-mx-4 mb-6 overflow-x-auto border-b border-white/10 px-4 pb-3 scrollbar-none sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max items-center gap-1.5">
+    <nav aria-label="Predictions" className="-mx-4 mb-6 overflow-x-auto border-b border-rule px-4 scrollbar-none sm:mx-0 sm:px-0">
+      <ul className="flex min-w-max items-center gap-5">
         {LINKS.map(({ label, href }) => {
           const active = pathname === href;
           return (
@@ -23,8 +23,8 @@ export function PredictionsSubNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors ${
-                  active ? "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30" : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                className={`-mb-px inline-flex min-h-11 items-center border-b-2 text-sm font-medium transition-colors ${
+                  active ? "border-amber-400 text-white" : "border-transparent text-zinc-400 hover:border-zinc-500 hover:text-white"
                 }`}
               >
                 {label}
@@ -32,8 +32,8 @@ export function PredictionsSubNav() {
             </li>
           );
         })}
-        <li className="ml-1 border-l border-white/10 pl-2.5">
-          <Link href="/football" className="inline-flex min-h-10 items-center rounded-full px-3 text-sm text-zinc-500 transition-colors hover:text-zinc-200">
+        <li className="ml-auto pl-4">
+          <Link href="/football" className="inline-flex min-h-11 items-center text-sm text-zinc-500 transition-colors hover:text-zinc-200">
             Live scores →
           </Link>
         </li>

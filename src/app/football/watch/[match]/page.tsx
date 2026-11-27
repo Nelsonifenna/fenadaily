@@ -92,7 +92,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }} />
-      <main className="min-h-screen bg-[linear-gradient(135deg,#08111f_0%,#111827_45%,#020617_100%)] text-white">
+      <main className="text-white">
         <div className="mx-auto max-w-4xl px-4 py-6 sm:py-10 lg:px-8">
           <FootballBreadcrumb
             items={[
@@ -103,9 +103,9 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             ]}
           />
 
-          <div className="rounded-2xl border border-white/10 bg-zinc-950/85 p-5 shadow-2xl shadow-black/30 sm:rounded-[32px] sm:p-8">
+          <div className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300 ring-1 ring-amber-400/25">
+              <span className="rounded-md bg-amber-400/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300 ring-1 ring-amber-400/25">
                 {match.competition.name}
               </span>
               <MatchStatusBadge status={match.status} minute={match.minute} />
@@ -120,7 +120,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             </p>
 
             {(match.score.home !== null || match.status !== "scheduled") && (
-              <div className="mt-6 flex items-center justify-center gap-6 rounded-2xl bg-white/5 py-6">
+              <div className="mt-6 flex items-center justify-center gap-6 rounded-md bg-white/5 py-6">
                 <span className="text-lg font-semibold text-white sm:text-xl">{match.homeTeam.name}</span>
                 <span className="text-3xl font-black text-white sm:text-4xl">
                   {match.score.home ?? "–"} : {match.score.away ?? "–"}
@@ -134,7 +134,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             </div>
 
             {/* Match preview */}
-            <div className="mt-8 space-y-4 border-t border-white/10 pt-6 text-sm leading-relaxed text-zinc-300 sm:text-base">
+            <div className="mt-8 space-y-4 border-t border-rule pt-6 text-sm leading-relaxed text-zinc-300 sm:text-base">
               <h2 className="text-lg font-bold text-white sm:text-xl">Match Preview</h2>
               {preview.map((p, i) => (
                 <p key={i}>{p}</p>
@@ -146,7 +146,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
 
             {/* Lineups (only when the provider supplies them) */}
             {(match.lineups?.home || match.lineups?.away) && (
-              <div className="mt-8 border-t border-white/10 pt-6">
+              <div className="mt-8 border-t border-rule pt-6">
                 <h2 className="text-lg font-bold text-white sm:text-xl">Predicted Lineups</h2>
                 <div className="mt-4 grid gap-6 sm:grid-cols-2">
                   {[match.lineups.home, match.lineups.away].filter(Boolean).map((lineup) => (
@@ -163,14 +163,14 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
               </div>
             )}
             {!match.lineups?.home && !match.lineups?.away && match.status === "scheduled" && (
-              <p className="mt-8 border-t border-white/10 pt-6 text-sm text-zinc-500">
+              <p className="mt-8 border-t border-rule pt-6 text-sm text-zinc-500">
                 Confirmed lineups are typically published shortly before kickoff.
               </p>
             )}
 
             {/* Head-to-head */}
             {match.headToHead && match.headToHead.meetings.length > 0 && (
-              <div className="mt-8 border-t border-white/10 pt-6">
+              <div className="mt-8 border-t border-rule pt-6">
                 <h2 className="text-lg font-bold text-white sm:text-xl">Head-to-Head</h2>
                 <div className="mt-4">
                   <H2HList h2h={match.headToHead} />
@@ -180,7 +180,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
 
             {/* Standings */}
             {match.standings && match.standings.length > 0 && (
-              <div className="mt-8 border-t border-white/10 pt-6">
+              <div className="mt-8 border-t border-rule pt-6">
                 <h2 className="text-lg font-bold text-white sm:text-xl">{match.competition.name} Table</h2>
                 <div className="mt-4">
                   <StandingsTable rows={match.standings} highlightTeamIds={[match.homeTeam.id, match.awayTeam.id]} />
@@ -189,14 +189,14 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             )}
 
             {/* FAQ */}
-            <div className="mt-8 border-t border-white/10 pt-6">
+            <div className="mt-8 border-t border-rule pt-6">
               <h2 className="text-lg font-bold text-white sm:text-xl">Frequently Asked Questions</h2>
               <div className="mt-4">
                 <MatchFAQ faqs={faqs} />
               </div>
             </div>
 
-            <div className="mt-8 border-t border-white/10 pt-6">
+            <div className="mt-8 border-t border-rule pt-6">
               <WatchLiveButton href={match.watchLiveUrl} />
             </div>
           </div>
@@ -222,7 +222,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
                   <Link
                     key={a.slug}
                     href={`/article/${a.slug}`}
-                    className="rounded-xl border border-white/10 bg-zinc-950/70 p-4 transition-colors hover:border-amber-400/25"
+                    className="rounded-md border border-rule bg-white/[0.02] p-4 transition-colors hover:border-amber-400/25"
                   >
                     <p className="text-sm font-semibold leading-snug text-white">{a.title}</p>
                     <p className="mt-2 line-clamp-2 text-xs text-zinc-400">{a.excerpt}</p>

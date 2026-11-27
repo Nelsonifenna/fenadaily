@@ -8,7 +8,7 @@ export function MatchFAQ({ faqs }: { faqs: FAQItem[] }) {
       {faqs.map((faq) => (
         <details
           key={faq.question}
-          className="group rounded-xl border border-white/8 bg-white/4 px-4 py-3 open:bg-white/[0.06]"
+          className="group rounded-md border border-rule bg-white/4 px-4 py-3 open:bg-white/[0.06]"
         >
           <summary className="cursor-pointer list-none text-sm font-medium text-white marker:content-none">
             <span className="flex items-center justify-between gap-3">

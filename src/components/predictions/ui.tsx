@@ -14,7 +14,7 @@ const OUTCOME_CLASSES: Record<Outcome, string> = {
 export function OutcomeBadge({ status, size = "sm" }: { status: Outcome; size?: "sm" | "md" }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-semibold uppercase tracking-wide ring-1 ${OUTCOME_CLASSES[status]} ${
+      className={`inline-flex items-center gap-1.5 rounded-sm font-semibold uppercase tracking-wide ring-1 ${OUTCOME_CLASSES[status]} ${
         size === "md" ? "px-3 py-1 text-xs" : "px-2.5 py-0.5 text-[11px]"
       }`}
     >
@@ -35,7 +35,7 @@ const CODE_CLASSES: Record<CodeStatus, string> = {
 
 export function CodeStatusBadge({ status }: { status: CodeStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ring-1 ${CODE_CLASSES[status]}`}>
+    <span className={`inline-flex items-center rounded-sm px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ring-1 ${CODE_CLASSES[status]}`}>
       {CODE_STATUS_LABELS[status]}
     </span>
   );
@@ -43,7 +43,7 @@ export function CodeStatusBadge({ status }: { status: CodeStatus }) {
 
 export function TypePill({ label }: { label: string }) {
   return (
-    <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300 ring-1 ring-amber-400/25">
+    <span className="rounded-md bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300 ring-1 ring-amber-400/25">
       {label}
     </span>
   );
@@ -67,7 +67,7 @@ export function TeamMark({ name }: { name: string }) {
 
 export function PredictionsEmpty({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-zinc-950/70 px-5 py-12 text-center sm:rounded-[28px] sm:px-8 sm:py-16">
+    <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
       <p className="text-3xl" aria-hidden>⚽</p>
       <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">{title}</h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-zinc-400">{body}</p>
@@ -79,7 +79,7 @@ export function SectionTitle({ eyebrow, title, href, hrefLabel = "View all" }: {
   return (
     <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
       <div>
-        {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-amber-400">{eyebrow}</p>}
+        {eyebrow && <p className="kicker">{eyebrow}</p>}
         <h2 className="mt-1 text-lg font-bold text-white sm:text-xl">{title}</h2>
       </div>
       {href && (
@@ -96,7 +96,7 @@ export function ResponsibleGamblingNotice({ compact = false }: { compact?: boole
   return (
     <aside
       aria-label="Responsible gambling"
-      className={`rounded-2xl border border-white/10 bg-zinc-950/70 ${compact ? "p-4" : "p-5 sm:p-6"}`}
+      className={`rounded-md border border-rule bg-white/[0.02] ${compact ? "p-4" : "p-5 sm:p-6"}`}
     >
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-400/40 text-xs font-bold text-red-300" aria-label="18 plus">

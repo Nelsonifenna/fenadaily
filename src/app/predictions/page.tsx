@@ -62,9 +62,9 @@ export default async function PredictionsHome() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions" }]} />
 
-      <header className="rounded-2xl border border-white/10 bg-zinc-950/80 px-5 py-8 shadow-2xl shadow-black/30 sm:rounded-[28px] sm:px-8 sm:py-10 md:px-12">
-        <p className="text-xs font-semibold uppercase tracking-[0.4em] text-amber-400">Fena Daily Predictions</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+      <header className="border-b border-rule-strong pb-5 pt-1">
+        <p className="kicker">Fena Daily Predictions</p>
+        <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
           Football predictions, match analysis &amp; daily picks
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
@@ -102,7 +102,7 @@ export default async function PredictionsHome() {
               </section>
             ))
           ) : (
-            <p className="mt-8 rounded-2xl border border-white/10 bg-zinc-950/60 px-5 py-4 text-sm text-zinc-400">
+            <p className="mt-8 rounded-md border border-rule bg-white/[0.02] px-5 py-4 text-sm text-zinc-400">
               No other predictions for today yet{featured ? " — see the featured pick above" : ""}. Recent predictions are below.
             </p>
           )}

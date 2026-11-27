@@ -101,9 +101,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
       />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions", href: "/predictions" }, { label: "Results" }]} />
 
-      <header className="rounded-2xl border border-white/10 bg-zinc-950/80 px-5 py-8 sm:rounded-[28px] sm:px-8 sm:py-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.4em] text-amber-400">Results</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Prediction results &amp; track record</h1>
+      <header className="border-b border-rule-strong pb-5 pt-1">
+        <p className="kicker">Results</p>
+        <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Prediction results &amp; track record</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
           Every prediction we publish stays here after it&apos;s settled, including the ones that lost. Statistics are
           calculated automatically from this list.
@@ -140,12 +140,12 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             </div>
 
             {rows.length === 0 ? (
-              <p className="rounded-2xl border border-white/10 bg-zinc-950/60 px-5 py-6 text-sm text-zinc-400">Nothing to show for this filter.</p>
+              <p className="rounded-md border border-rule bg-white/[0.02] px-5 py-6 text-sm text-zinc-400">Nothing to show for this filter.</p>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-white/10 bg-zinc-950/80">
+              <div className="overflow-x-auto rounded-md border border-rule bg-white/[0.02]">
                 <table className="w-full min-w-[720px] text-left text-sm">
                   <caption className="sr-only">Prediction results, newest first</caption>
-                  <thead className="border-b border-white/10 text-[11px] uppercase tracking-wide text-zinc-500">
+                  <thead className="border-b border-rule text-[11px] uppercase tracking-wide text-zinc-500">
                     <tr>
                       <th scope="col" className="px-4 py-3 font-medium">Date</th>
                       <th scope="col" className="px-4 py-3 font-medium">Prediction</th>
@@ -154,7 +154,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                       <th scope="col" className="px-4 py-3 font-medium">Outcome</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-rule">
                     {rows.map((p) => {
                       const odds = totalOdds(p);
                       return (
@@ -192,11 +192,11 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             {pages > 1 && (
               <nav aria-label="Results pages" className="mt-5 flex items-center justify-between gap-3 text-sm">
                 {current > 1 ? (
-                  <Link href={href(show, current - 1)} className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-zinc-200 hover:border-amber-400/40">← Newer</Link>
+                  <Link href={href(show, current - 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong px-4 text-zinc-200 hover:border-amber-400/40">← Newer</Link>
                 ) : <span />}
                 <span className="text-zinc-500">Page {current} of {pages}</span>
                 {current < pages ? (
-                  <Link href={href(show, current + 1)} className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-zinc-200 hover:border-amber-400/40">Older →</Link>
+                  <Link href={href(show, current + 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong px-4 text-zinc-200 hover:border-amber-400/40">Older →</Link>
                 ) : <span />}
               </nav>
             )}
@@ -205,9 +205,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
           {months.length > 0 && (
             <section className="mt-10" aria-labelledby="monthly-h">
               <h2 id="monthly-h" className="mb-4 text-lg font-bold text-white sm:text-xl">By month</h2>
-              <div className="overflow-x-auto rounded-2xl border border-white/10 bg-zinc-950/80">
+              <div className="overflow-x-auto rounded-md border border-rule bg-white/[0.02]">
                 <table className="w-full min-w-[480px] text-sm">
-                  <thead className="border-b border-white/10 text-[11px] uppercase tracking-wide text-zinc-500">
+                  <thead className="border-b border-rule text-[11px] uppercase tracking-wide text-zinc-500">
                     <tr>
                       <th scope="col" className="px-4 py-3 text-left font-medium">Month</th>
                       <th scope="col" className="px-4 py-3 text-right font-medium">Won</th>
@@ -216,7 +216,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                       <th scope="col" className="px-4 py-3 text-right font-medium">Pending</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06] font-mono">
+                  <tbody className="divide-y divide-rule font-mono">
                     {months.map(([key, r]) => (
                       <tr key={key}>
                         <th scope="row" className="px-4 py-2.5 text-left font-sans font-medium text-zinc-200">

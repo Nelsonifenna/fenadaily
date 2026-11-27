@@ -21,7 +21,7 @@ function UnsubscribeForm() {
         <p className="text-zinc-400">This unsubscribe link is missing required information.</p>
         <Link
           href="/"
-          className="mt-6 inline-block rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors"
+          className="mt-6 inline-block rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors"
         >
           Back to Fena Daily
         </Link>
@@ -34,7 +34,7 @@ function UnsubscribeForm() {
       <div
         role="alert"
         aria-live="polite"
-        className="rounded-xl border border-green-400/20 bg-green-400/10 px-6 py-5 text-center"
+        className="rounded-md border border-green-400/20 bg-green-400/10 px-6 py-5 text-center"
       >
         <p className="flex items-center justify-center gap-2 font-semibold text-green-300">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,7 +47,7 @@ function UnsubscribeForm() {
         </p>
         <Link
           href="/"
-          className="mt-5 inline-block rounded-full border border-white/10 px-5 py-2.5 text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white transition-colors"
+          className="mt-5 inline-block rounded-md border border-rule px-5 py-2.5 text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white transition-colors"
         >
           Back to Fena Daily
         </Link>
@@ -87,7 +87,7 @@ function UnsubscribeForm() {
         </button>
         <Link
           href="/"
-          className="rounded-full border border-white/10 px-6 py-3 text-center text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white transition-colors"
+          className="rounded-md border border-rule px-6 py-3 text-center text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white transition-colors"
         >
           Keep my subscription
         </Link>
@@ -98,10 +98,10 @@ function UnsubscribeForm() {
 
 export default function UnsubscribePage() {
   return (
-    <main className="min-h-screen bg-[linear-gradient(135deg,#08111f_0%,#111827_45%,#020617_100%)] text-white">
+    <main className="text-white">
       <div className="mx-auto max-w-lg px-4 py-16 sm:py-24 lg:px-8">
-        <div className="rounded-2xl border border-white/10 bg-zinc-950/85 p-6 shadow-2xl shadow-black/30 sm:rounded-[32px] sm:p-10">
-          <p className="text-xs uppercase tracking-[0.4em] text-amber-300">Newsletter</p>
+        <div className="rounded-md border border-rule bg-white/[0.02] p-6 sm:p-10">
+          <p className="text-xs uppercase tracking-[0.08em] text-amber-300">Newsletter</p>
           <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
             Unsubscribe
           </h1>

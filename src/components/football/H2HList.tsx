@@ -8,7 +8,7 @@ export function H2HList({ h2h }: { h2h: HeadToHead }) {
       {h2h.meetings.slice(0, 5).map((m, i) => (
         <div
           key={`${m.date}-${i}`}
-          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-white/8 bg-white/4 px-4 py-2.5 text-sm"
+          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md border border-rule bg-white/4 px-4 py-2.5 text-sm"
         >
           <span className="text-zinc-300">
             {m.homeTeam.name} <span className="font-semibold text-white">{m.score.home ?? "–"}-{m.score.away ?? "–"}</span> {m.awayTeam.name}

@@ -24,11 +24,11 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
   const href = predictionHref(p);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-amber-400/20 bg-zinc-950/85 shadow-2xl shadow-black/40 sm:rounded-[28px]">
+    <article className="overflow-hidden rounded-md border border-amber-400/20 bg-white/[0.02]">
       <div className="grid gap-0 lg:grid-cols-[1.35fr_1fr]">
         <div className="p-5 sm:p-7 md:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.35em] text-amber-400">Featured</span>
+            <span className="kicker">Featured</span>
             <TypePill label={typeLabel(p)} />
             <OutcomeBadge status={status} />
           </div>
@@ -66,7 +66,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href={href}
-              className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+              className="inline-flex min-h-11 items-center rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
             >
               View full prediction
             </Link>
@@ -74,11 +74,11 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
           </div>
         </div>
 
-        <div className="border-t border-white/10 bg-white/[0.02] p-5 sm:p-7 lg:border-l lg:border-t-0">
+        <div className="border-t border-rule bg-white/[0.02] p-5 sm:p-7 lg:border-l lg:border-t-0">
           {p.selections.length > 0 ? (
             <ul className="space-y-2.5" aria-label="Selections">
               {p.selections.slice(0, 5).map((s, i) => (
-                <li key={i} className="flex items-center justify-between gap-3 rounded-xl bg-zinc-950/70 px-3.5 py-2.5 ring-1 ring-white/[0.06]">
+                <li key={i} className="flex items-center justify-between gap-3 rounded-md bg-white/[0.02] px-3.5 py-2.5 ring-1 ring-white/[0.06]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{matchupLabel(s) || s.pick}</p>
                     <p className="truncate text-xs text-zinc-400">{s.market ? `${s.market}: ` : ""}<span className="text-zinc-200">{s.pick}</span></p>
@@ -97,8 +97,8 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
           )}
 
           {p.booking?.code && isCodeCopyable(code) && (
-            <div className="mt-5 rounded-xl border border-amber-400/25 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-300">
+            <div className="mt-5 rounded-md border border-amber-400/25 p-4">
+              <p className="kicker">
                 {p.booking.bookmaker ? `${p.booking.bookmaker} code` : "Booking code"}
               </p>
               <p className="mt-2 select-all break-all font-mono text-2xl font-bold tracking-[0.12em] text-white">{p.booking.code}</p>

@@ -8,9 +8,9 @@ import { SearchForm } from "@/components/SearchForm";
 import { CATEGORIES } from "@/lib/categories";
 
 const SearchIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.3-4.3" />
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="7.5" />
+    <path d="m20.5 20.5-4.2-4.2" />
   </svg>
 );
 
@@ -24,6 +24,11 @@ const primaryLinks = [
 
 const categoryLinks = CATEGORIES.map(({ label, slug }) => ({ label, href: `/category/${slug}` }));
 
+const ICON_BUTTON =
+  "flex h-10 w-10 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white";
+
+const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-md border border-rule bg-ink-raised p-4 shadow-xl shadow-black/50";
+
 export function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -32,10 +37,9 @@ export function Header() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  // Close the subscribe / search dropdowns on route change. Adjusting state
-  // during render (rather than in an effect) avoids the extra commit + flash
-  // an effect-based reset would cause — this is React's recommended pattern
-  // for state that needs to change in response to a prop/value changing.
+  // Close menus on route change. Adjusting state during render (rather than
+  // in an effect) avoids the extra commit + flash an effect-based reset
+  // would cause — React's recommended pattern for derived resets.
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -44,66 +48,55 @@ export function Header() {
     setMenuOpen(false);
   }
 
-  // Close on outside click
+  // Close popovers on outside click
   useEffect(() => {
     if (!subscribeOpen && !searchOpen) return;
     function handle(e: MouseEvent) {
-      if (subscribeOpen && dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setSubscribeOpen(false);
-      }
-      if (searchOpen && searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setSearchOpen(false);
-      }
+      if (subscribeOpen && dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setSubscribeOpen(false);
+      if (searchOpen && searchRef.current && !searchRef.current.contains(e.target as Node)) setSearchOpen(false);
     }
     document.addEventListener("mousedown", handle);
     return () => document.removeEventListener("mousedown", handle);
   }, [subscribeOpen, searchOpen]);
 
-  // Close on Escape
+  // Close everything on Escape
   useEffect(() => {
-    if (!subscribeOpen && !searchOpen) return;
+    if (!subscribeOpen && !searchOpen && !menuOpen) return;
     function handle(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setSubscribeOpen(false);
         setSearchOpen(false);
+        setMenuOpen(false);
       }
     }
     document.addEventListener("keydown", handle);
     return () => document.removeEventListener("keydown", handle);
-  }, [subscribeOpen, searchOpen]);
+  }, [subscribeOpen, searchOpen, menuOpen]);
 
-  function isActivePrimary(href: string) {
+  function isActive(href: string) {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  function isActiveCategory(href: string) {
-    return pathname.startsWith(href);
-  }
-
   return (
-    <header className="sticky top-0 z-50 bg-slate-950">
-      {/* ── Primary bar ── */}
-      <div className="border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 lg:px-8">
-          {/* Brand */}
-          <Link href="/" className="shrink-0">
-            <span className="text-xl font-bold tracking-tight text-white">
-              Fena Daily
-            </span>
+    <>
+      <header className="sticky top-0 z-50 border-b border-rule bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/85">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 lg:h-16 lg:px-8">
+          {/* Wordmark */}
+          <Link href="/" className="shrink-0 font-serif text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-white lg:text-[1.75rem]" aria-label="Fena Daily — home">
+            Fena Daily
           </Link>
 
-          {/* Desktop primary nav */}
-          <nav aria-label="Primary">
-            <ul className="hidden items-center gap-0.5 md:flex">
-              {primaryLinks.map(({ label, href }) => (
+          {/* Desktop sections */}
+          <nav aria-label="Primary" className="hidden flex-1 md:block">
+            <ul className="flex items-center gap-1">
+              {primaryLinks.slice(1).map(({ label, href }) => (
                 <li key={href}>
                   <Link
                     href={href}
-                    className={`relative px-3.5 py-1.5 text-sm font-medium rounded-full transition-colors duration-150 ${
-                      isActivePrimary(href)
-                        ? "text-white bg-white/10"
-                        : "text-zinc-300 hover:text-white hover:bg-white/5"
+                    aria-current={isActive(href) ? "page" : undefined}
+                    className={`relative px-2.5 py-2 text-sm font-medium transition-colors ${
+                      isActive(href) ? "text-white after:absolute after:inset-x-2.5 after:-bottom-[13px] after:h-0.5 after:bg-amber-400 lg:after:-bottom-[17px]" : "text-zinc-400 hover:text-white"
                     }`}
                   >
                     {label}
@@ -113,174 +106,136 @@ export function Header() {
             </ul>
           </nav>
 
-          {/* Desktop: Search + Subscribe */}
-          <div className="hidden items-center gap-2 md:flex">
-          <div className="relative" ref={searchRef}>
-            <button
-              onClick={() => setSearchOpen((o) => !o)}
-              aria-expanded={searchOpen}
-              aria-haspopup="dialog"
-              aria-label="Search"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-            >
+          <div className="ml-auto flex items-center gap-1">
+            {/* Search (desktop popover) */}
+            <div className="relative hidden md:block" ref={searchRef}>
+              <button
+                type="button"
+                onClick={() => setSearchOpen((o) => !o)}
+                aria-expanded={searchOpen}
+                aria-haspopup="dialog"
+                aria-label="Search"
+                className={ICON_BUTTON}
+              >
+                <SearchIcon />
+              </button>
+              {searchOpen && (
+                <div role="dialog" aria-label="Search Fena Daily" className={POPOVER}>
+                  <SearchForm compact />
+                </div>
+              )}
+            </div>
+
+            {/* Subscribe */}
+            <div className="relative hidden md:block" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setSubscribeOpen((o) => !o)}
+                aria-expanded={subscribeOpen}
+                aria-haspopup="dialog"
+                className="ml-1 rounded-md bg-amber-400 px-3.5 py-2 text-[0.8125rem] font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+              >
+                Subscribe
+              </button>
+              {subscribeOpen && (
+                <div role="dialog" aria-label="Subscribe to the newsletter" className={POPOVER}>
+                  <p className="font-serif text-lg text-white">The Fena Daily newsletter</p>
+                  <p className="mt-1 text-[0.8125rem] leading-relaxed text-zinc-400">
+                    The day&apos;s most useful stories across AI, football, crypto and more. Free, once a day.
+                  </p>
+                  <NewsletterForm stacked />
+                </div>
+              )}
+            </div>
+
+            {/* Mobile: search link + menu */}
+            <Link href="/search" className={`${ICON_BUTTON} md:hidden`} aria-label="Search">
               <SearchIcon />
-            </button>
-
-            {searchOpen && (
-              <div
-                role="dialog"
-                aria-label="Search Fena Daily"
-                aria-modal="false"
-                className="absolute right-0 top-[calc(100%+10px)] z-50 w-80 rounded-2xl border border-white/10 bg-slate-900 p-4 shadow-2xl shadow-black/60"
-              >
-                <div
-                  aria-hidden
-                  className="absolute -top-1.5 right-4 h-3 w-3 rotate-45 rounded-sm border-l border-t border-white/10 bg-slate-900"
-                />
-                <SearchForm compact />
-              </div>
-            )}
-          </div>
-
-          {/* Subscribe CTA with inline dropdown */}
-          <div className="relative" ref={dropdownRef}>
+            </Link>
             <button
-              onClick={() => setSubscribeOpen((o) => !o)}
-              aria-expanded={subscribeOpen}
-              aria-haspopup="dialog"
-              className="rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              type="button"
+              className={`${ICON_BUTTON} md:hidden`}
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
             >
-              Subscribe
+              <span className="relative block h-3.5 w-5" aria-hidden>
+                <span className={`absolute left-0 h-[1.5px] w-5 rounded bg-current transition-transform duration-200 ${menuOpen ? "top-1.5 rotate-45" : "top-0"}`} />
+                <span className={`absolute left-0 top-1.5 h-[1.5px] w-5 rounded bg-current transition-opacity duration-150 ${menuOpen ? "opacity-0" : ""}`} />
+                <span className={`absolute left-0 h-[1.5px] w-5 rounded bg-current transition-transform duration-200 ${menuOpen ? "top-1.5 -rotate-45" : "top-3"}`} />
+              </span>
             </button>
+          </div>
+        </div>
 
-            {subscribeOpen && (
-              <div
-                role="dialog"
-                aria-label="Subscribe to newsletter"
-                aria-modal="false"
-                className="absolute right-0 top-[calc(100%+10px)] z-50 w-80 rounded-2xl border border-white/10 bg-slate-900 p-5 shadow-2xl shadow-black/60"
-              >
-                {/* Caret */}
-                <div
-                  aria-hidden
-                  className="absolute -top-1.5 right-4 h-3 w-3 rotate-45 rounded-sm border-l border-t border-white/10 bg-slate-900"
-                />
-                <p className="text-sm font-semibold text-white">Stay informed. Stay ahead.</p>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Top stories across AI, Football, Crypto and more, straight to your inbox.
-                </p>
+        {/* ── Mobile menu ── */}
+        {menuOpen && (
+          <div id="mobile-menu" className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-rule bg-ink md:hidden">
+            <div className="px-4 pb-8 pt-4">
+              <SearchForm compact />
+
+              <nav aria-label="Sections" className="mt-5">
+                <ul className="divide-y divide-rule border-y border-rule">
+                  {primaryLinks.map(({ label, href }) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        onClick={() => setMenuOpen(false)}
+                        aria-current={isActive(href) ? "page" : undefined}
+                        className={`flex items-center justify-between py-3 font-serif text-xl ${isActive(href) ? "text-amber-300" : "text-white"}`}
+                      >
+                        {label}
+                        <span aria-hidden className="font-sans text-sm text-zinc-600">→</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <p className="kicker mt-6 text-zinc-500">Topics</p>
+              <ul className="mt-2 grid grid-cols-2 gap-x-4">
+                {categoryLinks.map(({ label, href }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`block py-2 text-[0.9375rem] ${isActive(href) ? "text-amber-300" : "text-zinc-300"}`}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 border-t border-rule pt-5">
+                <p className="font-serif text-lg text-white">The Fena Daily newsletter</p>
+                <p className="mt-1 text-[0.8125rem] text-zinc-400">Free, once a day.</p>
                 <NewsletterForm stacked />
               </div>
-            )}
-          </div>
-          </div>
-
-          {/* Mobile hamburger */}
-          <button
-            className="flex flex-col gap-[5px] rounded-lg p-2 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            <span className={`h-0.5 w-5 bg-white rounded-full transition-all duration-200 ${menuOpen ? "translate-y-[7px] rotate-45" : ""}`} />
-            <span className={`h-0.5 w-5 bg-white rounded-full transition-opacity duration-200 ${menuOpen ? "opacity-0" : ""}`} />
-            <span className={`h-0.5 w-5 bg-white rounded-full transition-all duration-200 ${menuOpen ? "-translate-y-[7px] -rotate-45" : ""}`} />
-          </button>
-        </div>
-      </div>
-
-      {/* ── Category / topics bar ── */}
-      <div className="border-b border-white/[0.06] bg-slate-900/60">
-        <div className="mx-auto hidden max-w-7xl items-center gap-1 overflow-x-auto px-4 py-2 scrollbar-none md:flex lg:px-8">
-          <span className="mr-2 shrink-0 text-[10px] uppercase tracking-[0.3em] text-zinc-500 font-medium">
-            Topics
-          </span>
-          {categoryLinks.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 ${
-                isActiveCategory(href)
-                  ? "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Mobile menu ── */}
-      {menuOpen && (
-        <div id="mobile-menu" className="border-b border-white/10 bg-slate-950 md:hidden">
-          {/* Search */}
-          <div className="px-4 pb-2 pt-4">
-            <p className="mb-2 text-[10px] uppercase tracking-[0.35em] text-zinc-500">Search</p>
-            <SearchForm compact />
-          </div>
-
-          {/* Divider */}
-          <div className="mx-4 border-t border-white/8" />
-
-          {/* Pages */}
-          <div className="px-4 pb-2 pt-4">
-            <p className="mb-2 text-[10px] uppercase tracking-[0.35em] text-zinc-500">Pages</p>
-            <ul className="space-y-0.5">
-              {primaryLinks.map(({ label, href }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                      isActivePrimary(href)
-                        ? "bg-white/10 text-white"
-                        : "text-zinc-300 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Divider */}
-          <div className="mx-4 border-t border-white/8" />
-
-          {/* Categories */}
-          <div className="px-4 pb-4 pt-3">
-            <p className="mb-2 text-[10px] uppercase tracking-[0.35em] text-zinc-500">Topics</p>
-            <div className="flex flex-wrap gap-2">
-              {categoryLinks.map(({ label, href }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                    isActiveCategory(href)
-                      ? "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30"
-                      : "bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  {label}
-                </Link>
-              ))}
             </div>
           </div>
+        )}
+      </header>
 
-          {/* Divider */}
-          <div className="mx-4 border-t border-white/8" />
-
-          {/* Newsletter */}
-          <div className="px-4 pb-6 pt-4">
-            <p className="mb-1 text-[10px] uppercase tracking-[0.35em] text-zinc-500">Newsletter</p>
-            <p className="mb-3 text-sm font-medium text-white">Stay informed. Stay ahead.</p>
-            <NewsletterForm stacked />
-          </div>
-        </div>
-      )}
-    </header>
+      {/* ── Topics strip (scrolls away; horizontally scrollable on phones) ── */}
+      <nav aria-label="Topics" className="border-b border-rule">
+        <ul className="scrollbar-none mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 lg:px-8">
+          {categoryLinks.map(({ label, href }) => (
+            <li key={href} className="shrink-0">
+              <Link
+                href={href}
+                aria-current={isActive(href) ? "page" : undefined}
+                className={`block border-b-2 py-2.5 text-[0.8125rem] transition-colors ${
+                  isActive(href) ? "border-amber-400 text-white" : "border-transparent text-zinc-400 hover:text-white"
+                }`}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   );
 }

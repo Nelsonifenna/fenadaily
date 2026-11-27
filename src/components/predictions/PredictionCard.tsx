@@ -29,7 +29,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
   const more = p.selections.length - preview.length;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/80 shadow-xl shadow-black/20 transition-colors hover:border-amber-400/25">
+    <article className="flex h-full flex-col overflow-hidden rounded-md border border-rule bg-white/[0.02] transition-colors hover:border-amber-400/25">
       {showImage && p.image && (
         <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[1200/630] w-full overflow-hidden bg-zinc-900">
           <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />

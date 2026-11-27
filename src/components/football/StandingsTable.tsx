@@ -13,7 +13,7 @@ export function StandingsTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-zinc-500">
+          <tr className="border-b border-rule text-left text-xs uppercase tracking-wide text-zinc-500">
             <th className="py-2 pr-2 font-medium">#</th>
             <th className="py-2 pr-2 font-medium">Team</th>
             <th className="py-2 pr-2 text-center font-medium">P</th>

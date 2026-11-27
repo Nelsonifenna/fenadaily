@@ -10,22 +10,22 @@ const LINKS = [
 
 export function FootballSubNav() {
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-white/10 pb-4">
+    <div className="scrollbar-none -mx-4 mb-6 flex items-center gap-x-5 overflow-x-auto border-b border-rule px-4 sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible">
       {LINKS.map(({ label, href }) => (
         <Link
           key={href}
           href={href}
-          className="rounded-full px-3.5 py-1.5 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+          className="shrink-0 border-b-2 border-transparent py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
         >
           {label}
         </Link>
       ))}
-      <span className="mx-1 h-4 w-px bg-white/10" aria-hidden />
+      <span className="h-4 w-px shrink-0 bg-rule-strong" aria-hidden />
       {COMPETITIONS.map(({ slug, name }) => (
         <Link
           key={slug}
           href={`/football/competition/${slug}`}
-          className="rounded-full px-3.5 py-1.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
+          className="shrink-0 border-b-2 border-transparent py-2.5 text-sm text-zinc-400 transition-colors hover:border-zinc-500 hover:text-white"
         >
           {name}
         </Link>

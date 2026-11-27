@@ -108,11 +108,11 @@ export default function AffiliateDisclosurePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <main className="min-h-screen bg-[linear-gradient(135deg,#08111f_0%,#111827_45%,#020617_100%)] text-white">
+      <main className="text-white">
         <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
-          <div className="rounded-2xl border border-white/10 bg-zinc-950/85 p-6 shadow-2xl shadow-black/30 sm:rounded-[32px] sm:p-8 md:p-12">
-            <p className="text-xs uppercase tracking-[0.4em] text-amber-300">Legal</p>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+          <div className="rounded-md border border-rule bg-white/[0.02] p-6 sm:p-8 md:p-12">
+            <p className="text-xs uppercase tracking-[0.08em] text-amber-300">Legal</p>
+            <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
               Affiliate Disclosure
             </h1>
 

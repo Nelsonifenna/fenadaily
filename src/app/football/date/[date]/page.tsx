@@ -60,13 +60,13 @@ export default async function DatePage({ params }: { params: Promise<Params> }) 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <main className="min-h-screen bg-[linear-gradient(160deg,#08111f_0%,#0d1623_50%,#020617_100%)] text-white">
+      <main className="text-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
           <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Football", href: "/football" }, { label }]} />
 
-          <div className="rounded-2xl border border-white/10 bg-zinc-950/80 px-5 py-8 shadow-2xl shadow-black/30 sm:rounded-[28px] sm:px-8 sm:py-10 md:px-12">
-            <span className="text-xs uppercase tracking-[0.4em] text-amber-400 font-semibold">Fixtures</span>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">Football on {label}</h1>
+          <div className="border-b border-rule-strong pb-5 pt-1">
+            <span className="kicker">Fixtures</span>
+            <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Football on {label}</h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
               {matches.length > 0
                 ? `${matches.length} match${matches.length === 1 ? "" : "es"} scheduled for ${label}.`
@@ -81,7 +81,7 @@ export default async function DatePage({ params }: { params: Promise<Params> }) 
               {matches.map((m) => <MatchCard key={m.id} match={m} />)}
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-white/10 bg-zinc-950/70 px-5 py-12 text-center sm:rounded-[28px] sm:px-8 sm:py-16">
+            <div className="mt-6 rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No matches found</h2>
             </div>

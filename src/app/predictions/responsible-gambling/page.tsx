@@ -53,9 +53,9 @@ export default function ResponsibleGamblingPage() {
       />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions", href: "/predictions" }, { label: "Responsible Gambling" }]} />
 
-      <article className="rounded-2xl border border-white/10 bg-zinc-950/85 p-5 sm:rounded-[28px] sm:p-8 md:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.4em] text-amber-400">18+ only</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Responsible gambling</h1>
+      <article className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-8 md:p-10">
+        <p className="kicker">18+ only</p>
+        <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Responsible gambling</h1>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-300">
           Fena Daily Predictions publishes football analysis and opinions. We are not a bookmaker, we don&apos;t take bets,
           and no prediction — ours or anyone else&apos;s — is ever guaranteed. Betting involves real financial risk.
@@ -99,7 +99,7 @@ export default function ResponsibleGamblingPage() {
             <h2 className="text-lg font-bold text-white sm:text-xl">Free, confidential help</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {RESOURCES.map((r) => (
-                <li key={r.name} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <li key={r.name} className="rounded-md border border-rule bg-white/[0.02] p-4">
                   <a href={r.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-amber-300 hover:text-amber-200">
                     {r.name} ↗
                   </a>

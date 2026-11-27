@@ -1,23 +1,135 @@
 @import "tailwindcss";
 
+/*
+ * Fena Daily design tokens — "night edition".
+ * One flat ink background, hairline rules for structure, a single amber
+ * accent, Newsreader (serif) for editorial text and Geist for interface text.
+ */
 :root {
-  --background: #020617;
-  --foreground: #e5eefb;
+  --background: #0a0d12;
+  --foreground: #e7e9ee;
+  --ink-raised: #10141b;   /* panels, inputs, menus */
+  --rule: rgba(255, 255, 255, 0.1);
+  --rule-strong: rgba(255, 255, 255, 0.22);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--background);
+  --color-ink-raised: var(--ink-raised);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
-::selection {
-  background: rgba(251, 191, 36, 0.25);
-  color: #fff;
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Editorial headings default to the serif; interface headings can opt
+     out with `font-sans` (utilities beat this base layer). */
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgba(251, 191, 36, 0.28);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+  }
+}
+
+/* Small category / section label above a headline. */
+@utility kicker {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+/* Section heading: label sitting on a strong top rule, newspaper style. */
+@utility section-rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 2px solid var(--foreground);
+  padding-top: 0.625rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Standfirst / dek under a headline. */
+@utility dek {
+  font-family: var(--font-serif);
+  color: #b9bec8;
+  line-height: 1.5;
+}
+
+/* Long-form article body. */
+@utility prose-fd {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.72;
+  color: #dfe2e8;
+
+  & > * + * { margin-top: 1.25em; }
+  & h1, & h2 { margin-top: 2em; font-size: 1.5rem; line-height: 1.25; color: #fff; }
+  & h3 { margin-top: 1.75em; font-size: 1.25rem; line-height: 1.3; color: #fff; }
+  & h4 { margin-top: 1.5em; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; color: #fff; }
+  & h1 + *, & h2 + *, & h3 + *, & h4 + * { margin-top: 0.6em; }
+  & a { color: #fcd34d; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(252, 211, 77, 0.45); }
+  & a:hover { text-decoration-color: #fcd34d; }
+  & strong, & b { color: #fff; font-weight: 600; }
+  & ul { list-style: disc; padding-left: 1.25em; }
+  & ol { list-style: decimal; padding-left: 1.4em; }
+  & li + li { margin-top: 0.4em; }
+  & li::marker { color: #8b919c; }
+  & blockquote {
+    border-left: 2px solid #fbbf24;
+    padding-left: 1.1em;
+    font-style: italic;
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: #f1f2f5;
+  }
+  & img { max-width: 100%; height: auto; border-radius: 2px; }
+  & figure { margin-top: 2em; margin-bottom: 2em; }
+  & figcaption { margin-top: 0.6em; font-family: var(--font-sans); font-size: 0.8125rem; line-height: 1.45; color: #8b919c; }
+  & hr { border: 0; border-top: 1px solid var(--rule); margin: 2.25em 0; }
+  & hr + * { margin-top: 0 !important; }
+  & p:empty { display: none; }
+  & pre { overflow-x: auto; border-radius: 4px; background: var(--ink-raised); padding: 1em; font-size: 0.875rem; }
+  & code { font-family: var(--font-mono); font-size: 0.875em; }
+  & table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 0.9375rem; display: block; overflow-x: auto; }
+  & th, & td { border-bottom: 1px solid var(--rule); padding: 0.55em 0.75em 0.55em 0; text-align: left; vertical-align: top; }
+  & th { color: #fff; font-weight: 600; }
+  & iframe { max-width: 100%; }
+
+  @media (min-width: 640px) {
+    font-size: 1.1875rem;
+  }
 }
 
 .scrollbar-none {
@@ -28,12 +140,11 @@ html { scroll-behavior: smooth; }
   display: none;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at top, rgba(251, 191, 36, 0.08), transparent 18%),
-    linear-gradient(135deg, #020617 0%, #111827 45%, #020617 100%);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

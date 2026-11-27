@@ -117,7 +117,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
       />
-      <main className="min-h-screen bg-[linear-gradient(135deg,#08111f_0%,#111827_45%,#020617_100%)] text-white">
+      <main className="text-white">
         <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10 lg:px-8">
 
           {/* Breadcrumbs */}
@@ -132,7 +132,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </nav>
 
           {/* ── Hero ── */}
-          <div className="rounded-2xl border border-white/10 bg-zinc-950/85 p-6 shadow-2xl shadow-black/30 sm:rounded-[32px] sm:p-8 md:p-12">
+          <div className="rounded-md border border-rule bg-white/[0.02] p-6 sm:p-8 md:p-12">
             <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
               {hasPhoto ? (
                 <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full ring-1 ring-white/10 sm:h-32 sm:w-32">
@@ -152,8 +152,8 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
               )}
 
               <div className="min-w-0">
-                <p className="text-xs uppercase tracking-[0.4em] text-amber-300">{author.jobTitle}</p>
-                <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+                <p className="text-xs uppercase tracking-[0.08em] text-amber-300">{author.jobTitle}</p>
+                <h1 className="mt-2 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
                   {author.name}
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
@@ -165,13 +165,13 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                   <span className="h-6 w-px bg-white/10" aria-hidden />
                   <Link
                     href="#articles"
-                    className="rounded-full bg-amber-400 px-5 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+                    className="rounded-md bg-amber-400 px-5 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
                   >
                     View Articles
                   </Link>
                   <a
                     href={`mailto:${author.email}`}
-                    className="rounded-full border border-white/15 px-5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:text-white"
+                    className="rounded-md border border-rule-strong px-5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:text-white"
                   >
                     Contact
                   </a>
@@ -180,9 +180,9 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
             </div>
 
             {/* Stats */}
-            <div className="mt-8 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4 sm:gap-4">
+            <div className="mt-8 grid grid-cols-2 gap-3 border-t border-rule pt-6 sm:grid-cols-4 sm:gap-4">
               {stats.map(({ label, value }) => (
-                <div key={label} className="rounded-xl border border-white/8 bg-white/4 px-4 py-3 text-center">
+                <div key={label} className="rounded-md border border-rule bg-white/4 px-4 py-3 text-center">
                   <p className="text-xl font-bold text-white sm:text-2xl">{value}</p>
                   <p className="mt-1 text-[11px] uppercase tracking-wide text-zinc-500 sm:text-xs">{label}</p>
                 </div>
@@ -191,8 +191,8 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
 
             {/* Editorial coverage badges */}
             {categoriesCovered.length > 0 && (
-              <div className="mt-8 border-t border-white/10 pt-6">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-zinc-500">
+              <div className="mt-8 border-t border-rule pt-6">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500">
                   Editorial Coverage
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -202,7 +202,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                       <Link
                         key={cat}
                         href={`/category/${known?.slug ?? categoryToSlug(cat)}`}
-                        className="rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-200"
+                        className="rounded-md border border-rule bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-200"
                       >
                         {cat}
                       </Link>
@@ -214,7 +214,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </div>
 
           {/* ── About ── */}
-          <section className="mt-8 rounded-2xl border border-white/10 bg-zinc-950/85 p-6 shadow-2xl shadow-black/30 sm:rounded-[32px] sm:p-8 md:p-12">
+          <section className="mt-8 rounded-md border border-rule bg-white/[0.02] p-6 sm:p-8 md:p-12">
             <h2 className="text-xl font-bold text-white sm:text-2xl">About {author.name}</h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
               <p>{author.bio}</p>
@@ -255,7 +255,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           )}
 
           {articles.length === 0 && (
-            <div className="mt-8 rounded-2xl border border-white/10 bg-zinc-950/70 px-5 py-12 text-center sm:rounded-[28px] sm:px-8 sm:py-16">
+            <div className="mt-8 rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
               <p className="text-3xl">✦</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No articles published yet</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">Check back soon.</p>

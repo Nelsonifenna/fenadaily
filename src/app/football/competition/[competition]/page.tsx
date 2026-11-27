@@ -63,13 +63,13 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <main className="min-h-screen bg-[linear-gradient(160deg,#08111f_0%,#0d1623_50%,#020617_100%)] text-white">
+      <main className="text-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
           <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Football", href: "/football" }, { label: comp.name }]} />
 
-          <div className="rounded-2xl border border-white/10 bg-zinc-950/80 px-5 py-8 shadow-2xl shadow-black/30 sm:rounded-[28px] sm:px-8 sm:py-10 md:px-12">
-            <span className="text-xs uppercase tracking-[0.4em] text-amber-400 font-semibold">{comp.country}</span>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">{comp.name}</h1>
+          <div className="border-b border-rule-strong pb-5 pt-1">
+            <span className="kicker">{comp.country}</span>
+            <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">{comp.name}</h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
               Upcoming fixtures and the current {comp.name} table, with kickoff times and live scores.
             </p>
@@ -85,7 +85,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
                   {matchesData.matches.map((m) => <MatchCard key={m.id} match={m} />)}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-zinc-950/70 px-5 py-10 text-center">
+                <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-10 text-center">
                   <p className="text-sm text-zinc-400">No upcoming fixtures found right now — check back soon.</p>
                 </div>
               )}
@@ -94,11 +94,11 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
             <section>
               <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Table</h2>
               {standingsData && standingsData.rows.length > 0 ? (
-                <div className="rounded-2xl border border-white/10 bg-zinc-950/80 p-4 shadow-xl shadow-black/20">
+                <div className="rounded-md border border-rule bg-white/[0.02] p-4">
                   <StandingsTable rows={standingsData.rows} />
                 </div>
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-zinc-950/70 px-5 py-10 text-center">
+                <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-10 text-center">
                   <p className="text-sm text-zinc-400">Standings aren&apos;t available yet.</p>
                 </div>
               )}

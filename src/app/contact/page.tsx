@@ -59,11 +59,11 @@ export default function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <main className="min-h-screen bg-[linear-gradient(135deg,#08111f_0%,#111827_45%,#020617_100%)] text-white">
+      <main className="text-white">
         <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
-          <div className="rounded-2xl border border-white/10 bg-zinc-950/85 p-6 shadow-2xl shadow-black/30 sm:rounded-[32px] sm:p-8 md:p-12">
-            <p className="text-xs uppercase tracking-[0.4em] text-amber-300">Contact</p>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+          <div className="rounded-md border border-rule bg-white/[0.02] p-6 sm:p-8 md:p-12">
+            <p className="text-xs uppercase tracking-[0.08em] text-amber-300">Contact</p>
+            <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
               Get in Touch
             </h1>
 
@@ -78,7 +78,7 @@ export default function ContactPage() {
               {contactTypes.map(({ heading, body }) => (
                 <div
                   key={heading}
-                  className="rounded-xl border border-white/8 bg-white/4 p-4"
+                  className="rounded-md border border-rule bg-white/4 p-4"
                 >
                   <p className="text-sm font-semibold text-white">{heading}</p>
                   <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{body}</p>
@@ -87,7 +87,7 @@ export default function ContactPage() {
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 px-5 py-3.5">
+              <div className="rounded-md border border-amber-400/20 bg-amber-400/5 px-5 py-3.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">Business Email</p>
                 <p className="mt-1.5 text-sm text-zinc-300">
                   <a
@@ -99,7 +99,7 @@ export default function ContactPage() {
                 </p>
                 <p className="mt-1 text-xs text-zinc-500">General inquiries, partnerships, and advertising.</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/4 px-5 py-3.5">
+              <div className="rounded-md border border-rule bg-white/4 px-5 py-3.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">Corrections</p>
                 <p className="mt-1.5 text-sm text-zinc-300">
                   <a
@@ -120,8 +120,8 @@ export default function ContactPage() {
             </p>
 
             {/* Social links */}
-            <div className="mt-8 border-t border-white/10 pt-6">
-              <p className="mb-3 text-xs font-medium uppercase tracking-[0.35em] text-zinc-500">
+            <div className="mt-8 border-t border-rule pt-6">
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-zinc-500">
                 Also Find Us On
               </p>
               <SocialLinks />

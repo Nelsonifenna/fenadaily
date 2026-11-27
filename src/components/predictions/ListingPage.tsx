@@ -36,9 +36,9 @@ export function ListingPage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions", href: "/predictions" }, { label: crumb }]} />
-      <header className="rounded-2xl border border-white/10 bg-zinc-950/80 px-5 py-8 sm:rounded-[28px] sm:px-8 sm:py-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.4em] text-amber-400">{eyebrow}</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">{heading}</h1>
+      <header className="border-b border-rule-strong pb-5 pt-1">
+        <p className="kicker">{eyebrow}</p>
+        <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">{heading}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">{intro}</p>
       </header>
 
@@ -56,7 +56,7 @@ export function ListingPage({
               <p className="mt-6 text-center">
                 <Link
                   href={`/predictions/archive?type=${archiveType}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:text-amber-200"
+                  className="inline-flex min-h-11 items-center rounded-md border border-rule-strong px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:text-amber-200"
                 >
                   See older {crumb.toLowerCase()} in the archive →
                 </Link>

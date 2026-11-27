@@ -55,10 +55,10 @@ export default function AuthorsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <main className="min-h-screen bg-[linear-gradient(135deg,#08111f_0%,#111827_45%,#020617_100%)] text-white">
+      <main className="text-white">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
-          <p className="text-xs uppercase tracking-[0.4em] text-amber-300">Authors</p>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+          <p className="text-xs uppercase tracking-[0.08em] text-amber-300">Authors</p>
+          <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
             Our Authors
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
@@ -73,7 +73,7 @@ export default function AuthorsPage() {
                 <Link
                   key={author.slug}
                   href={`/author/${author.slug}`}
-                  className="group flex items-start gap-5 rounded-2xl border border-white/10 bg-zinc-950/85 p-5 shadow-2xl shadow-black/30 transition-colors hover:border-amber-400/25 sm:p-6"
+                  className="group flex items-start gap-5 rounded-md border border-rule bg-white/[0.02] p-5 transition-colors hover:border-amber-400/25 sm:p-6"
                 >
                   {hasPhoto ? (
                     <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-1 ring-white/10 sm:h-20 sm:w-20">
@@ -99,7 +99,7 @@ export default function AuthorsPage() {
             })}
           </div>
 
-          <div className="mt-10 rounded-2xl border border-amber-400/20 bg-amber-400/5 px-5 py-4 sm:px-6 sm:py-5">
+          <div className="mt-10 rounded-md border border-amber-400/20 bg-amber-400/5 px-5 py-4 sm:px-6 sm:py-5">
             <p className="text-sm text-zinc-300">
               Have a tip, a correction, or feedback on something we&apos;ve published?
             </p>

@@ -1,234 +1,185 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArticleCard } from "@/components/ArticleCard";
 import { StoryRow } from "@/components/StoryRow";
+import { LeadStory } from "@/components/LeadStory";
+import { HeadlineList } from "@/components/HeadlineList";
 import { SectionHeader } from "@/components/SectionHeader";
 import { PredictionsStrip } from "@/components/predictions/PredictionsStrip";
-import {
-  getFeaturedStory,
-  getLatestPosts,
-  getTrendingStories,
-  getPopularStories,
-  getCategoryHighlights,
-} from "@/lib/content";
+import { getFeaturedStory, getLatestPosts, getCategoryHighlights, categoryToSlug, type Article } from "@/lib/content";
+import { CATEGORIES } from "@/lib/categories";
+
+const MAX_DESKS = 4;
+
+function todayLabel(): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  }).format(new Date());
+}
 
 export default async function Home() {
-  const [featuredStory, latestPosts, trending, popular, categoryHighlights] = await Promise.all([
+  const [featuredStory, latestPosts, categoryHighlights] = await Promise.all([
     getFeaturedStory(),
-    getLatestPosts(13),
-    getTrendingStories(5),
-    getPopularStories(5),
+    getLatestPosts(40),
     getCategoryHighlights(),
   ]);
 
-  const rest = latestPosts.filter((p) => p.slug !== featuredStory?.slug);
-  const featuredGrid = rest.slice(0, 3);
-  const latestGrid = rest.slice(3, 9);
+  // Every story appears once on the page: each module takes from the pool of
+  // stories not already shown above it.
+  const used = new Set<string>(featuredStory ? [featuredStory.slug] : []);
+  const take = (list: Article[], n: number) => {
+    const out = list.filter((p) => !used.has(p.slug)).slice(0, n);
+    out.forEach((p) => used.add(p.slug));
+    return out;
+  };
+
+  const latestColumn = take(latestPosts, 5);
+  const moreTop = take(latestPosts, 4);
+  // "Editor's picks" only when editors have actually marked stories sticky
+  // in WordPress — no invented "trending"/"most read" ranking.
+  const editorsPicks = take(latestPosts.filter((p) => p.trending), 4);
+
+  const desks = CATEGORIES.map(({ slug, label }) => {
+    const pool = latestPosts.filter((p) => categoryToSlug(p.category) === slug && !used.has(p.slug));
+    return { slug, label, stories: pool.slice(0, 3) };
+  })
+    .filter((d) => d.stories.length >= 2)
+    .slice(0, MAX_DESKS);
+  desks.forEach((d) => d.stories.forEach((s) => used.add(s.slug)));
+
+  const river = take(latestPosts, 10);
+  const topics = categoryHighlights.filter((c) => c.count > 0);
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(160deg,#08111f_0%,#0d1623_50%,#020617_100%)] text-white">
-
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden border-b border-white/8">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:py-16 lg:px-8 lg:py-24">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-              Fena Daily
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-300 sm:mt-5 sm:text-lg md:text-xl">
-              Independent coverage of AI, Football, Crypto, Business, Technology, Politics, and Personal Growth, reported and explained for curious, ambitious people.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
-              {featuredStory && (
-                <Link
-                  href={`/article/${featuredStory.slug}`}
-                  className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors sm:px-6 sm:py-3"
-                >
-                  Read today&apos;s story
-                </Link>
-              )}
-              <Link
-                href="/about"
-                className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-zinc-300 hover:border-white/40 hover:text-white transition-colors sm:px-6 sm:py-3"
-              >
-                About Fena Daily
-              </Link>
-            </div>
-          </div>
+    <main className="text-white">
+      {/* ── Dateline: compact brand introduction ── */}
+      <div className="border-b border-rule">
+        <div className="mx-auto flex max-w-7xl flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-4 lg:px-8">
+          <p className="shrink-0 text-xs font-medium text-zinc-300">{todayLabel()}</p>
+          <h1 className="font-sans text-xs font-normal tracking-normal text-zinc-500">
+            Independent reporting and explainers on AI, football, crypto, business, technology and politics.
+          </h1>
         </div>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-32 -top-32 h-[500px] w-[500px] rounded-full bg-amber-400/5 blur-[100px]"
-        />
-      </section>
-
-      {/* ── Featured Story + grid ── */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
-        <SectionHeader eyebrow="Featured" title="Top Story" />
-
-        {featuredStory ? (
-          <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-            {/* Main featured card */}
-            <article className="group relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/80 shadow-2xl shadow-black/40 sm:rounded-[28px]">
-              {featuredStory.image ? (
-                <div className="relative h-52 w-full overflow-hidden sm:h-64 md:h-72">
-                  <Image
-                    src={featuredStory.image}
-                    alt={featuredStory.title}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                    priority
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/20 to-transparent" />
-                </div>
-              ) : (
-                <div className="h-52 w-full bg-zinc-800/60 sm:h-64 md:h-72" />
-              )}
-              <div className="p-5 sm:p-6 md:p-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-xs font-medium text-amber-300 ring-1 ring-amber-400/25">
-                    {featuredStory.category}
-                  </span>
-                  <span className="text-xs text-zinc-500">{featuredStory.publishedAt}</span>
-                </div>
-                <h2 className="mt-3 text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl md:text-3xl">
-                  <Link href={`/article/${featuredStory.slug}`} className="transition-colors hover:text-amber-200">
-                    {featuredStory.title}
-                  </Link>
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                  {featuredStory.excerpt}
-                </p>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-sm text-zinc-400">
-                    <Link href={`/author/${featuredStory.authorSlug}`} className="transition-colors hover:text-amber-300">
-                      {featuredStory.author}
-                    </Link>{" "}
-                    · {featuredStory.readingTime}
-                  </span>
-                  <Link
-                    href={`/article/${featuredStory.slug}`}
-                    className="shrink-0 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors"
-                  >
-                    Read story
-                  </Link>
-                </div>
-              </div>
-            </article>
-
-            {/* Featured grid: next top stories */}
-            <aside className="flex flex-col gap-3 sm:gap-4">
-              <p className="text-xs uppercase tracking-[0.4em] text-zinc-500 font-medium">More Top Stories</p>
-              {featuredGrid.map((item) => (
-                <Link
-                  key={item.slug}
-                  href={`/article/${item.slug}`}
-                  className="group flex gap-3 rounded-xl border border-white/8 bg-zinc-950/70 p-3 hover:border-amber-400/30 hover:bg-zinc-900/80 transition-all duration-150 sm:gap-4 sm:rounded-2xl sm:p-4"
-                >
-                  {item.image ? (
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      width={64}
-                      height={64}
-                      className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16"
-                    />
-                  ) : (
-                    <div className="h-14 w-14 shrink-0 rounded-xl bg-zinc-800/60 sm:h-16 sm:w-16" />
-                  )}
-                  <div className="min-w-0">
-                    <span className="text-xs font-medium text-amber-300/80">{item.category}</span>
-                    <h3 className="mt-0.5 text-sm font-semibold leading-snug text-white line-clamp-2 group-hover:text-amber-200 transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-zinc-500">{item.readingTime}</p>
-                  </div>
-                </Link>
-              ))}
-            </aside>
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-white/10 bg-zinc-950/80 p-6 text-center sm:rounded-[28px] sm:p-8">
-            <p className="text-zinc-400">No articles available yet. Check back soon.</p>
-          </div>
-        )}
-      </section>
-
-      {/* ── Trending + Most Read (two-column on desktop) ── */}
-      {(trending.length > 0 || popular.length > 0) && (
-        <section className="mx-auto max-w-7xl px-4 pb-8 sm:pb-10 lg:px-8 lg:pb-14">
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-            {trending.length > 0 && (
-              <div>
-                <SectionHeader eyebrow="Trending" title="Trending Now" />
-                <div className="flex flex-col gap-3">
-                  {trending.map((item, i) => (
-                    <StoryRow key={item.slug} article={item} rank={i + 1} />
-                  ))}
-                </div>
-              </div>
-            )}
-            {popular.length > 0 && (
-              <div>
-                <SectionHeader eyebrow="Most Read" title="Popular This Week" />
-                <div className="flex flex-col gap-3">
-                  {popular.map((item, i) => (
-                    <StoryRow key={item.slug} article={item} rank={i + 1} />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* ── Latest Articles ── */}
-      {latestGrid.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-8 sm:pb-10 lg:px-8 lg:pb-14">
-          <SectionHeader eyebrow="Fresh" title="Latest Stories" />
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {latestGrid.map((item) => (
-              <ArticleCard key={item.slug} article={item} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── Football predictions (renders nothing until predictions exist) ── */}
-      <div className="mx-auto max-w-7xl px-4 pb-8 empty:hidden sm:pb-10 lg:px-8 lg:pb-14">
-        <PredictionsStrip />
       </div>
 
-      {/* ── Category Highlights ── */}
-      <section className="mx-auto max-w-7xl px-4 pb-8 sm:pb-10 lg:px-8 lg:pb-14">
-        <SectionHeader eyebrow="Explore" title="Browse by Topic" />
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-          {categoryHighlights.map(({ label, slug, count }) => (
-            <Link
-              key={slug}
-              href={`/category/${slug}`}
-              className="group relative overflow-hidden rounded-xl border border-white/10 bg-zinc-950/70 p-4 hover:border-amber-400/30 hover:bg-zinc-900/80 transition-all duration-200 sm:rounded-2xl sm:p-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-base font-bold text-white group-hover:text-amber-200 transition-colors sm:text-lg">
-                  {label}
-                </h3>
-                <span className="shrink-0 text-xs text-zinc-500">
-                  {count > 0 ? `${count} article${count === 1 ? "" : "s"}` : "Coming soon"}
-                </span>
-              </div>
-              <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-400 opacity-0 transition-opacity group-hover:opacity-100 sm:mt-3">
-                Browse {label} <span>→</span>
-              </div>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -bottom-6 -right-6 h-20 w-20 rounded-full bg-amber-400/10 blur-2xl opacity-0 transition-opacity group-hover:opacity-100"
-              />
-            </Link>
-          ))}
+      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+        {/* ── Lead package ── */}
+        {featuredStory ? (
+          <section aria-label="Top story" className="grid gap-8 py-6 sm:py-8 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-8">
+              <LeadStory article={featuredStory} />
+            </div>
+            {latestColumn.length > 0 && (
+              <aside aria-labelledby="latest-h" className="lg:col-span-4 lg:border-l lg:border-rule lg:pl-8">
+                <div className="section-rule">
+                  <h2 id="latest-h" className="text-xl text-white">Latest</h2>
+                </div>
+                <HeadlineList articles={latestColumn} />
+              </aside>
+            )}
+          </section>
+        ) : (
+          <p className="py-16 text-center text-zinc-400">No stories published yet. Check back soon.</p>
+        )}
+
+        {/* ── More top stories ── */}
+        {moreTop.length > 0 && (
+          <section aria-labelledby="more-top-h" className="border-t border-rule pt-6 sm:pt-8">
+            <h2 id="more-top-h" className="sr-only">More top stories</h2>
+            <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4">
+              {moreTop.map((item) => (
+                <ArticleCard
+                  key={item.slug}
+                  article={item}
+                  showExcerpt={false}
+                  compactOnMobile
+                  imageSizes="(max-width: 1024px) 50vw, 300px"
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ── Editor's picks (only when stories are marked sticky) ── */}
+        {editorsPicks.length > 0 && (
+          <section className="mt-12">
+            <SectionHeader title="Editor's picks" />
+            <div className="grid gap-x-10 md:grid-cols-2">
+              {editorsPicks.map((item, i) => (
+                <StoryRow key={item.slug} article={item} rank={i + 1} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ── Predictions (renders nothing until predictions exist) ── */}
+        <div className="mt-12 empty:hidden">
+          <PredictionsStrip />
         </div>
-      </section>
+
+        {/* ── Section desks ── */}
+        {desks.length > 0 && (
+          <div className={`mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 ${desks.length >= 3 ? "lg:grid-cols-4" : ""}`}>
+            {desks.map((desk) => (
+              <section key={desk.slug} aria-labelledby={`desk-${desk.slug}`}>
+                <div className="section-rule">
+                  <h2 id={`desk-${desk.slug}`} className="text-xl text-white">
+                    <Link href={`/category/${desk.slug}`} className="hover:text-amber-200">{desk.label}</Link>
+                  </h2>
+                  <Link href={`/category/${desk.slug}`} className="text-[0.8125rem] text-zinc-400 hover:text-amber-300">
+                    More <span aria-hidden>→</span>
+                  </Link>
+                </div>
+                <ArticleCard article={desk.stories[0]} showExcerpt={false} imageSizes="(max-width: 640px) 100vw, 300px" />
+                {desk.stories.length > 1 && (
+                  <div className="mt-4 border-t border-rule pt-4">
+                    <HeadlineList articles={desk.stories.slice(1)} showKicker={false} />
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
+
+        {/* ── Latest stories ── */}
+        {river.length > 0 && (
+          <section className="mt-12">
+            <SectionHeader title="More from Fena Daily" />
+            <div className="grid gap-x-10 md:grid-cols-2">
+              <div>
+                {river.slice(0, Math.ceil(river.length / 2)).map((item) => (
+                  <StoryRow key={item.slug} article={item} />
+                ))}
+              </div>
+              <div className="border-t border-rule pt-4 md:border-t-0 md:pt-0">
+                {river.slice(Math.ceil(river.length / 2)).map((item) => (
+                  <StoryRow key={item.slug} article={item} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ── Topic index ── */}
+        {topics.length > 0 && (
+          <nav aria-label="Browse by topic" className="mt-12">
+            <SectionHeader title="Browse by topic" as="h2" />
+            <ul className="flex flex-wrap gap-x-6 gap-y-3">
+              {topics.map(({ label, slug, count }) => (
+                <li key={slug}>
+                  <Link href={`/category/${slug}`} className="group text-[0.9375rem] text-zinc-200 hover:text-white">
+                    <span className="font-serif text-lg group-hover:underline group-hover:decoration-amber-400/60 group-hover:underline-offset-4">{label}</span>{" "}
+                    <span className="text-xs text-zinc-500">{count}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
     </main>
   );
 }

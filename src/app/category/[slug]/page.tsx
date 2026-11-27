@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleCard } from "@/components/ArticleCard";
+import { LeadStory } from "@/components/LeadStory";
+import { StoryRow } from "@/components/StoryRow";
+import { SectionHeader } from "@/components/SectionHeader";
+import { displayExcerpt } from "@/components/story-utils";
 import { getPostsByCategory } from "@/lib/wordpress";
 import { CATEGORIES } from "@/lib/categories";
 
@@ -87,68 +91,91 @@ export default async function CategoryPage({
     ],
   };
 
+  const [lead, ...others] = posts;
+  const secondary = others.slice(0, 4);
+  const rest = others.slice(4);
+  const isFootball = slug === "football";
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
       />
-    <main className="min-h-screen bg-[linear-gradient(160deg,#08111f_0%,#0d1623_50%,#020617_100%)] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
+      <main className="text-white">
+        <div className="mx-auto max-w-7xl px-4 pt-5 sm:pt-8 lg:px-8">
+          {/* ── Section masthead ── */}
+          <header className="border-b border-rule-strong pb-5">
+            <nav aria-label="Breadcrumb">
+              <ol className="flex items-center gap-1.5 text-xs text-zinc-500">
+                <li><Link href="/" className="hover:text-zinc-300">Home</Link></li>
+                <li aria-hidden className="select-none">/</li>
+                <li className="text-zinc-400" aria-current="page">{label}</li>
+              </ol>
+            </nav>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+              <div>
+                <h1 className="text-[2.25rem] leading-none text-white sm:text-5xl">{label}</h1>
+                {description && <p className="dek mt-2.5 max-w-xl text-base sm:text-[1.0625rem]">{displayExcerpt(description)}</p>}
+              </div>
+              <p className="shrink-0 text-xs text-zinc-500">
+                {posts.length > 0 ? `${posts.length} ${posts.length === 1 ? "story" : "stories"}` : "No stories yet"}
+              </p>
+            </div>
+          </header>
 
-        {/* Breadcrumbs */}
-        <nav aria-label="Breadcrumb" className="mb-5">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-            <li>
-              <Link href="/" className="transition-colors hover:text-zinc-300">Home</Link>
-            </li>
-            <li aria-hidden className="select-none">›</li>
-            <li className="text-zinc-400" aria-current="page">{label}</li>
-          </ol>
-        </nav>
-
-        {/* Category header */}
-        <div className="rounded-2xl border border-white/10 bg-zinc-950/80 px-5 py-8 shadow-2xl shadow-black/30 sm:rounded-[28px] sm:px-8 sm:py-10 md:px-12">
-          <span className="text-xs uppercase tracking-[0.4em] text-amber-400 font-semibold">Topic</span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
-            {label}
-          </h1>
-          {description && (
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-              {description}
-            </p>
+          {/* ── Football: link the section to the sports desk tools ── */}
+          {isFootball && (
+            <nav aria-label="Football desk" className="flex flex-wrap gap-x-6 gap-y-2 border-b border-rule py-3 text-sm">
+              <Link href="/football" className="font-medium text-white hover:text-amber-300">Live scores &amp; fixtures <span aria-hidden>→</span></Link>
+              <Link href="/football/today" className="text-zinc-400 hover:text-white">Today&apos;s matches</Link>
+              <Link href="/predictions" className="text-zinc-400 hover:text-white">Predictions</Link>
+            </nav>
           )}
-          <p className="mt-4 text-sm text-zinc-500">
-            {posts.length > 0
-              ? `${posts.length} article${posts.length === 1 ? "" : "s"} published`
-              : "No articles published yet"}
-          </p>
-        </div>
 
-        {/* Articles grid */}
-        {posts.length > 0 ? (
-          <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {posts.map((article) => (
-              <ArticleCard key={article.slug} article={article} />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-5 rounded-2xl border border-white/10 bg-zinc-950/70 px-5 py-12 text-center sm:mt-6 sm:rounded-[28px] sm:px-8 sm:py-16">
-            <p className="text-3xl">✦</p>
-            <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Coming soon</h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
-              {label} coverage is coming to Fena Daily. Check back soon.
-            </p>
-            <Link
-              href="/"
-              className="mt-8 inline-flex rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors"
-            >
-              ← Back to homepage
-            </Link>
-          </div>
-        )}
-      </div>
-    </main>
+          {lead ? (
+            <>
+              <section aria-label={`Latest ${label} story`} className="py-6 sm:py-8">
+                <LeadStory article={lead} layout="split" />
+              </section>
+
+              {secondary.length > 0 && (
+                <section aria-label={`More ${label} stories`} className="border-t border-rule pt-6 sm:pt-8">
+                  <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4">
+                    {secondary.map((article) => (
+                      <ArticleCard key={article.slug} article={article} compactOnMobile imageSizes="(max-width: 1024px) 50vw, 300px" />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {rest.length > 0 && (
+                <section className="mt-12">
+                  <SectionHeader title={`More ${label}`} />
+                  <div className="grid gap-x-10 md:grid-cols-2">
+                    <div>
+                      {rest.slice(0, Math.ceil(rest.length / 2)).map((a) => <StoryRow key={a.slug} article={a} />)}
+                    </div>
+                    <div className="border-t border-rule pt-4 md:border-t-0 md:pt-0">
+                      {rest.slice(Math.ceil(rest.length / 2)).map((a) => <StoryRow key={a.slug} article={a} />)}
+                    </div>
+                  </div>
+                </section>
+              )}
+            </>
+          ) : (
+            <div className="py-16 text-center">
+              <h2 className="text-2xl text-white">{label} coverage is on its way</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-zinc-400">
+                Nothing has been published in this section yet. In the meantime, read the latest stories on the homepage.
+              </p>
+              <Link href="/" className="mt-5 inline-block text-sm font-medium text-amber-300 hover:text-amber-200">
+                Go to the homepage <span aria-hidden>→</span>
+              </Link>
+            </div>
+          )}
+        </div>
+      </main>
     </>
   );
 }

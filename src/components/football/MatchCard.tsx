@@ -26,7 +26,7 @@ export function MatchCard({ match }: { match: MatchSummary }) {
   return (
     <Link
       href={`/football/watch/${match.slug}`}
-      className="block rounded-2xl border border-white/10 bg-zinc-950/80 p-4 shadow-xl shadow-black/20 transition-colors hover:border-amber-400/25"
+      className="block rounded-md border border-rule bg-white/[0.02] p-4 transition-colors hover:border-amber-400/25"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="truncate text-xs font-medium uppercase tracking-wide text-amber-300">{match.competition.name}</span>
