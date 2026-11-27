@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArticleCard } from "@/components/ArticleCard";
 import { StoryRow } from "@/components/StoryRow";
 import { SectionHeader } from "@/components/SectionHeader";
+import { PredictionsStrip } from "@/components/predictions/PredictionsStrip";
 import {
   getFeaturedStory,
   getLatestPosts,
@@ -193,6 +194,11 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {/* ── Football predictions (renders nothing until predictions exist) ── */}
+      <div className="mx-auto max-w-7xl px-4 pb-8 empty:hidden sm:pb-10 lg:px-8 lg:pb-14">
+        <PredictionsStrip />
+      </div>
 
       {/* ── Category Highlights ── */}
       <section className="mx-auto max-w-7xl px-4 pb-8 sm:pb-10 lg:px-8 lg:pb-14">

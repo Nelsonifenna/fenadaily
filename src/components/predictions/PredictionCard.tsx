@@ -1,0 +1,102 @@
+import Link from "next/link";
+import Image from "next/image";
+import type { Prediction } from "@/predictions/types";
+import {
+  effectiveStatus,
+  formatDay,
+  matchDate,
+  matchupLabel,
+  selectionCountLabel,
+  shareText,
+  totalOdds,
+  typeLabel,
+} from "@/predictions/logic";
+import { predictionUrl } from "@/predictions/urls";
+import { PredictionShare } from "./PredictionShare";
+import { OutcomeBadge, TypePill, predictionHref } from "./ui";
+
+/**
+ * Listing card. Only the title is a link (plus an explicit "View" link), so
+ * the Share control can sit inside the card without nesting interactive
+ * elements inside an <a>.
+ */
+export function PredictionCard({ prediction: p, showImage = true, headingLevel = 3 }: { prediction: Prediction; showImage?: boolean; headingLevel?: 2 | 3 }) {
+  const status = effectiveStatus(p);
+  const odds = totalOdds(p);
+  const href = predictionHref(p);
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const preview = p.selections.slice(0, 3);
+  const more = p.selections.length - preview.length;
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/80 shadow-xl shadow-black/20 transition-colors hover:border-amber-400/25">
+      {showImage && p.image && (
+        <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[1200/630] w-full overflow-hidden bg-zinc-900">
+          <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+        </Link>
+      )}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TypePill label={typeLabel(p)} />
+          <OutcomeBadge status={status} />
+        </div>
+
+        <Heading className="mt-3 text-base font-bold leading-snug text-white sm:text-lg">
+          <Link href={href} className="transition-colors hover:text-amber-200">
+            {p.title}
+          </Link>
+        </Heading>
+
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
+          <time dateTime={matchDate(p)}>{formatDay(matchDate(p), { weekday: true })}</time>
+          {p.selections.length > 0 && (
+            <>
+              <span aria-hidden>·</span>
+              <span>{selectionCountLabel(p.selections.length)}</span>
+            </>
+          )}
+          {odds && p.selections.length > 1 && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="font-mono text-amber-200">{odds.value.toFixed(2)} odds</span>
+            </>
+          )}
+          {p.booking?.code && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="text-zinc-300">Booking code</span>
+            </>
+          )}
+        </p>
+
+        {p.excerpt && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-zinc-400">{p.excerpt}</p>}
+
+        {preview.length > 0 && (
+          <ul className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-3" aria-label="Selections">
+            {preview.map((s, i) => (
+              <li key={i} className="flex items-baseline justify-between gap-3 text-xs">
+                <span className="min-w-0 truncate text-zinc-300">{matchupLabel(s) || s.pick}</span>
+                <span className="shrink-0 font-medium text-white">
+                  {s.pick}
+                  {s.odds !== null && <span className="ml-1.5 font-mono text-amber-200">{s.odds.toFixed(2)}</span>}
+                </span>
+              </li>
+            ))}
+            {more > 0 && <li className="text-xs text-zinc-500">+ {more} more</li>}
+          </ul>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+          <Link
+            href={href}
+            className="inline-flex min-h-10 items-center text-sm font-semibold text-amber-300 transition-colors hover:text-amber-200"
+            aria-label={`View prediction: ${p.title}`}
+          >
+            View prediction →
+          </Link>
+          <PredictionShare variant="compact" url={predictionUrl(p.slug)} title={p.title} text={shareText(p)} slug={p.slug} />
+        </div>
+      </div>
+    </article>
+  );
+}

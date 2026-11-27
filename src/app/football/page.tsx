@@ -7,6 +7,7 @@ import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import { FootballSubNav } from "@/components/football/FootballSubNav";
 import { MatchCard } from "@/components/football/MatchCard";
 import Link from "next/link";
+import { PredictionsStrip } from "@/components/predictions/PredictionsStrip";
 
 export const revalidate = 300;
 
@@ -105,6 +106,10 @@ export default async function FootballHomePage() {
               </div>
             </section>
           )}
+
+          <div className="mt-10 empty:hidden">
+            <PredictionsStrip eyebrow="Predictions" title="Latest match predictions" />
+          </div>
 
           <section className="mt-8">
             <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Competitions</h2>

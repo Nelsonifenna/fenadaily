@@ -5,6 +5,7 @@ const LINKS = [
   { label: "Overview", href: "/football" },
   { label: "Live Now", href: "/football/live" },
   { label: "Today", href: "/football/today" },
+  { label: "Predictions", href: "/predictions" },
 ];
 
 export function FootballSubNav() {

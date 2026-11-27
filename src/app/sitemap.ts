@@ -4,6 +4,8 @@ import { CATEGORIES } from "@/lib/categories";
 import { AUTHORS } from "@/lib/authors";
 import { getSitemapMatches } from "@/football/content";
 import { COMPETITIONS } from "@/football/competitions";
+import { getAllPredictions } from "@/predictions/data";
+import { isAccumulator, isIndexable, isSingle } from "@/predictions/logic";
 
 // Primary freshness mechanism is on-demand: POST /api/revalidate (called by
 // a WordPress publish webhook, see docs/wordpress-revalidate-webhook.md)
@@ -153,6 +155,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
+  // Predictions — hubs are only listed once they have content (they're
+  // noindex while empty), and individual predictions only when they carry
+  // real selections/analysis (see isIndexable). Filtered/paginated archive
+  // variants are deliberately never listed.
+  const predictions = await getAllPredictions();
+  const predictionRoutes: MetadataRoute.Sitemap = [];
+  if (predictions.length > 0) {
+    const newest = new Date(Math.max(...predictions.map((p) => new Date(p.dateModified).getTime())));
+    const hubs: { path: string; show: boolean; priority: number }[] = [
+      { path: "/predictions", show: true, priority: 0.9 },
+      { path: "/predictions/accumulators", show: predictions.some(isAccumulator), priority: 0.7 },
+      { path: "/predictions/singles", show: predictions.some(isSingle), priority: 0.7 },
+      { path: "/predictions/results", show: predictions.some((p) => p.selections.length > 0), priority: 0.6 },
+      { path: "/predictions/archive", show: true, priority: 0.5 },
+    ];
+    for (const h of hubs) {
+      if (h.show) predictionRoutes.push({ url: `${SITE_URL}${h.path}`, lastModified: newest, changeFrequency: "daily", priority: h.priority });
+    }
+    predictionRoutes.push({ url: `${SITE_URL}/predictions/responsible-gambling`, lastModified: new Date("2026-11-27"), changeFrequency: "yearly", priority: 0.3 });
+    for (const p of predictions) {
+      if (!isIndexable(p)) continue;
+      predictionRoutes.push({
+        url: `${SITE_URL}/predictions/${p.slug}`,
+        lastModified: new Date(p.dateModified),
+        changeFrequency: "daily",
+        priority: 0.7,
+      });
+    }
+  }
+
   return [
     ...STATIC_ROUTES,
     ...CATEGORY_ROUTES,
@@ -160,5 +192,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...articleRoutes,
     ...FOOTBALL_COMPETITION_ROUTES,
     ...footballMatchRoutes,
+    ...predictionRoutes,
   ];
 }

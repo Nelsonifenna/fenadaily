@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/lib/categories";
 const publicationLinks = [
   { label: "About Us",         href: "/about" },
   { label: "Football",         href: "/football" },
+  { label: "Predictions",      href: "/predictions" },
   { label: "Authors",          href: "/authors" },
   { label: "Search",           href: "/search" },
   { label: "Contact Us",       href: "/contact" },
@@ -18,6 +19,7 @@ const legalLinks = [
   { label: "Terms & Conditions",  href: "/terms-and-conditions" },
   { label: "Disclaimer",          href: "/disclaimer" },
   { label: "Affiliate Disclosure", href: "/affiliate-disclosure" },
+  { label: "Responsible Gambling", href: "/predictions/responsible-gambling" },
 ];
 
 const categoryLinks = CATEGORIES.map(({ label, slug }) => ({ label, href: `/category/${slug}` }));

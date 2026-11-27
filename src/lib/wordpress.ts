@@ -13,7 +13,7 @@ import { CATEGORIES } from "./categories";
 import { resolveAuthorSlug, getAuthorBySlug, getDefaultAuthor } from "./authors";
 
 const WORDPRESS_URL = (process.env.WORDPRESS_URL ?? "https://cms.fenadaily.com").replace(/\/+$/, "");
-const WP_API = `${WORDPRESS_URL}/wp-json/wp/v2`;
+export const WP_API = `${WORDPRESS_URL}/wp-json/wp/v2`;
 
 // When a WordPress site is copied to a new domain (e.g. fenadaily.com →
 // cms.fenadaily.com via Hostinger's Copy Website), the database retains the
@@ -26,7 +26,7 @@ const WP_API = `${WORDPRESS_URL}/wp-json/wp/v2`;
 const CMS_HOSTNAME    = new URL(WORDPRESS_URL).hostname;
 const LEGACY_WP_HOSTS = ["fenadaily.com", "www.fenadaily.com"];
 
-function normalizeMediaUrl(url: string): string {
+export function normalizeMediaUrl(url: string): string {
   if (!url) return url;
   try {
     const parsed = new URL(url);
@@ -37,7 +37,7 @@ function normalizeMediaUrl(url: string): string {
   return url;
 }
 
-function normalizeContentHtml(html: string): string {
+export function normalizeContentHtml(html: string): string {
   if (!html) return html;
   let out = html;
   for (const host of LEGACY_WP_HOSTS) {
@@ -77,7 +77,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   },
 };
 
-function sanitizeContentHtml(html: string): string {
+export function sanitizeContentHtml(html: string): string {
   if (!html) return html;
   return sanitizeHtml(html, SANITIZE_OPTIONS);
 }
@@ -94,7 +94,7 @@ const WP_HEADERS = {
   "Accept":     "application/json",
 } as const;
 
-async function wpFetch(url: string, init: RequestInit = {}): Promise<Response> {
+export async function wpFetch(url: string, init: RequestInit = {}): Promise<Response> {
   return fetch(url, {
     ...init,
     redirect: "follow",
@@ -155,7 +155,7 @@ function stripHtml(html: string): string {
 // excerpts are rendered as plain React text (not dangerouslySetInnerHTML),
 // so without decoding, entities show up literally instead of the
 // punctuation they represent. Strip any markup first, then decode.
-function decodeWpText(html: string): string {
+export function decodeWpText(html: string): string {
   return decode(stripHtml(html ?? "")).trim();
 }
 

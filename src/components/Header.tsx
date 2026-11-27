@@ -17,6 +17,7 @@ const SearchIcon = () => (
 const primaryLinks = [
   { label: "Home", href: "/" },
   { label: "Football", href: "/football" },
+  { label: "Predictions", href: "/predictions" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -73,7 +74,7 @@ export function Header() {
 
   function isActivePrimary(href: string) {
     if (href === "/") return pathname === "/";
-    return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function isActiveCategory(href: string) {

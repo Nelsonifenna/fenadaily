@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { timingSafeEqual } from "node:crypto";
 import { CATEGORIES } from "@/lib/categories";
 import { AUTHORS } from "@/lib/authors";
+import { PREDICTIONS_TAG } from "@/predictions/data";
+
+const PREDICTION_PATHS = [
+  "/predictions",
+  "/predictions/accumulators",
+  "/predictions/singles",
+  "/predictions/results",
+  "/predictions/archive",
+  "/football",
+];
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,9 +47,11 @@ export async function POST(request: NextRequest) {
   }
 
   let slug: string | undefined;
+  let type: string | undefined;
   try {
     const body = await request.json();
     if (typeof body?.slug === "string") slug = body.slug;
+    if (typeof body?.type === "string") type = body.type;
   } catch {
     // No JSON body (or empty) is fine — we still revalidate every shared
     // discovery path below, which is enough to fix the sitemap/homepage on
@@ -49,6 +61,23 @@ export async function POST(request: NextRequest) {
   const revalidated: string[] = ["/sitemap.xml", "/"];
   revalidatePath("/sitemap.xml");
   revalidatePath("/");
+
+  // Predictions (sent by the FenaDaily Predictions WordPress plugin, see
+  // wordpress/fenadaily-predictions/). Refreshes the shared prediction data
+  // cache plus every page that lists predictions, then returns early — the
+  // article/category/author pages below don't depend on predictions.
+  if (type === "prediction") {
+    revalidateTag(PREDICTIONS_TAG, { expire: 0 });
+    for (const path of PREDICTION_PATHS) {
+      revalidatePath(path);
+      revalidated.push(path);
+    }
+    if (slug && /^[a-z0-9%_-]{1,200}$/i.test(slug)) {
+      revalidatePath(`/predictions/${slug}`);
+      revalidated.push(`/predictions/${slug}`);
+    }
+    return NextResponse.json({ revalidated: true, paths: revalidated, timestamp: new Date().toISOString() });
+  }
 
   if (slug) {
     revalidatePath(`/article/${slug}`);
