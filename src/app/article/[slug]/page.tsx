@@ -16,8 +16,24 @@ import {
   categoryToSlug,
 } from "@/lib/content";
 import { getAuthorBySlug, getDefaultAuthor, getAuthorXHandle, authorPhotoExists } from "@/lib/authors";
+import { getAllPostSlugs } from "@/lib/wordpress";
 
-export const revalidate = 1800;
+// 1h ISR fallback; the WordPress webhook (/api/revalidate) refreshes the
+// exact article path immediately on publish/update, so this window only
+// bounds staleness if that webhook is missing or misfires. Doubling the
+// previous 30m window halves expiry-driven re-renders, the largest
+// Active CPU route on Vercel.
+export const revalidate = 3600;
+
+// Pre-render every published article at build time (build CPU is not
+// Fluid Active CPU). New slugs not known at build time still render on
+// first request and are then cached (dynamicParams defaults to true),
+// and getAllPostSlugs returns [] if WordPress is unreachable so the
+// build can never fail on this.
+export async function generateStaticParams() {
+  const slugs = await getAllPostSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 
