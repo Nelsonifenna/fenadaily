@@ -30,14 +30,22 @@ export async function processUnsubscribe(
     try {
       const resend = new Resend(apiKey);
 
-      // List contacts and find by email, then mark unsubscribed.
-      // Suitable for audiences up to a few thousand contacts.
-      const result = await resend.contacts.list({ audienceId });
-      const rows   = (result as { data?: { data?: { id: string; email: string }[] } }).data?.data ?? [];
-      const match  = rows.find((c) => c.email?.toLowerCase() === email.toLowerCase());
-
-      if (match?.id) {
-        await resend.contacts.update({ audienceId, id: match.id, unsubscribed: true });
+      // Direct lookup by email — listing only sees the first audience page,
+      // so unsubscribes silently failed once the audience outgrew it.
+      const result = await resend.contacts.get({ audienceId, email: email.toLowerCase() });
+      if (result.error) {
+        if (result.error.name !== "not_found" && result.error.statusCode !== 404) {
+          console.error("[unsubscribe] Contact lookup failed:", result.error.name, result.error.message);
+        }
+      } else if (result.data?.id) {
+        const updated = await resend.contacts.update({
+          audienceId,
+          id: result.data.id,
+          unsubscribed: true,
+        });
+        if (updated.error) {
+          console.error("[unsubscribe] Update failed:", updated.error.name, updated.error.message);
+        }
       }
     } catch (err) {
       console.error("[unsubscribe] Resend error:", err);

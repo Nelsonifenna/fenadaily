@@ -15,7 +15,7 @@ export async function submitContact(
   _prev: ContactState,
   formData: FormData
 ): Promise<ContactState> {
-  const name    = formData.get("name")?.toString().trim()    ?? "";
+  const name    = formData.get("name")?.toString().replace(/[\r\n]+/g, " ").trim() ?? "";
   const email   = formData.get("email")?.toString().trim()   ?? "";
   const message = formData.get("message")?.toString().trim() ?? "";
 
@@ -58,7 +58,8 @@ export async function submitContact(
 
   try {
     const resend = new Resend(apiKey);
-    await resend.emails.send({
+    // Resend SDK resolves with { error } instead of throwing on API errors.
+    const sent = await resend.emails.send({
       from: FROM_EMAIL,
       to:   RECIPIENT,
       replyTo: email,
@@ -71,6 +72,13 @@ export async function submitContact(
         message,
       ].join("\n"),
     });
+    if (sent.error) {
+      console.error("Contact form send failed:", sent.error.name, sent.error.message);
+      return {
+        status: "error",
+        message: "Something went wrong sending your message. Please try again or email us directly.",
+      };
+    }
 
     return { status: "success" };
   } catch (err) {

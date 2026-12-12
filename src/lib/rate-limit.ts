@@ -18,7 +18,19 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
   const bucket = buckets.get(key);
 
   if (!bucket || now > bucket.resetAt) {
-    if (buckets.size >= MAX_TRACKED_KEYS) buckets.clear();
+    if (buckets.size >= MAX_TRACKED_KEYS) {
+      // Evict expired buckets, then oldest — never clear everything, or a
+      // burst of distinct keys would reset every limit including the
+      // global newsletter cap.
+      for (const [k, b] of buckets) {
+        if (now > b.resetAt) buckets.delete(k);
+      }
+      while (buckets.size >= MAX_TRACKED_KEYS) {
+        const oldest = buckets.keys().next().value;
+        if (oldest === undefined) break;
+        buckets.delete(oldest);
+      }
+    }
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   }

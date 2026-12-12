@@ -35,25 +35,39 @@ export type ConfirmState =
 
 const OWNER_EMAIL = "fenadaily@gmail.com";
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? "Fena Daily <onboarding@resend.dev>";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com").replace(/\/+$/, "");
 
 type ResendContact = { id: string; email: string; unsubscribed: boolean };
+
+// The Resend SDK does NOT throw on API errors — it resolves with
+// { data: null, error }. Every call must check `error`, otherwise a
+// rejected send looks like success (subscriber told to check an inbox
+// nothing was sent to; welcome/owner emails fired for a contact that was
+// never created).
+type Lookup =
+  | { kind: "found"; contact: ResendContact }
+  | { kind: "missing" }
+  | { kind: "error" };
 
 async function findContact(
   resend: Resend,
   audienceId: string,
   email: string
-): Promise<ResendContact | null> {
-  try {
-    // Direct lookup by email — the old list-and-scan approach only saw the
-    // first page of the audience, so duplicates slipped through once the
-    // audience grew past one page.
-    const result = await resend.contacts.get({ audienceId, email });
-    const contact = (result as { data?: ResendContact | null }).data;
-    return contact?.id ? contact : null;
-  } catch {
-    return null;
+): Promise<Lookup> {
+  // Direct lookup by email — the old list-and-scan approach only saw the
+  // first page of the audience, so duplicates slipped through once the
+  // audience grew past one page.
+  const result = await resend.contacts.get({ audienceId, email });
+  if (result.error) {
+    if (result.error.name === "not_found" || result.error.statusCode === 404) {
+      return { kind: "missing" };
+    }
+    console.error("[newsletter] Contact lookup failed:", result.error.name, result.error.message);
+    return { kind: "error" };
   }
+  return result.data?.id
+    ? { kind: "found", contact: result.data }
+    : { kind: "missing" };
 }
 
 function buildConfirmationEmail(confirmUrl: string): { html: string; text: string } {
@@ -131,8 +145,11 @@ export async function subscribeNewsletter(
     const audienceId = process.env.RESEND_AUDIENCE_ID;
 
     if (audienceId) {
-      const existing = await findContact(resend, audienceId, email);
-      if (existing && !existing.unsubscribed) {
+      const lookup = await findContact(resend, audienceId, email);
+      if (lookup.kind === "error") {
+        return { status: "error", message: "Something went wrong. Please try again." };
+      }
+      if (lookup.kind === "found" && !lookup.contact.unsubscribed) {
         // Already subscribed: same generic response, no email sent, so the
         // form never reveals whether an address is on the list.
         return { status: "pending" };
@@ -142,13 +159,17 @@ export async function subscribeNewsletter(
 
     const confirmUrl = `${SITE_URL}/newsletter/confirm?email=${encodeURIComponent(email)}&token=${token}`;
     const { html, text } = buildConfirmationEmail(confirmUrl);
-    await resend.emails.send({
+    const sent = await resend.emails.send({
       from: FROM_EMAIL,
       to: email,
       subject: "Confirm your Fena Daily subscription",
       html,
       text,
     });
+    if (sent.error) {
+      console.error("[newsletter] Confirmation email failed:", sent.error.name, sent.error.message);
+      return { status: "error", message: "Something went wrong. Please try again." };
+    }
 
     return { status: "pending" };
   } catch (err) {
@@ -182,44 +203,78 @@ export async function confirmNewsletter(
     return { status: "error", message: "Subscriptions are temporarily unavailable. Please try again later." };
   }
 
+  const audienceId = process.env.RESEND_AUDIENCE_ID;
+  if (!audienceId) {
+    // Without an audience there is no record of the subscription, so every
+    // replay of the link would re-send welcome + owner emails. Fail closed.
+    console.error("[newsletter] RESEND_AUDIENCE_ID not set; cannot confirm subscription.");
+    return { status: "error", message: "Subscriptions are temporarily unavailable. Please try again later." };
+  }
+
   try {
     const resend = new Resend(apiKey);
-    const audienceId = process.env.RESEND_AUDIENCE_ID;
 
-    if (audienceId) {
-      const existing = await findContact(resend, audienceId, email);
-      if (existing && !existing.unsubscribed) {
-        // Replay of an already-used link: succeed quietly, send nothing again.
-        return { status: "success" };
-      }
-      if (existing) {
-        await resend.contacts.update({ audienceId, id: existing.id, unsubscribed: false });
-      } else {
-        await resend.contacts.create({ email, audienceId, unsubscribed: false });
-      }
+    const lookup = await findContact(resend, audienceId, email);
+    if (lookup.kind === "error") {
+      return { status: "error", message: "Something went wrong. Please try again." };
+    }
+    if (lookup.kind === "found" && !lookup.contact.unsubscribed) {
+      // Replay of an already-used link: succeed quietly, send nothing again.
+      return { status: "success" };
     }
 
+    const write =
+      lookup.kind === "found"
+        ? await resend.contacts.update({ audienceId, id: lookup.contact.id, unsubscribed: false })
+        : await resend.contacts.create({ email, audienceId, unsubscribed: false });
+    if (write.error) {
+      // Double-confirm race: the other request may have created the contact
+      // first. If they are now subscribed, this is a replay — no emails.
+      const recheck = await findContact(resend, audienceId, email);
+      if (recheck.kind === "found" && !recheck.contact.unsubscribed) {
+        return { status: "success" };
+      }
+      console.error("[newsletter] Contact write failed:", write.error.name, write.error.message);
+      return { status: "error", message: "Something went wrong. Please try again." };
+    }
+
+    // Contact is recorded — that is the subscription. Welcome/owner emails
+    // are checked and logged on failure, and carry idempotency keys derived
+    // from the token so a double-submit cannot send either twice.
+    const idempotencyBase = `newsletter-confirm-${token.split(".")[1]}`;
     const unsubscribeToken = generateUnsubscribeToken(email);
     const unsubscribeUrl = `${SITE_URL}/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeToken}`;
     const { html, text } = buildWelcomeEmail({ siteUrl: SITE_URL, unsubscribeUrl });
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: "Welcome to Fena Daily ✦",
-      headers: {
-        "List-Unsubscribe": `<${unsubscribeUrl}>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    const welcome = await resend.emails.send(
+      {
+        from: FROM_EMAIL,
+        to: email,
+        subject: "Welcome to Fena Daily ✦",
+        headers: {
+          "List-Unsubscribe": `<${unsubscribeUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+        html,
+        text,
       },
-      html,
-      text,
-    });
+      { idempotencyKey: `${idempotencyBase}-welcome` }
+    );
+    if (welcome.error) {
+      console.error("[newsletter] Welcome email failed:", welcome.error.name, welcome.error.message);
+    }
 
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: OWNER_EMAIL,
-      subject: "New Newsletter Subscriber",
-      text: `New subscriber: ${email}`,
-    });
+    const owner = await resend.emails.send(
+      {
+        from: FROM_EMAIL,
+        to: OWNER_EMAIL,
+        subject: "New Newsletter Subscriber",
+        text: `New subscriber: ${email}`,
+      },
+      { idempotencyKey: `${idempotencyBase}-owner` }
+    );
+    if (owner.error) {
+      console.error("[newsletter] Owner notification failed:", owner.error.name, owner.error.message);
+    }
 
     return { status: "success" };
   } catch (err) {

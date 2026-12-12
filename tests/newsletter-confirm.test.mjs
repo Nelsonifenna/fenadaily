@@ -71,3 +71,37 @@ test("minimum fill-time check", () => {
   assert.equal(isTooFast("", NOW), false);
   assert.equal(isTooFast("not-a-number", NOW), false);
 });
+
+test("far-future expiry tokens are rejected", () => {
+  const token = generateConfirmationToken("reader@example.com", NOW);
+  // A token claiming expiry a year out was never issued by us.
+  const [, sig] = token.split(".");
+  const forged = `${Math.floor(NOW / 1000) + 365 * 24 * 3600}.${sig}`;
+  assert.equal(verifyConfirmationToken("reader@example.com", forged, NOW), false);
+});
+
+test("empty secret env vars never become the signing key", () => {
+  const savedSecret = process.env.UNSUBSCRIBE_SECRET;
+  const savedKey = process.env.RESEND_API_KEY;
+  try {
+    process.env.UNSUBSCRIBE_SECRET = "   ";
+    process.env.RESEND_API_KEY = "test-fallback-key";
+    const token = generateConfirmationToken("reader@example.com", NOW);
+    assert.ok(token);
+    assert.equal(verifyConfirmationToken("reader@example.com", token, NOW), true);
+    process.env.RESEND_API_KEY = "";
+    assert.equal(generateConfirmationToken("reader@example.com", NOW), null);
+    assert.equal(verifyConfirmationToken("reader@example.com", token, NOW), false);
+  } finally {
+    if (savedSecret === undefined) delete process.env.UNSUBSCRIBE_SECRET;
+    else process.env.UNSUBSCRIBE_SECRET = savedSecret;
+    if (savedKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = savedKey;
+  }
+});
+
+test("validation rejects numeric TLD and over-long domain labels", () => {
+  assert.equal(isValidEmail("a@b.123"), false);
+  assert.equal(isValidEmail(`a@${"b".repeat(64)}.com`), false);
+  assert.equal(isValidEmail("a@xn--nxasmq6b.example"), true);
+});

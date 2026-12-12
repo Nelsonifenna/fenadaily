@@ -18,7 +18,12 @@ export const CONFIRM_TOKEN_TTL_MS = 48 * 60 * 60 * 1000;
 export const MIN_FILL_TIME_MS = 1500;
 
 function signingKey(): string | null {
-  return process.env.UNSUBSCRIBE_SECRET ?? process.env.RESEND_API_KEY ?? null;
+  // An empty/whitespace env var must not become the HMAC key — that would be
+  // a guessable key and let anyone forge confirmations. Treat as unset.
+  const configured = process.env.UNSUBSCRIBE_SECRET?.trim();
+  if (configured) return configured;
+  const fallback = process.env.RESEND_API_KEY?.trim();
+  return fallback ? fallback : null;
 }
 
 export function hasConfirmationSigningKey(): boolean {
@@ -57,6 +62,10 @@ export function verifyConfirmationToken(
     return false;
   }
   if (expirySeconds * 1000 < now) return false;
+  // We only ever issue 48h tokens; reject far-future expiries outright.
+  if (expirySeconds * 1000 > now + CONFIRM_TOKEN_TTL_MS + 5 * 60 * 1000) {
+    return false;
+  }
 
   const expected = sign(email, expirySeconds, key);
   return timingSafeEqual(
@@ -85,9 +94,12 @@ export function isValidEmail(email: string): boolean {
   const labels = domain.split(".");
   if (labels.length < 2) return false;
   for (const label of labels) {
+    if (label.length > 63) return false;
     if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) return false;
   }
-  return labels[labels.length - 1].length >= 2;
+  // TLDs are alphabetic (or punycode xn--…); "a@b.123" is not an address.
+  const tld = labels[labels.length - 1];
+  return /^[a-z]{2,}$/.test(tld) || /^xn--[a-z0-9-]+$/.test(tld);
 }
 
 // True when the form was submitted implausibly fast after rendering, a
