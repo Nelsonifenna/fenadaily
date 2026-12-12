@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { MatchSummary } from "@/football/types";
@@ -43,7 +43,22 @@ function TeamRow({ name, crestUrl, score }: { name: string; crestUrl?: string; s
 
 export function MatchCard({ match }: { match: MatchSummary }) {
   const kickoff = new Date(match.kickoff);
-  const timeLabel = kickoff.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  // Server and first client render must agree, so format in UTC until
+  // mounted, then switch to the visitor's timezone. Formatting locally
+  // during render caused a hydration mismatch on every football page
+  // (server UTC vs browser local), and React's recovery re-render
+  // stripped the `dark` class the theme script sets on <html>, so
+  // football pages always loaded in light mode.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const timeLabel = kickoff.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(mounted ? {} : { timeZone: "UTC" }),
+  });
 
   return (
     <Link

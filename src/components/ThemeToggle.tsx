@@ -45,12 +45,22 @@ function storedTheme(): "dark" | "light" | null {
  * visitor makes a manual choice.
  */
 function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const observer = new MutationObserver(() => {
+    // Self-heal: if anything else rewrites the <html> class (e.g.
+    // React hydration recovery after a mismatch elsewhere on the
+    // page), restore the visitor's stored/system theme.
+    const stored = storedTheme();
+    const expected = stored ? stored === "dark" : media.matches;
+    if (document.documentElement.classList.contains("dark") !== expected) {
+      applyTheme(expected);
+    }
+    onChange();
+  });
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
   });
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
   function onSystemChange(e: MediaQueryListEvent) {
     if (storedTheme()) return; // visitor's manual choice wins
     applyTheme(e.matches);
