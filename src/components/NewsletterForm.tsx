@@ -9,7 +9,7 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
   const [state, action, pending] = useActionState(subscribeNewsletter, initial);
   const uid = useId();
 
-  if (state.status === "success") {
+  if (state.status === "pending") {
     return (
       <div
         role="alert"
@@ -20,17 +20,31 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12" />
           </svg>
-          Subscribed!
+          Almost there — check your inbox
         </p>
         <p className="mt-1 text-sm text-green-300">
-          Thank you for subscribing to Fena Daily.
+          We sent a confirmation link to your email address. Click it to finish subscribing — it expires in 48 hours.
         </p>
       </div>
     );
   }
 
   return (
-    <form action={action} noValidate className="mt-4">
+    <form action={action} noValidate className="relative mt-4">
+      {/* Honeypot: hidden from people, auto-filled by form bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+        <label htmlFor={`${uid}-website`}>Website</label>
+        <input id={`${uid}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+      {/* Render timestamp for the server-side minimum fill-time check. */}
+      <input
+        type="hidden"
+        name="startedAt"
+        defaultValue=""
+        ref={(el) => {
+          if (el && !el.value) el.value = String(Date.now());
+        }}
+      />
       {state.status === "error" && (
         <p
           role="alert"

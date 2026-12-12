@@ -30,7 +30,15 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
 
 export async function getClientIp(): Promise<string> {
   const hdrs = await headers();
+  // Prefer the platform-set header. In x-forwarded-for the FIRST entry can
+  // be spoofed by the client (proxies append), so the LAST entry is the one
+  // the platform actually observed.
+  const realIp = hdrs.get("x-real-ip");
+  if (realIp) return realIp.trim();
   const forwardedFor = hdrs.get("x-forwarded-for");
-  if (forwardedFor) return forwardedFor.split(",")[0].trim();
-  return hdrs.get("x-real-ip") ?? "unknown";
+  if (forwardedFor) {
+    const parts = forwardedFor.split(",").map((part) => part.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return "unknown";
 }

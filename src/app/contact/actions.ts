@@ -28,7 +28,10 @@ export async function submitContact(
   }
 
   const ip = await getClientIp();
-  if (!rateLimit(`contact:${ip}`, 5, 10 * 60 * 1000)) {
+  if (
+    !rateLimit(`contact:${ip}`, 5, 10 * 60 * 1000) ||
+    (email && !rateLimit(`contact-email:${email.toLowerCase()}`, 3, 60 * 60 * 1000))
+  ) {
     return { status: "error", message: "Too many messages sent. Please try again in a few minutes." };
   }
 
