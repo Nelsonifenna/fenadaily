@@ -32,15 +32,15 @@ export function ArticleCard({
       {article.image && (
         <div
           className={`relative shrink-0 overflow-hidden rounded-[2px] bg-zinc-900 ${
-            c ? "aspect-[4/3] w-24 self-start sm:mb-3 sm:aspect-[3/2] sm:w-full" : "mb-3 aspect-[3/2] w-full"
+            c ? "aspect-[3/2] w-28 self-start sm:mb-3 sm:w-full" : "mb-3 aspect-[3/2] w-full"
           }`}
         >
           <Image
             src={article.image}
             alt={article.title}
             fill
-            className="object-cover object-left transition-[filter] duration-300 group-hover:brightness-110"
-            sizes={c ? `(max-width: 640px) 96px, ${imageSizes}` : imageSizes}
+            className="object-cover object-center transition-[filter] duration-300 group-hover:brightness-110"
+            sizes={c ? `(max-width: 640px) 112px, ${imageSizes}` : imageSizes}
           />
         </div>
       )}
