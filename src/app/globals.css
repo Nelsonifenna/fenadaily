@@ -327,8 +327,8 @@
 /* Horizontal nav strips: fade the right edge so it is obvious the
    strip scrolls instead of the last item looking cut off. */
 .scroll-fade-x {
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
-  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 3.5rem), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 3.5rem), transparent);
 }
 @media (min-width: 1024px) {
   .scroll-fade-x { -webkit-mask-image: none; mask-image: none; }

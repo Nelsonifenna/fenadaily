@@ -60,7 +60,7 @@ export default function ContactPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <main className="text-white">
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-3xl px-4 pb-2 pt-8 sm:pb-4 sm:pt-12 lg:px-8 lg:pt-16">
           <div className="card-fd pt-6">
             <p className="kicker">Contact</p>
             <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">

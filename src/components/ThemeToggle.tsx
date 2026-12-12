@@ -113,7 +113,7 @@ export function ThemeToggle() {
       aria-pressed={dark}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="flex h-10 w-10 items-center justify-center text-zinc-300 transition-colors hover:text-amber-300"
+      className="flex h-11 w-11 items-center justify-center text-zinc-300 transition-colors hover:text-amber-300"
     >
       <span className="dark:hidden" aria-hidden>
         <MoonIcon />

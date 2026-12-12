@@ -80,7 +80,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-rule pt-5 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Fena Daily. All rights reserved.</p>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+          <ul className="grid grid-cols-2 gap-x-4 sm:flex sm:flex-wrap sm:gap-y-2">
             {legalLinks.map(({ label, href }) => (
               <li key={href}>
                 <Link href={href} className="inline-flex min-h-10 items-center transition-colors hover:text-zinc-300">

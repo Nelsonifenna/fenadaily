@@ -26,7 +26,7 @@ const primaryLinks = [
 const categoryLinks = CATEGORIES.map(({ label, slug }) => ({ label, href: `/category/${slug}` }));
 
 const ICON_BUTTON =
-  "flex h-10 w-10 items-center justify-center text-zinc-300 transition-colors hover:text-amber-300";
+  "flex h-11 w-11 items-center justify-center text-zinc-300 transition-colors hover:text-amber-300";
 
 const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-[2px] border border-rule bg-ink-raised p-4 shadow-fd";
 

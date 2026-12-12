@@ -143,15 +143,15 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
               <p className="py-6 text-sm text-zinc-400">Nothing to show for this filter.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-sm tabular-nums">
+                <table className="w-full min-w-0 md:min-w-[720px] text-left text-sm tabular-nums">
                   <caption className="sr-only">Prediction results, newest first</caption>
                   <thead className="border-b-2 border-gold-rule text-[11px] uppercase tracking-wider text-zinc-500">
                     <tr>
-                      <th scope="col" className="px-4 py-3 font-medium">Date</th>
-                      <th scope="col" className="px-4 py-3 font-medium">Prediction</th>
-                      <th scope="col" className="px-4 py-3 font-medium">Selections &amp; results</th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">Odds</th>
-                      <th scope="col" className="px-4 py-3 font-medium">Outcome</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 font-medium">Date</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 font-medium">Prediction</th>
+                      <th scope="col" className="hidden px-2 py-3 sm:px-4 font-medium md:table-cell">Selections &amp; results</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 text-right font-medium">Odds</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 font-medium">Outcome</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-rule">
@@ -159,14 +159,14 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                       const odds = totalOdds(p);
                       return (
                         <tr key={p.slug} className="align-top transition-colors hover:bg-zinc-900">
-                          <td className="whitespace-nowrap px-4 py-3 text-zinc-400">
+                          <td className="whitespace-nowrap px-2 py-3 sm:px-4 text-zinc-400">
                             <time dateTime={matchDate(p)}>{formatDay(matchDate(p))}</time>
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-2 py-3 sm:px-4">
                             <Link href={predictionHref(p)} className="font-medium text-white decoration-amber-400 decoration-2 underline-offset-4 hover:underline">{p.title}</Link>
                             <p className="mt-0.5 text-xs text-zinc-500">{typeLabel(p)}</p>
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="hidden px-2 py-3 sm:px-4 md:table-cell">
                             <ul className="space-y-1 text-xs">
                               {p.selections.map((s, i) => (
                                 <li key={i} className="flex flex-wrap items-center gap-x-2 text-zinc-300">
@@ -179,8 +179,8 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                               ))}
                             </ul>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums font-semibold text-amber-200">{odds ? odds.value.toFixed(2) : "—"}</td>
-                          <td className="px-4 py-3"><OutcomeBadge status={effectiveStatus(p)} /></td>
+                          <td className="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums font-semibold text-amber-200">{odds ? odds.value.toFixed(2) : "—"}</td>
+                          <td className="px-2 py-3 sm:px-4"><OutcomeBadge status={effectiveStatus(p)} /></td>
                         </tr>
                       );
                     })}
@@ -206,26 +206,26 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             <section className="mt-10" aria-labelledby="monthly-h">
               <h2 id="monthly-h" className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">By month</h2>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[360px] text-sm tabular-nums">
+                <table className="w-full min-w-0 text-sm tabular-nums">
                   <thead className="border-b-2 border-gold-rule text-[11px] uppercase tracking-wider text-zinc-500">
                     <tr>
-                      <th scope="col" className="px-4 py-3 text-left font-medium">Month</th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">Won</th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">Lost</th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">Void</th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">Pending</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 text-left font-medium">Month</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 text-right font-medium">Won</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 text-right font-medium">Lost</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 text-right font-medium">Void</th>
+                      <th scope="col" className="px-2 py-3 sm:px-4 text-right font-medium">Pending</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-rule tabular-nums">
                     {months.map(([key, r]) => (
                       <tr key={key} className="transition-colors hover:bg-zinc-900">
-                        <th scope="row" className="px-4 py-2.5 text-left font-sans font-medium text-zinc-200">
+                        <th scope="row" className="px-2 py-2.5 sm:px-4 text-left font-sans font-medium text-zinc-200">
                           <Link href={`/predictions/archive?month=${key}`} className="decoration-amber-400 decoration-2 underline-offset-4 hover:underline">{formatMonthKey(key)}</Link>
                         </th>
-                        <td className="px-4 py-2.5 text-right text-emerald-300">{r.won}</td>
-                        <td className="px-4 py-2.5 text-right text-red-300">{r.lost}</td>
-                        <td className="px-4 py-2.5 text-right text-zinc-300">{r.void}</td>
-                        <td className="px-4 py-2.5 text-right text-zinc-400">{r.open}</td>
+                        <td className="px-2 py-2.5 sm:px-4 text-right text-emerald-300">{r.won}</td>
+                        <td className="px-2 py-2.5 sm:px-4 text-right text-red-300">{r.lost}</td>
+                        <td className="px-2 py-2.5 sm:px-4 text-right text-zinc-300">{r.void}</td>
+                        <td className="px-2 py-2.5 sm:px-4 text-right text-zinc-400">{r.open}</td>
                       </tr>
                     ))}
                   </tbody>

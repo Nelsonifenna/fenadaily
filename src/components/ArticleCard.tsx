@@ -32,7 +32,7 @@ export function ArticleCard({
       {article.image && (
         <div
           className={`relative shrink-0 overflow-hidden rounded-[2px] bg-zinc-900 ${
-            c ? "aspect-[3/2] w-28 self-start sm:mb-3 sm:w-full" : "mb-3 aspect-[3/2] w-full"
+            c ? "aspect-[3/2] w-24 min-[400px]:w-28 self-start sm:mb-3 sm:w-full" : "mb-3 aspect-[3/2] w-full"
           }`}
         >
           <Image
@@ -40,7 +40,7 @@ export function ArticleCard({
             alt={article.title}
             fill
             className="object-cover object-center transition-[filter] duration-300 group-hover:brightness-110"
-            sizes={c ? `(max-width: 640px) 112px, ${imageSizes}` : imageSizes}
+            sizes={c ? `(max-width: 400px) 96px, (max-width: 640px) 112px, ${imageSizes}` : imageSizes}
           />
         </div>
       )}
@@ -56,7 +56,7 @@ export function ArticleCard({
         {showExcerpt && article.excerpt && (
           <p className={`mt-2 text-[0.9375rem] leading-relaxed text-zinc-400 ${c ? "hidden sm:line-clamp-3" : "line-clamp-3"}`}>{displayExcerpt(article.excerpt)}</p>
         )}
-        <p className="mt-2 pt-1 text-xs text-zinc-500 sm:mt-auto sm:pt-3">
+        <p className="mt-auto pt-2 text-xs text-zinc-500 sm:pt-3">
           <time dateTime={article.datePublished}>{shortDate(article.datePublished)}</time>
           <span aria-hidden> · </span>
           {article.readingTime}
