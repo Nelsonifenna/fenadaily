@@ -19,6 +19,19 @@ function getCategoryDescription(slug: string): string {
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 
+// ISR: without this the category route rendered on every request (the
+// most-invoked route on Vercel, largely crawlers), even though the
+// underlying WordPress fetches were cached. 1h matches the WordPress
+// post fetch cache; the publish webhook revalidates every category path
+// immediately, so new articles still appear without waiting.
+export const revalidate = 3600;
+
+// The category set is fixed (src/lib/categories.ts), so pre-render all
+// of them at build time. Unknown slugs still render on first request.
+export function generateStaticParams() {
+  return CATEGORIES.map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({
   params,
 }: {
