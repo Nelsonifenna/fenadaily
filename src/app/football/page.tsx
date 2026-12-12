@@ -69,7 +69,7 @@ export default async function FootballHomePage() {
           <FootballSubNav />
 
           {!configured && (
-            <div className="card-fd py-12 text-center sm:py-16">
+            <div className="card-fd border-b border-rule py-12 text-center sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Football data connecting…</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
@@ -80,7 +80,7 @@ export default async function FootballHomePage() {
 
           {live.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-5 flex items-center gap-2 border-t-[3px] border-amber-400 pt-2.5 text-xl font-bold text-white sm:text-[1.375rem]">
+              <h2 className="mb-5 flex items-center gap-2 border-t-[3px] border-gold-rule pt-2.5 text-xl font-bold text-white sm:text-[1.375rem]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-red-400" /> Live Now
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -118,9 +118,9 @@ export default async function FootballHomePage() {
                 <Link
                   key={c.slug}
                   href={`/football/competition/${c.slug}`}
-                  className="card-fd self-start p-4"
+                  className="card-fd group block py-4"
                 >
-                  <p className="text-sm font-semibold text-white">{c.name}</p>
+                  <p className="text-sm font-semibold text-white group-hover:underline group-hover:underline-offset-4">{c.name}</p>
                   <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500">{c.country}</p>
                 </Link>
               ))}

@@ -138,7 +138,7 @@ export default async function PredictionPage({ params }: Params) {
 
       <article className="space-y-6">
         {/* ── Header ── */}
-        <header className="card-fd py-7">
+        <header className="card-fd pt-7">
           <div className="flex flex-wrap items-center gap-2">
             <TypePill label={typeLabel(p)} />
             <OutcomeBadge status={status} size="md" />
@@ -208,7 +208,7 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Result (once settled) ── */}
         {isSettled(status) && (
-          <section aria-labelledby="result-h" className={`rounded-[2px] border p-5 shadow-[0_1px_2px_rgba(60,48,20,0.05),0_10px_28px_-18px_rgba(60,48,20,0.28)] sm:p-6 ${status === "won" ? "border-emerald-400/50 bg-emerald-400/10" : status === "lost" ? "border-red-400/40 bg-red-500/[0.06]" : "border-rule bg-ink-raised"}`}>
+          <section aria-labelledby="result-h" className={`rounded-[2px] border p-5 shadow-fd sm:p-6 ${status === "won" ? "border-emerald-400/50 bg-emerald-400/10" : status === "lost" ? "border-red-400/40 bg-red-500/[0.06]" : "border-rule bg-ink-raised"}`}>
             <h2 id="result-h" className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-300">Result</h2>
             <p className="mt-2 text-xl font-bold text-white">This prediction {status === "void" ? "was voided" : status === "won" ? "won" : "lost"}.</p>
             {p.resultNote && <p className="mt-2 text-sm text-zinc-300">{p.resultNote}</p>}
@@ -223,7 +223,7 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Analysis ── */}
         {hasAnalysis && (
-          <section aria-labelledby="analysis-h" className="card-fd py-7">
+          <section aria-labelledby="analysis-h" className="card-fd pt-7">
             <h2 id="analysis-h" className="kicker">Analysis</h2>
             <div
               className="prose-fd mt-4"
@@ -235,7 +235,7 @@ export default async function PredictionPage({ params }: Params) {
         {/* ── Selections ── */}
         {p.selections.length > 0 && (
           <section id="selections" aria-labelledby="selections-h" className="scroll-mt-28">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-t-[3px] border-amber-400 pt-2.5">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-t-[3px] border-gold-rule pt-2.5">
               <h2 id="selections-h" className="text-xl font-bold text-white sm:text-[1.375rem]">
                 {p.selections.length === 1 ? "The selection" : `The ${p.selections.length} selections`}
               </h2>
@@ -259,7 +259,7 @@ export default async function PredictionPage({ params }: Params) {
         {(p.booking || p.selections.length > 1) && <BookingCodePanel prediction={p} now={now} />}
 
         {/* ── Risk ── */}
-        <section aria-labelledby="risk-h" className="card-fd py-6">
+        <section aria-labelledby="risk-h" className="card-fd pt-6">
           <h2 id="risk-h" className="kicker">Risk</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-300">
             {p.riskNote && <li>{p.riskNote}</li>}
@@ -280,8 +280,8 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Change history ── */}
         {p.statusLog.length > 0 && (
-          <details className="card-fd py-6 text-sm text-zinc-400">
-            <summary className="cursor-pointer font-medium text-zinc-300">Result history</summary>
+          <details className="card-fd pt-6 text-sm text-zinc-400">
+            <summary className="flex min-h-11 cursor-pointer items-center font-medium text-zinc-300 hover:text-white">Result history</summary>
             <ul className="mt-3 space-y-1 text-xs">
               {p.statusLog.map((e, i) => (
                 <li key={i}>
@@ -296,7 +296,7 @@ export default async function PredictionPage({ params }: Params) {
       {/* ── Related ── */}
       {related.length > 0 && (
         <section className="mt-12" aria-labelledby="related-h">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-t-[3px] border-amber-400 pt-2.5">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-t-[3px] border-gold-rule pt-2.5">
             <h2 id="related-h" className="text-xl font-bold text-white sm:text-[1.375rem]">More predictions</h2>
             <Link href="/predictions" className="text-xs font-medium text-zinc-400 transition-colors hover:text-amber-300">
               All predictions →

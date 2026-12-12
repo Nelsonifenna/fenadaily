@@ -85,7 +85,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
                   {matchesData.matches.map((m) => <MatchCard key={m.id} match={m} />)}
                 </div>
               ) : (
-                <div className="card-fd py-10 text-center">
+                <div className="py-10 text-center">
                   <p className="text-sm text-zinc-400">No upcoming fixtures found right now — check back soon.</p>
                 </div>
               )}
@@ -94,11 +94,11 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
             <section>
               <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Table</h2>
               {standingsData && standingsData.rows.length > 0 ? (
-                <div className="card-fd py-5">
+                <div className="py-5">
                   <StandingsTable rows={standingsData.rows} />
                 </div>
               ) : (
-                <div className="card-fd py-10 text-center">
+                <div className="py-10 text-center">
                   <p className="text-sm text-zinc-400">Standings aren&apos;t available yet.</p>
                 </div>
               )}

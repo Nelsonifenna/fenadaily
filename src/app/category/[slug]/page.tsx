@@ -153,7 +153,7 @@ export default async function CategoryPage({
               </section>
 
               {secondary.length > 0 && (
-                <section aria-label={`More ${label} stories`} className="border-t border-rule pt-6 sm:pt-8">
+                <section aria-label={`More ${label} stories`} className="pt-2">
                   <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4">
                     {secondary.map((article) => (
                       <ArticleCard key={article.slug} article={article} compactOnMobile imageSizes="(max-width: 1024px) 50vw, 300px" />

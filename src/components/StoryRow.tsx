@@ -31,7 +31,7 @@ export function StoryRow({ article, rank, showImage = true }: { article: Article
         </p>
       </div>
       {showImage && !ranked && article.image && (
-        <div className="relative w-24 shrink-0 self-stretch overflow-hidden rounded-[2px] bg-zinc-900 sm:w-28">
+        <div className="relative aspect-[4/3] w-24 shrink-0 self-start overflow-hidden rounded-[2px] bg-zinc-900 sm:w-28">
           <Image src={article.image} alt="" fill className="object-cover object-left" sizes="112px" />
         </div>
       )}

@@ -121,7 +121,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
           </div>
 
           <section className="mt-10" aria-labelledby="history-h">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-amber-400 pt-2.5">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-gold-rule pt-2.5">
               <h2 id="history-h" className="text-xl font-bold text-white sm:text-[1.375rem]">Results history</h2>
               <nav aria-label="Filter results" className="flex gap-1.5">
                 {FILTERS.map((f) => (
@@ -140,12 +140,12 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             </div>
 
             {rows.length === 0 ? (
-              <p className="card-fd py-6 text-sm text-zinc-400">Nothing to show for this filter.</p>
+              <p className="py-6 text-sm text-zinc-400">Nothing to show for this filter.</p>
             ) : (
-              <div className="card-fd overflow-x-auto">
+              <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left text-sm tabular-nums">
                   <caption className="sr-only">Prediction results, newest first</caption>
-                  <thead className="border-b-2 border-amber-400 text-[11px] uppercase tracking-wider text-zinc-500">
+                  <thead className="border-b-2 border-gold-rule text-[11px] uppercase tracking-wider text-zinc-500">
                     <tr>
                       <th scope="col" className="px-4 py-3 font-medium">Date</th>
                       <th scope="col" className="px-4 py-3 font-medium">Prediction</th>
@@ -158,7 +158,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                     {rows.map((p) => {
                       const odds = totalOdds(p);
                       return (
-                        <tr key={p.slug} className="align-top transition-colors hover:bg-zinc-950">
+                        <tr key={p.slug} className="align-top transition-colors hover:bg-zinc-900">
                           <td className="whitespace-nowrap px-4 py-3 text-zinc-400">
                             <time dateTime={matchDate(p)}>{formatDay(matchDate(p))}</time>
                           </td>
@@ -192,11 +192,11 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             {pages > 1 && (
               <nav aria-label="Results pages" className="mt-5 flex items-center justify-between gap-3 text-sm">
                 {current > 1 ? (
-                  <Link href={href(show, current - 1)} className="inline-flex min-h-10 items-center rounded-[3px] border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">← Newer</Link>
+                  <Link href={href(show, current - 1)} className="inline-flex min-h-10 items-center rounded-[3px] border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-gold-rule hover:text-amber-200">← Newer</Link>
                 ) : <span />}
                 <span className="text-zinc-500">Page {current} of {pages}</span>
                 {current < pages ? (
-                  <Link href={href(show, current + 1)} className="inline-flex min-h-10 items-center rounded-[3px] border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">Older →</Link>
+                  <Link href={href(show, current + 1)} className="inline-flex min-h-10 items-center rounded-[3px] border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-gold-rule hover:text-amber-200">Older →</Link>
                 ) : <span />}
               </nav>
             )}
@@ -205,9 +205,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
           {months.length > 0 && (
             <section className="mt-10" aria-labelledby="monthly-h">
               <h2 id="monthly-h" className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">By month</h2>
-              <div className="card-fd overflow-x-auto">
+              <div className="overflow-x-auto">
                 <table className="w-full min-w-[360px] text-sm tabular-nums">
-                  <thead className="border-b-2 border-amber-400 text-[11px] uppercase tracking-wider text-zinc-500">
+                  <thead className="border-b-2 border-gold-rule text-[11px] uppercase tracking-wider text-zinc-500">
                     <tr>
                       <th scope="col" className="px-4 py-3 text-left font-medium">Month</th>
                       <th scope="col" className="px-4 py-3 text-right font-medium">Won</th>
@@ -218,7 +218,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                   </thead>
                   <tbody className="divide-y divide-rule tabular-nums">
                     {months.map(([key, r]) => (
-                      <tr key={key} className="transition-colors hover:bg-zinc-950">
+                      <tr key={key} className="transition-colors hover:bg-zinc-900">
                         <th scope="row" className="px-4 py-2.5 text-left font-sans font-medium text-zinc-200">
                           <Link href={`/predictions/archive?month=${key}`} className="decoration-amber-400 decoration-2 underline-offset-4 hover:underline">{formatMonthKey(key)}</Link>
                         </th>

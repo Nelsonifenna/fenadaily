@@ -93,7 +93,7 @@ export default async function Home() {
 
         {/* ── More top stories ── */}
         {moreTop.length > 0 && (
-          <section aria-labelledby="more-top-h" className="border-t border-rule pt-6 sm:pt-8">
+          <section aria-labelledby="more-top-h" className="pt-2">
             <h2 id="more-top-h" className="sr-only">More top stories</h2>
             <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4">
               {moreTop.map((item) => (
@@ -142,7 +142,7 @@ export default async function Home() {
                   <h2 id={`desk-${desk.slug}`} className="text-xl text-white">
                     <Link href={`/category/${desk.slug}`} className="hover:text-amber-200">{desk.label}</Link>
                   </h2>
-                  <Link href={`/category/${desk.slug}`} className="text-[0.8125rem] text-zinc-400 hover:text-amber-300">
+                  <Link href={`/category/${desk.slug}`} className="inline-flex min-h-10 items-center text-[0.8125rem] text-zinc-400 hover:text-amber-300">
                     More <span aria-hidden>→</span>
                   </Link>
                 </div>
@@ -183,8 +183,8 @@ export default async function Home() {
             <ul className="flex flex-wrap gap-x-6 gap-y-3">
               {topics.map(({ label, slug, count }) => (
                 <li key={slug}>
-                  <Link href={`/category/${slug}`} className="group text-[0.9375rem] text-zinc-200 hover:text-white">
-                    <span className="font-serif text-lg group-hover:underline group-hover:decoration-amber-400/60 group-hover:underline-offset-4">{label}</span>{" "}
+                  <Link href={`/category/${slug}`} className="group inline-flex min-h-10 items-center gap-1.5 text-[0.9375rem] text-zinc-200 hover:text-white">
+                    <span className="font-serif text-lg group-hover:underline group-hover:decoration-gold-rule/70 group-hover:underline-offset-4">{label}</span>{" "}
                     <span className="text-xs text-zinc-500">{count}</span>
                   </Link>
                 </li>

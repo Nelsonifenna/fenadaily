@@ -98,7 +98,7 @@ export default async function SearchPage({
                       <p className="kicker mb-3">Authors</p>
                       <Link
                         href={`/author/${author.slug}`}
-                        className="card-fd flex items-center gap-3 px-4 py-3 text-sm text-zinc-200 sm:max-w-sm"
+                        className="card-fd group flex items-center gap-3 py-3 text-sm text-zinc-200 sm:max-w-sm"
                       >
                         {hasPhoto ? (
                           <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-rule">
@@ -134,7 +134,7 @@ export default async function SearchPage({
                   )}
                 </div>
               ) : (
-                <div className="card-fd py-12 text-center sm:py-16">
+                <div className="card-fd border-b border-rule py-12 text-center sm:py-16">
                   <p className="text-3xl text-amber-300">✦</p>
                   <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Nothing found</h2>
                   <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">

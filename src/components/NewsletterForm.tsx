@@ -35,7 +35,7 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
         <p
           role="alert"
           aria-live="polite"
-          className="mb-3 rounded-[3px] bg-red-500/10 px-4 py-2.5 text-sm text-red-300"
+          className="mb-3 rounded-[3px] border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-300"
         >
           {state.message}
         </p>
@@ -54,7 +54,7 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
           maxLength={254}
           placeholder="Enter your email address"
           disabled={pending}
-          className={`w-full rounded-[3px] border border-zinc-500 bg-ink-raised px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50${stacked ? "" : " sm:max-w-xs"}`}
+          className={`w-full rounded-[3px] border border-zinc-500 bg-ink-raised px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/50 disabled:opacity-50${stacked ? "" : " sm:max-w-xs"}`}
         />
         <button
           type="submit"

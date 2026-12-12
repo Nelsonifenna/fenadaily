@@ -30,7 +30,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
   const more = p.selections.length - preview.length;
 
   return (
-    <article className="card-fd group flex h-full flex-col overflow-hidden">
+    <article className="card-fd group flex h-full flex-col">
       {showImage && p.image && (
         <Link href={href} tabIndex={-1} aria-hidden className="relative mt-4 block aspect-[1200/630] w-full overflow-hidden rounded-[2px] bg-zinc-900">
           <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover object-left-top transition-[filter] duration-300 group-hover:brightness-105" />
@@ -77,9 +77,9 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
             {preview.map((s, i) => (
               <li key={i} className="flex items-baseline justify-between gap-3 text-xs">
                 <span className="min-w-0 truncate text-zinc-300">{matchupLabel(s) || s.pick}</span>
-                <span className="min-w-0 truncate text-right font-medium text-white">
-                  {s.pick}
-                  {s.odds !== null && <span className="ml-1.5 tabular-nums text-amber-200">{s.odds.toFixed(2)}</span>}
+                <span className="flex min-w-0 items-baseline justify-end gap-1.5 text-right font-medium text-white">
+                  <span className="min-w-0 truncate">{s.pick}</span>
+                  {s.odds !== null && <span className="shrink-0 tabular-nums text-amber-200">{s.odds.toFixed(2)}</span>}
                 </span>
               </li>
             ))}

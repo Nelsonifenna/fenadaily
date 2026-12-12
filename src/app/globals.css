@@ -12,7 +12,7 @@
  * white glare), muted card surfaces, same brand gold.
  * Components use the remapped neutral/amber scales below; every token
  * is a CSS variable so flipping `.dark` on <html> re-themes the whole
- * site coherently. All text/background pairs meet WCAG AA.
+ * site coherently. Text/background pairs are kept at WCAG AA.
  */
 :root {
   color-scheme: light;
@@ -20,8 +20,9 @@
   --foreground: #262a31;
   --ink-raised: #fbf8f1;   /* cards, panels, inputs, menus */
   --footer-bg: #ece4d3;
-  --rule: rgba(38, 42, 49, 0.14);
-  --rule-strong: rgba(38, 42, 49, 0.34);
+  --rule: rgba(38, 42, 49, 0.22);
+  --rule-strong: rgba(38, 42, 49, 0.5);
+  --gold-rule: #b45309;
   --shadow-card: 0 1px 2px rgba(60, 48, 20, 0.05), 0 10px 28px -18px rgba(60, 48, 20, 0.28);
 
   /* Remapped scales (light): `text-white` is primary ink text,
@@ -45,7 +46,7 @@
   --c-emerald-400: #059669;
   --c-green-300: #166534;
   --c-green-400: #16a34a;
-  --c-red-300: #b91c1c;
+  --c-red-300: #991b1b;
   --c-red-400: #dc2626;
   --c-red-500: #dc2626;
 
@@ -67,8 +68,9 @@
   --foreground: #ece5d8;
   --ink-raised: #221e18;
   --footer-bg: #100e0b;
-  --rule: rgba(236, 229, 216, 0.14);
-  --rule-strong: rgba(236, 229, 216, 0.36);
+  --rule: rgba(236, 229, 216, 0.2);
+  --rule-strong: rgba(236, 229, 216, 0.42);
+  --gold-rule: #fbbf24;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -18px rgba(0, 0, 0, 0.65);
 
   /* Same scales, dark values: text steps run light-to-dark,
@@ -115,6 +117,8 @@
   --color-footer: var(--footer-bg);
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
+  --color-gold-rule: var(--gold-rule);
+  --shadow-fd: var(--shadow-card);
   --color-white: var(--c-white);
   --color-zinc-100: var(--c-zinc-100);
   --color-zinc-200: var(--c-zinc-200);
@@ -171,7 +175,7 @@
   }
 
   /* Breadcrumb links get a usable tap height without changing layout. */
-  nav[aria-label="Breadcrumb"] a { display: inline-block; padding-block: 0.625rem; margin-block: -0.625rem; }
+  nav[aria-label="Breadcrumb"] a { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 
   :focus-visible {
     outline: 2px solid var(--focus);
@@ -241,13 +245,13 @@
   min-height: 2.5rem;
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: rgba(251, 191, 36, 0.55);
+  text-decoration-color: color-mix(in srgb, var(--gold-rule) 70%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 .link-fd:hover {
-  text-decoration-color: #fbbf24;
+  text-decoration-color: var(--gold-rule);
   text-decoration-thickness: 2px;
 }
 
@@ -257,7 +261,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  border-top: 3px solid #fbbf24;
+  border-top: 3px solid var(--gold-rule);
   padding-top: 0.625rem;
   margin-bottom: 1.25rem;
 }
@@ -283,7 +287,7 @@
   & h3 { margin-top: 1.75em; font-size: 1.25rem; line-height: 1.3; color: var(--prose-heading); }
   & h4 { margin-top: 1.5em; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; color: var(--prose-heading); }
   & h1 + *, & h2 + *, & h3 + *, & h4 + * { margin-top: 0.6em; }
-  & a { color: var(--prose-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(251, 191, 36, 0.8); }
+  & a { color: var(--prose-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--gold-rule) 80%, transparent); }
   & a:hover { text-decoration-thickness: 2px; }
   & strong, & b { color: var(--prose-heading); font-weight: 600; }
   & ul { list-style: disc; padding-left: 1.25em; }
@@ -291,7 +295,7 @@
   & li + li { margin-top: 0.4em; }
   & li::marker { color: var(--kicker); }
   & blockquote {
-    border-left: 3px solid #fbbf24;
+    border-left: 3px solid var(--gold-rule);
     padding-left: 1.1em;
     font-style: italic;
     font-size: 1.2rem;
@@ -303,6 +307,9 @@
   & figcaption { margin-top: 0.6em; font-family: var(--font-sans); font-size: 0.8125rem; line-height: 1.45; color: var(--prose-caption); }
   & hr { border: 0; border-top: 1px solid var(--rule); margin: 2.25em 0; }
   & hr + * { margin-top: 0 !important; }
+  & mark { background: var(--selection-bg); color: inherit; padding: 0 0.15em; }
+  & h5 { margin-top: 1.5em; font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 600; color: var(--prose-heading); }
+  & h6 { margin-top: 1.5em; font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--prose-heading); }
   & p:empty { display: none; }
   & pre { overflow-x: auto; border-radius: 0.5rem; background: var(--pre-bg); padding: 1em; font-size: 0.875rem; }
   & code { font-family: var(--font-mono); font-size: 0.875em; }

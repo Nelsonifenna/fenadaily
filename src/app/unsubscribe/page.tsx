@@ -64,7 +64,7 @@ function UnsubscribeForm() {
         <p
           role="alert"
           aria-live="polite"
-          className="mb-4 rounded-[2px] bg-red-500/10 px-4 py-3 text-sm text-red-300"
+          className="mb-4 rounded-[2px] border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
         >
           {state.message}
         </p>
@@ -72,7 +72,7 @@ function UnsubscribeForm() {
 
       <p className="text-sm text-zinc-400">
         You are about to unsubscribe{" "}
-        <span className="font-medium text-white">{email}</span>{" "}
+        <span className="break-all font-medium text-white">{email}</span>{" "}
         from the Fena Daily newsletter.
       </p>
 
@@ -100,7 +100,7 @@ export default function UnsubscribePage() {
   return (
     <main className="text-white">
       <div className="mx-auto max-w-lg px-4 py-16 sm:py-24 lg:px-8">
-        <div className="card-fd py-8">
+        <div className="card-fd pt-6">
           <p className="kicker">Newsletter</p>
           <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
             Unsubscribe

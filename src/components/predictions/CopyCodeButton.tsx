@@ -21,7 +21,7 @@ export function CopyCodeButton({ code, bookmaker, slug }: { code: string; bookma
         onClick={onCopy}
         aria-label={`Copy booking code ${code}${bookmaker ? ` for ${bookmaker}` : ""}`}
         className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto ${
-          state === "copied" ? "bg-emerald-300 text-zinc-950" : "bg-amber-400 text-slate-950 shadow-[0_1px_3px_rgba(60,48,20,0.25)] hover:bg-[#f59e0b]"
+          state === "copied" ? "bg-emerald-300 text-zinc-950" : "bg-amber-400 text-slate-950 shadow-fd hover:bg-[#f59e0b]"
         }`}
       >
         {state === "copied" ? (

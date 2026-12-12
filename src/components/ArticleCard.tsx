@@ -32,7 +32,7 @@ export function ArticleCard({
       {article.image && (
         <div
           className={`relative shrink-0 overflow-hidden rounded-[2px] bg-zinc-900 ${
-            c ? "w-24 self-stretch sm:mb-3 sm:aspect-[3/2] sm:w-full sm:self-auto" : "mb-3 aspect-[3/2] w-full"
+            c ? "aspect-[4/3] w-24 self-start sm:mb-3 sm:aspect-[3/2] sm:w-full" : "mb-3 aspect-[3/2] w-full"
           }`}
         >
           <Image

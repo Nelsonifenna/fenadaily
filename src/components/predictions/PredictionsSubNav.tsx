@@ -14,7 +14,7 @@ const LINKS = [
 export function PredictionsSubNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Predictions" className="scroll-fade-x -mx-4 mb-6 overflow-x-auto border-b border-rule px-4 scrollbar-none sm:mx-0 sm:pl-0">
+    <nav aria-label="Predictions" className="sm:[mask-image:none] scroll-fade-x -mx-4 mb-6 overflow-x-auto border-b border-rule px-4 scrollbar-none sm:mx-0 sm:pl-0">
       <ul className="flex min-w-max items-center gap-5 pr-12 lg:pr-0">
         {LINKS.map(({ label, href }) => {
           const active = pathname === href;
@@ -24,7 +24,7 @@ export function PredictionsSubNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`-mb-px inline-flex min-h-11 items-center border-b-2 text-sm font-medium transition-colors ${
-                  active ? "border-amber-400 font-semibold text-white" : "border-transparent text-zinc-400 hover:border-amber-400 hover:text-white"
+                  active ? "border-gold-rule font-semibold text-white" : "border-transparent text-zinc-400 hover:border-gold-rule hover:text-white"
                 }`}
               >
                 {label}

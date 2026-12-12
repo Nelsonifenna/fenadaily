@@ -26,7 +26,7 @@ export function StatsSummary({ stats, showLink = true }: { stats: PredictionStat
           <h2 id="track-record-h" className="mt-1 text-lg font-bold text-white sm:text-xl">Track record</h2>
         </div>
         {showLink && (
-          <Link href="/predictions/results" className="text-xs font-medium text-zinc-400 transition-colors hover:text-amber-300">
+          <Link href="/predictions/results" className="inline-flex min-h-10 items-center text-xs font-medium text-zinc-400 transition-colors hover:text-amber-300">
             Full results history →
           </Link>
         )}

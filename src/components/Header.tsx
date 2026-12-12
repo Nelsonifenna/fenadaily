@@ -28,7 +28,7 @@ const categoryLinks = CATEGORIES.map(({ label, slug }) => ({ label, href: `/cate
 const ICON_BUTTON =
   "flex h-10 w-10 items-center justify-center text-zinc-300 transition-colors hover:text-amber-300";
 
-const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-[2px] border border-rule bg-ink-raised p-4 shadow-[0_16px_40px_-16px_rgba(60,48,20,0.35)]";
+const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-[2px] border border-rule bg-ink-raised p-4 shadow-fd";
 
 export function Header() {
   const pathname = usePathname();
@@ -230,7 +230,7 @@ export function Header() {
                 href={href}
                 aria-current={isActive(href) ? "page" : undefined}
                 className={`block border-b-2 py-2.5 text-[0.8125rem] transition-colors ${
-                  isActive(href) ? "border-amber-400 text-white" : "border-transparent text-zinc-400 hover:text-white"
+                  isActive(href) ? "border-gold-rule text-white" : "border-transparent text-zinc-400 hover:text-white"
                 }`}
               >
                 {label}

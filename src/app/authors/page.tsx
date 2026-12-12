@@ -73,7 +73,7 @@ export default function AuthorsPage() {
                 <Link
                   key={author.slug}
                   href={`/author/${author.slug}`}
-                  className="card-fd group flex items-start gap-5 p-5 sm:p-6"
+                  className="card-fd group flex h-full items-start gap-5 py-5 sm:py-6"
                 >
                   {hasPhoto ? (
                     <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-1 ring-rule sm:h-20 sm:w-20">
@@ -99,7 +99,7 @@ export default function AuthorsPage() {
             })}
           </div>
 
-          <div className="mt-10 rounded-[3px] border border-amber-400/40 bg-amber-400/10 px-5 py-4 sm:px-6 sm:py-5">
+          <div className="mt-10 border-t border-rule py-5">
             <p className="text-sm text-zinc-300">
               Have a tip, a correction, or feedback on something we&apos;ve published?
             </p>

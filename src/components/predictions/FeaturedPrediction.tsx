@@ -25,7 +25,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
   const href = predictionHref(p);
 
   return (
-    <article className="border-t-[3px] border-amber-400">
+    <article className="border-t-[3px] border-gold-rule">
       <div className="grid gap-0 lg:grid-cols-[1.35fr_1fr]">
         <div className="py-6 sm:py-7 lg:pr-8">
           <div className="flex flex-wrap items-center gap-2">
@@ -88,8 +88,8 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
                 </li>
               ))}
               {p.selections.length > 5 && (
-                <li className="text-xs text-zinc-500">
-                  + {p.selections.length - 5} more on the <Link href={href} className="text-amber-300 hover:text-amber-200">full prediction</Link>
+                <li className="py-3 text-xs text-zinc-500">
+                  + {p.selections.length - 5} more on the <Link href={href} className="inline-flex min-h-10 items-center text-amber-300 underline underline-offset-4 hover:text-amber-200">full prediction</Link>
                 </li>
               )}
             </ul>
@@ -98,7 +98,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
           )}
 
           {p.booking?.code && isCodeCopyable(code) && (
-            <div className="panel-fd mt-5 border-amber-400/50 p-4">
+            <div className="panel-fd mt-5 border-gold-rule/70 p-4">
               <p className="kicker">
                 {p.booking.bookmaker ? `${p.booking.bookmaker} code` : "Booking code"}
               </p>

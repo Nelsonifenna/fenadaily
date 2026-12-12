@@ -13,7 +13,7 @@ export function categoryHref(category: string): string {
 
 /** Shared hover treatment for headline links (underline, no colour shift). */
 export const HEADLINE_LINK =
-  "decoration-amber-400/60 decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline";
+  "decoration-gold-rule/70 decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline group-focus-within:underline";
 
 /**
  * Excerpts arrive hard-cut at 160 characters (src/lib/wordpress.ts). When a

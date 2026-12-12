@@ -103,7 +103,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             ]}
           />
 
-          <div className="card-fd py-6 sm:p-8">
+          <div className="card-fd pt-6 sm:pt-8">
             <div className="flex flex-wrap items-center gap-3">
               <span className="pill">
                 {match.competition.name}
@@ -222,7 +222,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
                   <Link
                     key={a.slug}
                     href={`/article/${a.slug}`}
-                    className="card-fd group p-4"
+                    className="card-fd group block py-4"
                   >
                     <p className="text-sm font-semibold leading-snug text-white decoration-amber-400 decoration-2 underline-offset-4 group-hover:underline">{a.title}</p>
                     <p className="mt-2 line-clamp-2 text-xs text-zinc-400">{a.excerpt}</p>

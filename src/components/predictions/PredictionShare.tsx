@@ -54,10 +54,10 @@ function useCanNativeShare(): boolean {
 }
 
 const PILL =
-  "inline-flex min-h-10 items-center gap-2 rounded-full border border-rule-strong bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400 hover:bg-amber-400 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex min-h-10 items-center gap-2 rounded-full border border-rule-strong bg-ink-raised px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-gold-rule hover:bg-amber-400 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const MENU_ITEM =
-  "flex min-h-11 w-full items-center gap-3 rounded-[2px] px-3 py-2 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300";
+  "flex min-h-11 w-full items-center gap-3 rounded-[2px] px-3 py-2 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300";
 
 export function PredictionShare({ url, title, text, slug, imagePath, variant = "panel", menuPlacement = "up" }: Props) {
   const links = buildShareLinks(url, text);
@@ -129,7 +129,7 @@ export function PredictionShare({ url, title, text, slug, imagePath, variant = "
             if (!open && canNativeShare && (await handleNativeShare())) return;
             setOpen((o) => !o);
           }}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-rule-strong bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-rule-strong bg-ink-raised px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-gold-rule hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           <ShareIcon />
           Share
@@ -137,7 +137,7 @@ export function PredictionShare({ url, title, text, slug, imagePath, variant = "
         {open && (
           <div
             id={menuId}
-            className={`absolute z-30 w-56 ${menuPlacement === "up" ? "bottom-full right-0 mb-2" : "left-0 mt-2"} rounded-[2px] border border-rule bg-ink-raised p-1.5 shadow-xl shadow-[rgba(60,48,20,0.18)]`}
+            className={`absolute z-30 w-56 max-w-[calc(100vw-2rem)] ${menuPlacement === "up" ? "bottom-full right-0 mb-2" : "right-0 mt-2"} rounded-[2px] border border-rule bg-ink-raised p-1.5 shadow-fd`}
           >
             {TARGETS.map((t) => (
               <a
@@ -165,7 +165,7 @@ export function PredictionShare({ url, title, text, slug, imagePath, variant = "
   }
 
   return (
-    <section aria-labelledby={`${menuId}-h`} className="card-fd py-6">
+    <section aria-labelledby={`${menuId}-h`} className="card-fd pt-6">
       <h2 id={`${menuId}-h`} className="kicker">
         Share this prediction
       </h2>

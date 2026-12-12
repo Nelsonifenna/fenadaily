@@ -17,7 +17,7 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
 
   if (!b || status === "not-provided") {
     return (
-      <section id="booking-code" aria-labelledby="booking-code-h" className="scroll-mt-28 card-fd py-6">
+      <section id="booking-code" aria-labelledby="booking-code-h" className="scroll-mt-28 card-fd pt-6">
         <h2 id="booking-code-h" className="kicker">Booking code</h2>
         <p className="mt-3 text-sm text-zinc-400">No booking code was provided for this prediction. The selections are listed above.</p>
       </section>
@@ -30,7 +30,7 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
     <section
       id="booking-code"
       aria-labelledby="booking-code-h"
-      className="panel-fd scroll-mt-28 border-amber-400/60 p-5 sm:p-6"
+      className="panel-fd scroll-mt-28 border-gold-rule/70 p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="booking-code-h" className="kicker">
@@ -93,7 +93,7 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
         {b.bookmakerUrl && (
           <>
             Bookmaker links may be affiliate links — see our{" "}
-            <Link href="/affiliate-disclosure" className="text-amber-300 hover:text-amber-200">affiliate disclosure</Link>.
+            <Link href="/affiliate-disclosure" className="text-amber-300 underline underline-offset-4 hover:text-amber-200">affiliate disclosure</Link>.
           </>
         )}
       </p>

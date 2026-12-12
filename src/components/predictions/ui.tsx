@@ -67,7 +67,7 @@ export function TeamMark({ name }: { name: string }) {
 
 export function PredictionsEmpty({ title, body }: { title: string; body: string }) {
   return (
-    <div className="card-fd py-12 text-center sm:py-16">
+    <div className="card-fd border-b border-rule py-12 text-center sm:py-16">
       <p className="text-3xl" aria-hidden>⚽</p>
       <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">{title}</h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-zinc-400">{body}</p>
@@ -77,13 +77,13 @@ export function PredictionsEmpty({ title, body }: { title: string; body: string 
 
 export function SectionTitle({ eyebrow, title, href, hrefLabel = "View all" }: { eyebrow?: string; title: string; href?: string; hrefLabel?: string }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-t-[3px] border-amber-400 pt-2.5">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-t-[3px] border-gold-rule pt-2.5">
       <div>
         {eyebrow && <p className="kicker">{eyebrow}</p>}
         <h2 className="mt-1 text-xl font-bold text-white sm:text-[1.375rem]">{title}</h2>
       </div>
       {href && (
-        <Link href={href} className="shrink-0 text-xs font-medium text-zinc-400 transition-colors hover:text-amber-300">
+        <Link href={href} className="inline-flex min-h-10 shrink-0 items-center text-xs font-medium text-zinc-400 transition-colors hover:text-amber-300">
           {hrefLabel} →
         </Link>
       )}
@@ -92,11 +92,11 @@ export function SectionTitle({ eyebrow, title, href, hrefLabel = "View all" }: {
 }
 
 /** Compact responsible-gambling notice used on every Predictions page. */
-export function ResponsibleGamblingNotice({ compact = false }: { compact?: boolean }) {
+export function ResponsibleGamblingNotice() {
   return (
     <aside
       aria-label="Responsible gambling"
-      className={`card-fd ${compact ? "p-4" : "p-5 sm:p-6"}`}
+      className="panel-fd p-4 sm:p-5"
     >
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-400/50 bg-red-500/10 text-xs font-bold text-red-300" aria-label="18 plus">
@@ -109,7 +109,7 @@ export function ResponsibleGamblingNotice({ compact = false }: { compact?: boole
             never chase losses, and check that betting is legal where you live. For adults 18+ only.
           </p>
           <p className="mt-2">
-            <Link href="/predictions/responsible-gambling" className="font-medium text-amber-300 transition-colors hover:text-amber-200">
+            <Link href="/predictions/responsible-gambling" className="font-medium text-amber-300 underline underline-offset-4 transition-colors hover:text-amber-200">
               Responsible gambling &amp; where to get help →
             </Link>
           </p>

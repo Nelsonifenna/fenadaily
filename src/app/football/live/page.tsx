@@ -63,7 +63,7 @@ export default async function LiveFootballPage() {
               {live.map((m) => <MatchCard key={m.id} match={m} />)}
             </div>
           ) : (
-            <div className="mt-6 card-fd py-12 text-center sm:py-16">
+            <div className="card-fd mt-6 border-b border-rule py-12 text-center sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Nothing kicking off this second</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">

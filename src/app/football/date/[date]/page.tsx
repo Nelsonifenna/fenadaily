@@ -81,7 +81,7 @@ export default async function DatePage({ params }: { params: Promise<Params> }) 
               {matches.map((m) => <MatchCard key={m.id} match={m} />)}
             </div>
           ) : (
-            <div className="mt-6 card-fd py-12 text-center sm:py-16">
+            <div className="card-fd mt-6 border-b border-rule py-12 text-center sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No matches found</h2>
             </div>

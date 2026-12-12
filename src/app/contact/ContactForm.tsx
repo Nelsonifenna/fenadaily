@@ -10,7 +10,7 @@ const initial: ContactState = { status: "idle" };
 const inputClass =
   "w-full rounded-[3px] border border-zinc-500 bg-ink-raised px-4 py-3 text-base sm:text-sm text-white " +
   "placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none " +
-  "focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50";
+  "focus:ring-2 focus:ring-amber-300/50 disabled:opacity-50";
 
 export function ContactForm({ email }: { email: string | null }) {
   const [state, action, pending] = useActionState(submitContact, initial);
@@ -40,7 +40,7 @@ export function ContactForm({ email }: { email: string | null }) {
 
       {/* Error banner */}
       {state.status === "error" && (
-        <p role="alert" className="rounded-[2px] bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <p role="alert" className="rounded-[2px] border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {state.message}
         </p>
       )}

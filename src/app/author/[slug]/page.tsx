@@ -182,7 +182,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
             <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-rule pt-6 sm:grid-cols-4">
               {stats.map(({ label, value }) => (
                 <div key={label} className="border-l border-rule pl-4">
-                  <p className="whitespace-nowrap font-serif text-3xl font-semibold leading-none text-white">{value}</p>
+                  <p className="font-serif text-2xl font-semibold leading-none text-white sm:text-3xl">{value}</p>
                   <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">{label}</p>
                 </div>
               ))}
@@ -254,7 +254,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           )}
 
           {articles.length === 0 && (
-            <div className="mt-8 card-fd py-12 text-center sm:py-16">
+            <div className="mt-8 card-fd border-b border-rule py-12 text-center sm:py-16">
               <p className="text-3xl text-amber-300">✦</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No articles published yet</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">Check back soon.</p>

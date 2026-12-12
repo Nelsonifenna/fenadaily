@@ -102,7 +102,7 @@ export default async function PredictionsHome() {
               </section>
             ))
           ) : (
-            <p className="mt-8 card-fd py-4 text-sm text-zinc-400">
+            <p className="mt-4 border-y border-rule py-3 text-sm text-zinc-400">
               No other predictions for today yet{featured ? " — see the featured pick above" : ""}. Recent predictions are below.
             </p>
           )}
