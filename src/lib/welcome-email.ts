@@ -71,8 +71,9 @@ export function buildWelcomeEmail({
   </style>
 </head>
 <body style="margin:0;padding:0;background-color:#faf7f1;">
+<div style="display:none;max-height:0;overflow:hidden;">Your Fena Daily newsletter subscription is confirmed. Here is what to expect.</div>
 
-<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf7f1;">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background-color:#faf7f1;">
   <tr>
     <td align="center" style="padding:40px 16px 48px;">
 
@@ -119,8 +120,10 @@ export function buildWelcomeEmail({
 
             <!-- Body -->
             <p style="margin:0 0 36px;font-size:16px;color:#4d545f;line-height:1.65;font-family:Arial,Helvetica,sans-serif;">
-              You&#39;re subscribed. Every edition brings you independent, no-fluff coverage of the stories
-              that matter, across AI, Football, Crypto, Business, Technology, Music, Politics, and Personal Growth.
+              You are receiving this email because you confirmed your subscription to the
+              Fena Daily newsletter at fenadaily.com. Every edition brings you independent
+              coverage of the stories that matter, across AI, Football, Crypto, Business,
+              Technology, Music, Politics, and Personal Growth.
             </p>
 
             <!-- CTA button -->
@@ -173,8 +176,8 @@ export function buildWelcomeEmail({
                   <p style="margin:4px 0 0;font-size:11px;color:#666e79;font-family:Arial,Helvetica,sans-serif;">Fresh stories every day</p>
                 </td>
                 <td width="33%" align="center" style="padding:0 8px;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;">
-                  <p style="margin:0 0 4px;font-size:18px;">🚫</p>
-                  <p style="margin:0;font-size:12px;font-weight:700;color:#22262e;font-family:Arial,Helvetica,sans-serif;">Zero Spam</p>
+                  <p style="margin:0 0 4px;font-size:18px;">✉️</p>
+                  <p style="margin:0;font-size:12px;font-weight:700;color:#22262e;font-family:Arial,Helvetica,sans-serif;">Your Choice</p>
                   <p style="margin:4px 0 0;font-size:11px;color:#666e79;font-family:Arial,Helvetica,sans-serif;">Unsubscribe any time</p>
                 </td>
                 <td width="33%" align="center" style="padding:0 8px;">
@@ -216,7 +219,7 @@ export function buildWelcomeEmail({
               &#169; ${year} Fena Daily &#8212; Independent news, delivered daily.
             </p>
             <p style="margin:0;font-size:11px;color:#a85b06;text-align:center;font-family:Arial,Helvetica,sans-serif;">
-              You subscribed at fenadaily.com.
+              You subscribed and confirmed at fenadaily.com. Questions? Reply to this email.
               <a href="${unsubscribeUrl}" style="color:#92400e;text-decoration:underline;font-family:Arial,Helvetica,sans-serif;">Unsubscribe</a>
             </p>
 
@@ -231,27 +234,32 @@ export function buildWelcomeEmail({
 </body>
 </html>`;
 
+  // Plain-text alternative carrying the same message and links as the HTML.
   const text = [
-    "FENA DAILY: Welcome!",
-    "════════════════════════════════",
+    "Welcome to the Fena Daily newsletter",
     "",
-    "You're subscribed. Here's what you'll receive:",
+    "Hello,",
     "",
-    "  🤖 AI: Artificial intelligence & machine learning",
-    "  ⚽ Football: Scores, transfers & match analysis",
-    "  ₿  Crypto: Markets, Web3 & blockchain news",
-    "  💼 Business: Strategy, finance & global markets",
-    "  💻 Technology: Gadgets, software & innovation",
-    "  🎵 Music: Culture, releases & the music industry",
-    "  📈 Personal Growth: Mindset, habits & everyday wins",
-    "  🗳️ Politics: Global affairs, policy & world events",
+    "You are receiving this email because you confirmed your subscription",
+    "to the Fena Daily newsletter at fenadaily.com. Here is what each",
+    "edition covers:",
     "",
-    "Read today's stories:",
-    siteUrl,
+    "  - AI: Artificial intelligence and machine learning",
+    "  - Football: Scores, transfers and match analysis",
+    "  - Crypto: Markets, Web3 and blockchain news",
+    "  - Business: Strategy, finance and global markets",
+    "  - Technology: Gadgets, software and innovation",
+    "  - Music: Culture, releases and the music industry",
+    "  - Personal Growth: Mindset, habits and everyday wins",
+    "  - Politics: Global affairs, policy and world events",
     "",
-    "════════════════════════════════",
-    `© ${year} Fena Daily`,
-    `To unsubscribe: ${unsubscribeUrl}`,
+    `Read today's stories: ${siteUrl}`,
+    "",
+    "Questions? Reply to this email or visit",
+    `${siteUrl}/contact`,
+    "",
+    `Copyright ${year} Fena Daily, fenadaily.com`,
+    `Unsubscribe at any time: ${unsubscribeUrl}`,
   ].join("\n");
 
   return { html, text };

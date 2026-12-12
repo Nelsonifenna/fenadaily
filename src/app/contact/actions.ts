@@ -64,6 +64,7 @@ export async function submitContact(
       to:   RECIPIENT,
       replyTo: email,
       subject: `Message from ${name} via Fena Daily`,
+      tags: [{ name: "category", value: "contact-form" }],
       text: [
         `Name:    ${name}`,
         `Email:   ${email}`,

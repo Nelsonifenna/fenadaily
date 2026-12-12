@@ -39,6 +39,18 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com
 
 type ResendContact = { id: string; email: string; unsubscribed: boolean };
 
+// Visible unsubscribe links go to the confirmation page; the List-Unsubscribe
+// header points at the one-click POST endpoint (RFC 8058), because mailbox
+// providers POST to that URL directly and the page cannot process it.
+function unsubscribeUrls(email: string): { page: string; oneClick: string } {
+  const token = generateUnsubscribeToken(email);
+  const query = `email=${encodeURIComponent(email)}&token=${token}`;
+  return {
+    page: `${SITE_URL}/unsubscribe?${query}`,
+    oneClick: `${SITE_URL}/api/unsubscribe?${query}`,
+  };
+}
+
 // The Resend SDK does NOT throw on API errors — it resolves with
 // { data: null, error }. Every call must check `error`, otherwise a
 // rejected send looks like success (subscriber told to check an inbox
@@ -70,30 +82,52 @@ async function findContact(
     : { kind: "missing" };
 }
 
-function buildConfirmationEmail(confirmUrl: string): { html: string; text: string } {
+function buildConfirmationEmail(
+  confirmUrl: string,
+  unsubscribeUrl: string
+): { html: string; text: string } {
+  // Plain-text alternative alongside the HTML: text-only or HTML-only mail
+  // is a classic spam-filter signal, and the two parts must carry the same
+  // message and links. Wording states who is writing, why the recipient got
+  // this, and what happens if it was not them — no urgency or sales language.
   const text = [
-    "Confirm your Fena Daily subscription",
+    "Fena Daily newsletter: please confirm your subscription",
     "",
-    "Someone (hopefully you) asked to subscribe this address to the Fena Daily newsletter.",
+    "Hello,",
     "",
-    `Confirm your subscription: ${confirmUrl}`,
+    "You are receiving this email because this address was entered in the",
+    "newsletter signup form at fenadaily.com. To finish subscribing to the",
+    "Fena Daily newsletter, open this link:",
     "",
-    "The link expires in 48 hours. If you did not request this, just ignore this email — you will not be subscribed and you will not hear from us again.",
+    confirmUrl,
+    "",
+    "The link expires in 48 hours. Until you confirm, you are not subscribed",
+    "and we will not send you the newsletter.",
+    "",
+    "If you did not sign up, you do not need to do anything: ignore this",
+    "email and you will not be subscribed. If this address was subscribed",
+    `before and you want to stop Fena Daily emails, unsubscribe here: ${unsubscribeUrl}`,
+    "",
+    "Questions? Reply to this email or visit https://www.fenadaily.com/contact",
     "",
     "Fena Daily",
+    "https://www.fenadaily.com",
   ].join("\n");
 
   const html = `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirm your Fena Daily subscription</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><title>Confirm your Fena Daily subscription</title></head>
 <body style="margin:0;padding:24px;background-color:#f4efe4;font-family:Arial,Helvetica,sans-serif;">
-  <table cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;margin:0 auto;background-color:#fbf8f1;border:1px solid #e7dfcf;border-radius:12px;">
+  <div style="display:none;max-height:0;overflow:hidden;">Confirm your Fena Daily newsletter subscription. The link expires in 48 hours.</div>
+  <table cellpadding="0" cellspacing="0" role="presentation" width="100%" style="max-width:520px;margin:0 auto;background-color:#fbf8f1;border:1px solid #e7dfcf;border-radius:12px;">
     <tr><td style="padding:28px;">
       <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#22262e;">Fena Daily<span style="color:#d97706;">.</span></p>
       <p style="margin:0 0 12px;font-size:16px;font-weight:700;color:#22262e;">Confirm your subscription</p>
-      <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#444a54;">Someone (hopefully you) asked to subscribe this address to the Fena Daily newsletter. Press the button below to finish subscribing.</p>
+      <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#444a54;">You are receiving this email because this address was entered in the newsletter signup form at fenadaily.com. Press the button below to finish subscribing to the Fena Daily newsletter.</p>
       <p style="margin:0 0 20px;"><a href="${confirmUrl}" style="display:inline-block;background-color:#fbbf24;color:#22262e;font-size:14px;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;">Confirm subscription</a></p>
-      <p style="margin:0;font-size:12px;line-height:1.6;color:#666e79;">The link expires in 48 hours. If you did not request this, just ignore this email — you will not be subscribed and you will not hear from us again.</p>
+      <p style="margin:0 0 20px;font-size:12px;line-height:1.6;color:#666e79;">If the button does not work, copy this link into your browser:<br><a href="${confirmUrl}" style="color:#92400e;word-break:break-all;">${confirmUrl}</a></p>
+      <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#666e79;">The link expires in 48 hours. Until you confirm, you are not subscribed and we will not send you the newsletter. If you did not sign up, ignore this email and you will not be subscribed.</p>
+      <p style="margin:0;font-size:12px;line-height:1.6;color:#666e79;">Questions? Reply to this email or visit <a href="${SITE_URL}/contact" style="color:#92400e;">fenadaily.com/contact</a>. <a href="${unsubscribeUrl}" style="color:#92400e;">Unsubscribe</a></p>
     </td></tr>
   </table>
 </body>
@@ -158,11 +192,18 @@ export async function subscribeNewsletter(
     }
 
     const confirmUrl = `${SITE_URL}/newsletter/confirm?email=${encodeURIComponent(email)}&token=${token}`;
-    const { html, text } = buildConfirmationEmail(confirmUrl);
+    const unsubscribe = unsubscribeUrls(email);
+    const { html, text } = buildConfirmationEmail(confirmUrl, unsubscribe.page);
     const sent = await resend.emails.send({
       from: FROM_EMAIL,
       to: email,
-      subject: "Confirm your Fena Daily subscription",
+      replyTo: OWNER_EMAIL,
+      subject: "Please confirm your Fena Daily newsletter subscription",
+      headers: {
+        "List-Unsubscribe": `<${unsubscribe.oneClick}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+      tags: [{ name: "category", value: "newsletter-confirmation" }],
       html,
       text,
     });
@@ -242,18 +283,19 @@ export async function confirmNewsletter(
     // are checked and logged on failure, and carry idempotency keys derived
     // from the token so a double-submit cannot send either twice.
     const idempotencyBase = `newsletter-confirm-${token.split(".")[1]}`;
-    const unsubscribeToken = generateUnsubscribeToken(email);
-    const unsubscribeUrl = `${SITE_URL}/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeToken}`;
-    const { html, text } = buildWelcomeEmail({ siteUrl: SITE_URL, unsubscribeUrl });
+    const unsubscribe = unsubscribeUrls(email);
+    const { html, text } = buildWelcomeEmail({ siteUrl: SITE_URL, unsubscribeUrl: unsubscribe.page });
     const welcome = await resend.emails.send(
       {
         from: FROM_EMAIL,
         to: email,
-        subject: "Welcome to Fena Daily ✦",
+        replyTo: OWNER_EMAIL,
+        subject: "Welcome to the Fena Daily newsletter",
         headers: {
-          "List-Unsubscribe": `<${unsubscribeUrl}>`,
+          "List-Unsubscribe": `<${unsubscribe.oneClick}>`,
           "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         },
+        tags: [{ name: "category", value: "newsletter-welcome" }],
         html,
         text,
       },
@@ -267,8 +309,10 @@ export async function confirmNewsletter(
       {
         from: FROM_EMAIL,
         to: OWNER_EMAIL,
-        subject: "New Newsletter Subscriber",
-        text: `New subscriber: ${email}`,
+        replyTo: email,
+        subject: "New confirmed Fena Daily newsletter subscriber",
+        tags: [{ name: "category", value: "owner-notification" }],
+        text: `A new subscriber confirmed their Fena Daily newsletter subscription: ${email}`,
       },
       { idempotencyKey: `${idempotencyBase}-owner` }
     );
