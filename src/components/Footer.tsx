@@ -46,7 +46,7 @@ function LinkList({ title, links, columns = 1 }: { title: string; links: { label
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-rule-strong">
+    <footer className="mt-16 border-t border-rule-strong bg-[#f3eee3]">
       {/* Newsletter */}
       <div className="border-b border-rule">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -66,7 +66,7 @@ export function Footer() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.6fr_1fr_1fr]">
           <div>
             <Link href="/" className="font-serif text-2xl font-semibold tracking-[-0.02em] text-white">
-              Fena Daily
+              Fena Daily<span className="text-[#f59e0b]" aria-hidden>.</span>
             </Link>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-400">
               Independent reporting and explainers on AI, football, crypto, business, technology and the ideas shaping our world.

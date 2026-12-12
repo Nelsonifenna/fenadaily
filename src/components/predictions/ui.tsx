@@ -4,7 +4,7 @@ import type { CodeStatus, Outcome, Prediction } from "@/predictions/types";
 import { CODE_STATUS_LABELS, OUTCOME_LABELS } from "@/predictions/logic";
 
 const OUTCOME_CLASSES: Record<Outcome, string> = {
-  pending: "bg-white/5 text-zinc-300 ring-white/15",
+  pending: "bg-zinc-900 text-zinc-300 ring-rule",
   won: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/30",
   lost: "bg-red-500/15 text-red-300 ring-red-400/30",
   void: "bg-zinc-500/15 text-zinc-300 ring-zinc-400/25",
@@ -14,7 +14,7 @@ const OUTCOME_CLASSES: Record<Outcome, string> = {
 export function OutcomeBadge({ status, size = "sm" }: { status: Outcome; size?: "sm" | "md" }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-sm font-semibold uppercase tracking-wide ring-1 ${OUTCOME_CLASSES[status]} ${
+      className={`inline-flex items-center gap-1.5 rounded-full font-bold uppercase tracking-wide ring-1 ${OUTCOME_CLASSES[status]} ${
         size === "md" ? "px-3 py-1 text-xs" : "px-2.5 py-0.5 text-[11px]"
       }`}
     >
@@ -27,7 +27,7 @@ export function OutcomeBadge({ status, size = "sm" }: { status: Outcome; size?: 
 
 const CODE_CLASSES: Record<CodeStatus, string> = {
   active: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/30",
-  unverified: "bg-white/5 text-zinc-300 ring-white/15",
+  unverified: "bg-zinc-900 text-zinc-300 ring-rule",
   expired: "bg-zinc-500/15 text-zinc-400 ring-zinc-400/25",
   unavailable: "bg-zinc-500/15 text-zinc-400 ring-zinc-400/25",
   "not-provided": "bg-zinc-500/15 text-zinc-400 ring-zinc-400/25",
@@ -35,7 +35,7 @@ const CODE_CLASSES: Record<CodeStatus, string> = {
 
 export function CodeStatusBadge({ status }: { status: CodeStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-sm px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ring-1 ${CODE_CLASSES[status]}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ring-1 ${CODE_CLASSES[status]}`}>
       {CODE_STATUS_LABELS[status]}
     </span>
   );
@@ -43,7 +43,7 @@ export function CodeStatusBadge({ status }: { status: CodeStatus }) {
 
 export function TypePill({ label }: { label: string }) {
   return (
-    <span className="rounded-md bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300 ring-1 ring-amber-400/25">
+    <span className="pill">
       {label}
     </span>
   );
@@ -59,7 +59,7 @@ export function TeamMark({ name }: { name: string }) {
     .join("")
     .toUpperCase();
   return (
-    <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-[10px] font-bold text-zinc-300 ring-1 ring-white/10">
+    <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-zinc-200 ring-1 ring-rule">
       {initials || "?"}
     </span>
   );
@@ -67,7 +67,7 @@ export function TeamMark({ name }: { name: string }) {
 
 export function PredictionsEmpty({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
+    <div className="card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
       <p className="text-3xl" aria-hidden>⚽</p>
       <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">{title}</h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-zinc-400">{body}</p>
@@ -77,10 +77,10 @@ export function PredictionsEmpty({ title, body }: { title: string; body: string 
 
 export function SectionTitle({ eyebrow, title, href, hrefLabel = "View all" }: { eyebrow?: string; title: string; href?: string; hrefLabel?: string }) {
   return (
-    <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-t-[3px] border-amber-400 pt-2.5">
       <div>
         {eyebrow && <p className="kicker">{eyebrow}</p>}
-        <h2 className="mt-1 text-lg font-bold text-white sm:text-xl">{title}</h2>
+        <h2 className="mt-1 text-xl font-bold text-white sm:text-[1.375rem]">{title}</h2>
       </div>
       {href && (
         <Link href={href} className="shrink-0 text-xs font-medium text-zinc-400 transition-colors hover:text-amber-300">
@@ -96,10 +96,10 @@ export function ResponsibleGamblingNotice({ compact = false }: { compact?: boole
   return (
     <aside
       aria-label="Responsible gambling"
-      className={`rounded-md border border-rule bg-white/[0.02] ${compact ? "p-4" : "p-5 sm:p-6"}`}
+      className={`card-fd ${compact ? "p-4" : "p-5 sm:p-6"}`}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-400/40 text-xs font-bold text-red-300" aria-label="18 plus">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-400/50 bg-red-500/10 text-xs font-bold text-red-300" aria-label="18 plus">
           18+
         </span>
         <div className="text-xs leading-relaxed text-zinc-400 sm:text-sm">

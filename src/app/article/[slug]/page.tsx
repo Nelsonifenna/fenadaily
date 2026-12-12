@@ -184,7 +184,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 <li><Link href="/" className="hover:text-zinc-300">Home</Link></li>
                 <li aria-hidden className="select-none">/</li>
                 <li>
-                  <Link href={`/category/${catSlug}`} className="kicker hover:text-amber-200">
+                  <Link href={`/category/${catSlug}`} className="pill transition-colors hover:bg-[#f59e0b]">
                     {article.category}
                   </Link>
                 </li>
@@ -227,7 +227,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {/* ── Lead image ── */}
           {article.image && (
             <figure className="mx-auto mt-6 max-w-4xl sm:mt-8">
-              <div className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-ink-raised">
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#f0eadf]">
                 <Image
                   src={article.image}
                   alt={article.title}
@@ -260,7 +260,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   <Image src={author.photo} alt={author.name} fill sizes="56px" className="object-cover" />
                 </div>
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/[0.06] font-serif text-lg text-zinc-200">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#f0eadf] font-serif text-lg font-semibold text-amber-200 ring-1 ring-rule">
                   {article.author.slice(0, 1)}
                 </div>
               )}

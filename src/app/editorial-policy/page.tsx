@@ -56,8 +56,8 @@ export default function EditorialPolicyPage() {
       />
       <main className="text-white">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
-        <div className="rounded-md border border-rule bg-white/[0.02] p-6 sm:p-8 md:p-12">
-          <p className="text-xs uppercase tracking-[0.08em] text-amber-300">Standards</p>
+        <div className="card-fd p-6 sm:p-8 md:p-12">
+          <p className="kicker">Standards</p>
           <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
             Editorial Policy
           </h1>
@@ -171,7 +171,7 @@ export default function EditorialPolicyPage() {
                 {contentTypes.map(({ label, desc }) => (
                   <div
                     key={label}
-                    className="rounded-md border border-rule bg-white/4 p-4"
+                    className="rounded-md border border-rule bg-zinc-900/60 p-4"
                   >
                     <p className="text-sm font-semibold text-white">{label}</p>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-400">{desc}</p>

@@ -19,9 +19,9 @@ export function LeadStory({
 }) {
   const split = layout === "split";
   return (
-    <article className={`group relative ${split ? "grid gap-5 md:grid-cols-[1.4fr_1fr] md:gap-8" : ""}`}>
+    <article className={`card-fd group relative p-4 sm:p-6 ${split ? "grid gap-5 md:grid-cols-[1.4fr_1fr] md:gap-8" : ""}`}>
       {article.image && (
-        <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-[2px] bg-ink-raised ${split ? "" : "mb-4 sm:mb-5"}`}>
+        <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#f0eadf] ${split ? "" : "mb-4 sm:mb-5"}`}>
           <Image
             src={article.image}
             alt={article.title}
@@ -33,10 +33,10 @@ export function LeadStory({
         </div>
       )}
       <div className={split ? "md:self-center" : ""}>
-        <Link href={categoryHref(article.category)} className="kicker relative z-10 hover:text-amber-200">
+        <Link href={categoryHref(article.category)} className="pill relative z-10 transition-colors hover:bg-[#f59e0b]">
           {article.category}
         </Link>
-        <h2 className="mt-2 text-[1.75rem] leading-[1.12] text-white sm:text-[2.25rem] lg:text-[2.5rem]">
+        <h2 className="mt-3 text-[1.75rem] leading-[1.12] text-white sm:text-[2.25rem] lg:text-[2.5rem]">
           <Link
             href={`/article/${article.slug}`}
             className="decoration-amber-400/60 decoration-2 underline-offset-[6px] after:absolute after:inset-0 group-hover:underline"

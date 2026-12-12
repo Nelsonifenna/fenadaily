@@ -21,7 +21,7 @@ function UnsubscribeForm() {
         <p className="text-zinc-400">This unsubscribe link is missing required information.</p>
         <Link
           href="/"
-          className="mt-6 inline-block rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors"
+          className="mt-6 inline-block rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[#f59e0b] transition-colors"
         >
           Back to Fena Daily
         </Link>
@@ -42,12 +42,12 @@ function UnsubscribeForm() {
           </svg>
           You&apos;ve been unsubscribed.
         </p>
-        <p className="mt-2 text-sm text-green-400/80">
+        <p className="mt-2 text-sm text-green-300">
           {email} has been removed from the Fena Daily newsletter.
         </p>
         <Link
           href="/"
-          className="mt-5 inline-block rounded-md border border-rule px-5 py-2.5 text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white transition-colors"
+          className="mt-5 inline-block rounded-md border border-rule px-5 py-2.5 text-sm font-medium text-zinc-300 hover:border-rule-strong hover:bg-zinc-900/60 hover:text-white transition-colors"
         >
           Back to Fena Daily
         </Link>
@@ -64,7 +64,7 @@ function UnsubscribeForm() {
         <p
           role="alert"
           aria-live="polite"
-          className="mb-4 rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-400"
+          className="mb-4 rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300"
         >
           {state.message}
         </p>
@@ -81,13 +81,13 @@ function UnsubscribeForm() {
           type="submit"
           disabled={pending}
           aria-disabled={pending}
-          className="rounded-full bg-red-500/80 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-500 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          className="rounded-md bg-red-400 px-6 py-3 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-red-300 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
         >
           {pending ? "Unsubscribing…" : "Confirm unsubscribe"}
         </button>
         <Link
           href="/"
-          className="rounded-md border border-rule px-6 py-3 text-center text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white transition-colors"
+          className="rounded-md border border-rule px-6 py-3 text-center text-sm font-medium text-zinc-300 hover:border-rule-strong hover:bg-zinc-900/60 hover:text-white transition-colors"
         >
           Keep my subscription
         </Link>
@@ -100,8 +100,8 @@ export default function UnsubscribePage() {
   return (
     <main className="text-white">
       <div className="mx-auto max-w-lg px-4 py-16 sm:py-24 lg:px-8">
-        <div className="rounded-md border border-rule bg-white/[0.02] p-6 sm:p-10">
-          <p className="text-xs uppercase tracking-[0.08em] text-amber-300">Newsletter</p>
+        <div className="card-fd p-6 sm:p-10">
+          <p className="kicker">Newsletter</p>
           <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
             Unsubscribe
           </h1>

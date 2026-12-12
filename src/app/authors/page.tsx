@@ -57,7 +57,7 @@ export default function AuthorsPage() {
       />
       <main className="text-white">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
-          <p className="text-xs uppercase tracking-[0.08em] text-amber-300">Authors</p>
+          <p className="kicker">Authors</p>
           <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
             Our Authors
           </h1>
@@ -73,24 +73,24 @@ export default function AuthorsPage() {
                 <Link
                   key={author.slug}
                   href={`/author/${author.slug}`}
-                  className="group flex items-start gap-5 rounded-md border border-rule bg-white/[0.02] p-5 transition-colors hover:border-amber-400/25 sm:p-6"
+                  className="card-fd group flex items-start gap-5 p-5 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)] sm:p-6"
                 >
                   {hasPhoto ? (
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-1 ring-white/10 sm:h-20 sm:w-20">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-1 ring-rule sm:h-20 sm:w-20">
                       <Image src={author.photo} alt={author.name} fill sizes="80px" className="object-cover" />
                     </div>
                   ) : (
-                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400/25 to-amber-400/5 text-2xl font-bold text-amber-300 ring-1 ring-amber-400/20 sm:h-20 sm:w-20 sm:text-3xl">
+                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-[#f0eadf] font-serif text-2xl font-semibold text-amber-200 ring-1 ring-rule sm:h-20 sm:w-20 sm:text-3xl">
                       {initials(author.name)}
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-base font-semibold text-white transition-colors group-hover:text-amber-200 sm:text-lg">
+                    <p className="font-serif text-lg font-semibold text-white transition-colors group-hover:text-amber-200 sm:text-xl">
                       {author.name}
                     </p>
                     <p className="mt-0.5 text-xs text-amber-300">{author.jobTitle}</p>
                     <p className="mt-2 line-clamp-3 max-w-md text-sm text-zinc-400">{author.bio}</p>
-                    <span className="mt-3 inline-block text-xs font-medium text-amber-400 transition-colors group-hover:text-amber-300">
+                    <span className="mt-3 inline-block text-xs font-medium text-amber-300 transition-colors group-hover:text-amber-200">
                       View profile →
                     </span>
                   </div>
@@ -99,7 +99,7 @@ export default function AuthorsPage() {
             })}
           </div>
 
-          <div className="mt-10 rounded-md border border-amber-400/20 bg-amber-400/5 px-5 py-4 sm:px-6 sm:py-5">
+          <div className="mt-10 rounded-md border border-amber-400/40 bg-amber-400/10 px-5 py-4 sm:px-6 sm:py-5">
             <p className="text-sm text-zinc-300">
               Have a tip, a correction, or feedback on something we&apos;ve published?
             </p>

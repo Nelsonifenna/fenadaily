@@ -24,7 +24,7 @@ export function PredictionsSubNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`-mb-px inline-flex min-h-11 items-center border-b-2 text-sm font-medium transition-colors ${
-                  active ? "border-amber-400 text-white" : "border-transparent text-zinc-400 hover:border-zinc-500 hover:text-white"
+                  active ? "border-amber-400 font-semibold text-white" : "border-transparent text-zinc-400 hover:border-amber-400 hover:text-white"
                 }`}
               >
                 {label}
@@ -33,7 +33,7 @@ export function PredictionsSubNav() {
           );
         })}
         <li className="ml-auto pl-4">
-          <Link href="/football" className="inline-flex min-h-11 items-center text-sm text-zinc-500 transition-colors hover:text-zinc-200">
+          <Link href="/football" className="inline-flex min-h-11 items-center text-sm font-medium text-zinc-500 transition-colors hover:text-amber-200">
             Live scores →
           </Link>
         </li>

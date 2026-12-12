@@ -39,7 +39,7 @@ export function ListingPage({
       <header className="border-b border-rule-strong pb-5 pt-1">
         <p className="kicker">{eyebrow}</p>
         <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">{heading}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">{intro}</p>
+        <p className="dek mt-3 max-w-2xl text-[1.0625rem] sm:text-lg">{intro}</p>
       </header>
 
       <div className="mt-8">
@@ -56,7 +56,7 @@ export function ListingPage({
               <p className="mt-6 text-center">
                 <Link
                   href={`/predictions/archive?type=${archiveType}`}
-                  className="inline-flex min-h-11 items-center rounded-md border border-rule-strong px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:text-amber-200"
+                  className="inline-flex min-h-11 items-center rounded-md border border-rule-strong bg-ink-raised px-5 text-sm font-medium text-zinc-200 shadow-[0_1px_2px_rgba(60,48,20,0.06)] transition-colors hover:border-amber-400 hover:text-amber-200"
                 >
                   See older {crumb.toLowerCase()} in the archive →
                 </Link>

@@ -67,7 +67,7 @@ export default async function PredictionsHome() {
         <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
           Football predictions, match analysis &amp; daily picks
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+        <p className="dek mt-3 max-w-2xl text-[1.0625rem] sm:text-lg">
           Today&apos;s singles and accumulators with the reasoning behind every selection, bookmaker booking codes when
           available, and a public record of every result — wins and losses.
         </p>
@@ -102,7 +102,7 @@ export default async function PredictionsHome() {
               </section>
             ))
           ) : (
-            <p className="mt-8 rounded-md border border-rule bg-white/[0.02] px-5 py-4 text-sm text-zinc-400">
+            <p className="mt-8 card-fd px-5 py-4 text-sm text-zinc-400">
               No other predictions for today yet{featured ? " — see the featured pick above" : ""}. Recent predictions are below.
             </p>
           )}

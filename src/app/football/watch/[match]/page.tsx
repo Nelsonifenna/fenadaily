@@ -103,9 +103,9 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             ]}
           />
 
-          <div className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-8">
+          <div className="card-fd p-5 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-md bg-amber-400/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300 ring-1 ring-amber-400/25">
+              <span className="pill">
                 {match.competition.name}
               </span>
               <MatchStatusBadge status={match.status} minute={match.minute} />
@@ -120,9 +120,9 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             </p>
 
             {(match.score.home !== null || match.status !== "scheduled") && (
-              <div className="mt-6 flex items-center justify-center gap-6 rounded-md bg-white/5 py-6">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-lg bg-zinc-950 px-4 py-6 text-center ring-1 ring-rule">
                 <span className="text-lg font-semibold text-white sm:text-xl">{match.homeTeam.name}</span>
-                <span className="text-3xl font-black text-white sm:text-4xl">
+                <span className="text-3xl font-black tabular-nums text-white sm:text-4xl">
                   {match.score.home ?? "–"} : {match.score.away ?? "–"}
                 </span>
                 <span className="text-lg font-semibold text-white sm:text-xl">{match.awayTeam.name}</span>
@@ -134,7 +134,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             </div>
 
             {/* Match preview */}
-            <div className="mt-8 space-y-4 border-t border-rule pt-6 text-sm leading-relaxed text-zinc-300 sm:text-base">
+            <div className="mt-8 space-y-4 border-t border-rule pt-6 font-serif text-[1.0625rem] leading-[1.7] text-zinc-200">
               <h2 className="text-lg font-bold text-white sm:text-xl">Match Preview</h2>
               {preview.map((p, i) => (
                 <p key={i}>{p}</p>
@@ -152,9 +152,9 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
                   {[match.lineups.home, match.lineups.away].filter(Boolean).map((lineup) => (
                     <div key={lineup!.team.id}>
                       <p className="text-sm font-semibold text-amber-300">{lineup!.team.name}{lineup!.formation ? ` (${lineup!.formation})` : ""}</p>
-                      <ul className="mt-2 space-y-1 text-sm text-zinc-300">
+                      <ul className="mt-2 divide-y divide-rule text-sm text-zinc-300">
                         {lineup!.startingXI.map((p, i) => (
-                          <li key={i}>{p.shirtNumber ? `${p.shirtNumber}. ` : ""}{p.name}{p.position ? ` (${p.position})` : ""}</li>
+                          <li key={i} className="py-1.5">{p.shirtNumber ? `${p.shirtNumber}. ` : ""}{p.name}{p.position ? ` (${p.position})` : ""}</li>
                         ))}
                       </ul>
                     </div>
@@ -204,7 +204,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
           {/* Related matches */}
           {relatedMatches.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-4 text-lg font-bold text-white">More from {match.competition.name}</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">More from {match.competition.name}</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {relatedMatches.map((m) => (
                   <MatchCard key={m.id} match={m} />
@@ -216,15 +216,15 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
           {/* Related blog articles */}
           {relatedArticles.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-4 text-lg font-bold text-white">Related Football Articles</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Related Football Articles</h2>
               <div className="grid gap-4 sm:grid-cols-3">
                 {relatedArticles.map((a) => (
                   <Link
                     key={a.slug}
                     href={`/article/${a.slug}`}
-                    className="rounded-md border border-rule bg-white/[0.02] p-4 transition-colors hover:border-amber-400/25"
+                    className="card-fd group p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]"
                   >
-                    <p className="text-sm font-semibold leading-snug text-white">{a.title}</p>
+                    <p className="text-sm font-semibold leading-snug text-white decoration-amber-400 decoration-2 underline-offset-4 group-hover:underline">{a.title}</p>
                     <p className="mt-2 line-clamp-2 text-xs text-zinc-400">{a.excerpt}</p>
                   </Link>
                 ))}

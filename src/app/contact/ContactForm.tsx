@@ -8,9 +8,9 @@ const FALLBACK_EMAIL = "fenadaily@gmail.com";
 const initial: ContactState = { status: "idle" };
 
 const inputClass =
-  "w-full rounded-md border border-rule bg-white/5 px-4 py-3 text-sm text-white " +
-  "placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none " +
-  "focus:ring-1 focus:ring-amber-400/40 disabled:opacity-50";
+  "w-full rounded-md border border-rule-strong bg-ink-raised px-4 py-3 text-sm text-white " +
+  "placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none " +
+  "focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50";
 
 export function ContactForm({ email }: { email: string | null }) {
   const [state, action, pending] = useActionState(submitContact, initial);
@@ -22,7 +22,7 @@ export function ContactForm({ email }: { email: string | null }) {
         className="mt-8 rounded-md border border-green-400/20 bg-green-400/10 p-6"
       >
         <p className="font-semibold text-green-300">Message sent ✓</p>
-        <p className="mt-1 text-sm text-green-400/80">
+        <p className="mt-1 text-sm text-green-300">
           Thanks for reaching out. We&apos;ll get back to you within 48 hours.
         </p>
       </div>
@@ -40,7 +40,7 @@ export function ContactForm({ email }: { email: string | null }) {
 
       {/* Error banner */}
       {state.status === "error" && (
-        <p role="alert" className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <p role="alert" className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {state.message}
         </p>
       )}
@@ -48,7 +48,7 @@ export function ContactForm({ email }: { email: string | null }) {
       {/* Name */}
       <div>
         <label className="mb-1.5 block text-sm font-medium text-zinc-300" htmlFor="name">
-          Name <span className="text-amber-400" aria-hidden>*</span>
+          Name <span className="text-amber-300" aria-hidden>*</span>
         </label>
         <input
           id="name"
@@ -67,7 +67,7 @@ export function ContactForm({ email }: { email: string | null }) {
       {/* Email */}
       <div>
         <label className="mb-1.5 block text-sm font-medium text-zinc-300" htmlFor="email">
-          Email <span className="text-amber-400" aria-hidden>*</span>
+          Email <span className="text-amber-300" aria-hidden>*</span>
         </label>
         <input
           id="email"
@@ -85,7 +85,7 @@ export function ContactForm({ email }: { email: string | null }) {
       {/* Message */}
       <div>
         <label className="mb-1.5 block text-sm font-medium text-zinc-300" htmlFor="message">
-          Message <span className="text-amber-400" aria-hidden>*</span>
+          Message <span className="text-amber-300" aria-hidden>*</span>
         </label>
         <textarea
           id="message"
@@ -107,7 +107,7 @@ export function ContactForm({ email }: { email: string | null }) {
           type="submit"
           disabled={pending}
           aria-disabled={pending}
-          className="w-full rounded-md bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300 disabled:opacity-60 sm:w-auto"
+          className="w-full rounded-md bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] disabled:opacity-60 sm:w-auto"
         >
           {pending ? "Sending…" : "Send message"}
         </button>
@@ -115,7 +115,7 @@ export function ContactForm({ email }: { email: string | null }) {
           Or email us at{" "}
           <a
             href={`mailto:${email ?? FALLBACK_EMAIL}`}
-            className="text-amber-400 hover:text-amber-300 transition-colors"
+            className="font-medium text-amber-300 transition-colors hover:text-amber-200"
           >
             {email ?? FALLBACK_EMAIL}
           </a>

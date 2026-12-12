@@ -70,7 +70,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
           <div className="border-b border-rule-strong pb-5 pt-1">
             <span className="kicker">{comp.country}</span>
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">{comp.name}</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
               Upcoming fixtures and the current {comp.name} table, with kickoff times and live scores.
             </p>
           </div>
@@ -79,26 +79,26 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
             <section>
-              <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Upcoming Fixtures</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Upcoming Fixtures</h2>
               {matchesData && matchesData.matches.length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2">
                   {matchesData.matches.map((m) => <MatchCard key={m.id} match={m} />)}
                 </div>
               ) : (
-                <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-10 text-center">
+                <div className="card-fd px-5 py-10 text-center">
                   <p className="text-sm text-zinc-400">No upcoming fixtures found right now — check back soon.</p>
                 </div>
               )}
             </section>
 
             <section>
-              <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Table</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Table</h2>
               {standingsData && standingsData.rows.length > 0 ? (
-                <div className="rounded-md border border-rule bg-white/[0.02] p-4">
+                <div className="card-fd p-4">
                   <StandingsTable rows={standingsData.rows} />
                 </div>
               ) : (
-                <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-10 text-center">
+                <div className="card-fd px-5 py-10 text-center">
                   <p className="text-sm text-zinc-400">Standings aren&apos;t available yet.</p>
                 </div>
               )}

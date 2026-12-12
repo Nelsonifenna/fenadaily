@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Independent coverage of AI, Football, Crypto, Business, Technology, Politics, and Personal Growth.",
     start_url: "/",
     display: "standalone",
-    background_color: "#020617",
-    theme_color: "#020617",
+    background_color: "#faf7f1",
+    theme_color: "#faf7f1",
     icons: [
       {
         src: "/icon-192.png",

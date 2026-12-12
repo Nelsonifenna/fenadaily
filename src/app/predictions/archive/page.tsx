@@ -82,7 +82,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
   const active = f.type !== "all" || f.status || f.month;
 
   const selectClass =
-    "min-h-11 w-full rounded-md border border-rule bg-zinc-900 px-3 text-sm text-zinc-100 focus:border-amber-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400/40";
+    "min-h-11 w-full rounded-md border border-rule-strong bg-ink-raised px-3 text-sm text-zinc-100 shadow-[0_1px_2px_rgba(60,48,20,0.06)] focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/40";
 
   return (
     <>
@@ -97,7 +97,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
       <header className="border-b border-rule-strong pb-5 pt-1">
         <p className="kicker">Archive</p>
         <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Predictions archive</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">{DESC}</p>
+        <p className="dek mt-3 max-w-2xl text-[1.0625rem] sm:text-lg">{DESC}</p>
       </header>
 
       {all.length === 0 ? (
@@ -107,8 +107,8 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
       ) : (
         <>
           {/* Plain GET form: works without JavaScript and keeps filter state in the URL. */}
-          <form method="get" action="/predictions/archive" className="mt-8 grid gap-3 rounded-md border border-rule bg-white/[0.02] p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-5">
-            <label className="text-xs font-medium text-zinc-400">
+          <form method="get" action="/predictions/archive" className="mt-8 grid gap-3 card-fd p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-5">
+            <label className="text-xs font-semibold text-zinc-300">
               Type
               <select name="type" defaultValue={f.type} className={`mt-1.5 ${selectClass}`}>
                 {Object.entries(TYPE_FILTERS).map(([id, t]) => (
@@ -116,7 +116,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
                 ))}
               </select>
             </label>
-            <label className="text-xs font-medium text-zinc-400">
+            <label className="text-xs font-semibold text-zinc-300">
               Result
               <select name="status" defaultValue={f.status ?? ""} className={`mt-1.5 ${selectClass}`}>
                 <option value="">Any result</option>
@@ -125,7 +125,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
                 ))}
               </select>
             </label>
-            <label className="text-xs font-medium text-zinc-400">
+            <label className="text-xs font-semibold text-zinc-300">
               Month
               <select name="month" defaultValue={f.month ?? ""} className={`mt-1.5 ${selectClass}`}>
                 <option value="">Any month</option>
@@ -135,11 +135,11 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
               </select>
             </label>
             <div className="flex gap-2">
-              <button type="submit" className="min-h-11 rounded-md bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
+              <button type="submit" className="min-h-11 rounded-md bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf7f1]">
                 Filter
               </button>
               {active && (
-                <Link href="/predictions/archive" className="inline-flex min-h-11 items-center rounded-md border border-rule-strong px-4 text-sm text-zinc-300 hover:text-white">
+                <Link href="/predictions/archive" className="inline-flex min-h-11 items-center rounded-md border border-rule-strong bg-ink-raised px-4 text-sm text-zinc-300 transition-colors hover:border-amber-400 hover:text-white">
                   Reset
                 </Link>
               )}
@@ -152,7 +152,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
           </p>
 
           {items.length === 0 ? (
-            <p className="mt-4 rounded-md border border-rule bg-white/[0.02] px-5 py-6 text-sm text-zinc-400">No predictions match these filters.</p>
+            <p className="mt-4 card-fd px-5 py-6 text-sm text-zinc-400">No predictions match these filters.</p>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((p) => (
@@ -164,11 +164,11 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
           {pages > 1 && (
             <nav aria-label="Archive pages" className="mt-6 flex items-center justify-between gap-3 text-sm">
               {current > 1 ? (
-                <Link href={href(f, current - 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong px-4 text-zinc-200 hover:border-amber-400/40">← Newer</Link>
+                <Link href={href(f, current - 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">← Newer</Link>
               ) : <span />}
               <span className="text-zinc-500">Page {current} of {pages}</span>
               {current < pages ? (
-                <Link href={href(f, current + 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong px-4 text-zinc-200 hover:border-amber-400/40">Older →</Link>
+                <Link href={href(f, current + 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">Older →</Link>
               ) : <span />}
             </nav>
           )}

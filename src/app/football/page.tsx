@@ -59,7 +59,7 @@ export default async function FootballHomePage() {
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
               Football: Live Scores, Fixtures &amp; Where to Watch
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="dek mt-3 max-w-2xl text-[1.0625rem] sm:text-lg">
               Kickoff times, live scores, standings, head-to-head records and streaming links for the Premier
               League, Champions League, La Liga, Serie A, Bundesliga, Ligue 1 and more — updated automatically
               as fixtures are confirmed.
@@ -69,7 +69,7 @@ export default async function FootballHomePage() {
           <FootballSubNav />
 
           {!configured && (
-            <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
+            <div className="card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Football data connecting…</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
@@ -80,7 +80,7 @@ export default async function FootballHomePage() {
 
           {live.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white sm:text-xl">
+              <h2 className="mb-5 flex items-center gap-2 border-t-[3px] border-amber-400 pt-2.5 text-xl font-bold text-white sm:text-[1.375rem]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-red-400" /> Live Now
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -91,7 +91,7 @@ export default async function FootballHomePage() {
 
           {today.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Today&apos;s Matches</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Today&apos;s Matches</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {today.slice(0, 9).map((m) => <MatchCard key={m.id} match={m} />)}
               </div>
@@ -100,7 +100,7 @@ export default async function FootballHomePage() {
 
           {upcoming.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">This Week&apos;s Fixtures</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">This Week&apos;s Fixtures</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {upcoming.slice(0, 9).map((m) => <MatchCard key={m.id} match={m} />)}
               </div>
@@ -112,16 +112,16 @@ export default async function FootballHomePage() {
           </div>
 
           <section className="mt-8">
-            <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Competitions</h2>
+            <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Competitions</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {COMPETITIONS.map((c) => (
                 <Link
                   key={c.slug}
                   href={`/football/competition/${c.slug}`}
-                  className="rounded-md border border-rule bg-white/[0.02] p-4 transition-colors hover:border-amber-400/25"
+                  className="card-fd p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]"
                 >
                   <p className="text-sm font-semibold text-white">{c.name}</p>
-                  <p className="mt-1 text-xs text-zinc-500">{c.country}</p>
+                  <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500">{c.country}</p>
                 </Link>
               ))}
             </div>

@@ -10,11 +10,11 @@ function TeamRow({ name, crestUrl, score }: { name: string; crestUrl?: string; s
         {crestUrl ? (
           <Image src={crestUrl} alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" unoptimized />
         ) : (
-          <span className="h-6 w-6 shrink-0 rounded-full bg-white/10" aria-hidden />
+          <span className="h-6 w-6 shrink-0 rounded-full bg-zinc-900 ring-1 ring-rule" aria-hidden />
         )}
-        <span className="truncate text-sm font-medium text-white">{name}</span>
+        <span className="truncate text-sm font-semibold text-white">{name}</span>
       </div>
-      {score !== null && <span className="shrink-0 text-sm font-bold text-white">{score}</span>}
+      {score !== null && <span className="shrink-0 text-base font-bold tabular-nums text-white">{score}</span>}
     </div>
   );
 }
@@ -26,17 +26,17 @@ export function MatchCard({ match }: { match: MatchSummary }) {
   return (
     <Link
       href={`/football/watch/${match.slug}`}
-      className="block rounded-md border border-rule bg-white/[0.02] p-4 transition-colors hover:border-amber-400/25"
+      className="card-fd block p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="truncate text-xs font-medium uppercase tracking-wide text-amber-300">{match.competition.name}</span>
+        <span className="kicker truncate">{match.competition.name}</span>
         <MatchStatusBadge status={match.status} minute={match.minute} />
       </div>
       <div className="space-y-2">
         <TeamRow name={match.homeTeam.name} crestUrl={match.homeTeam.crestUrl} score={match.score.home} />
         <TeamRow name={match.awayTeam.name} crestUrl={match.awayTeam.crestUrl} score={match.score.away} />
       </div>
-      <div className="mt-3 flex items-center justify-between text-xs text-zinc-500">
+      <div className="mt-3 flex items-center justify-between border-t border-rule pt-2.5 text-xs text-zinc-500">
         <span>{match.status === "scheduled" ? `Kicks off ${timeLabel}` : match.venue?.name ?? ""}</span>
         <span className="font-medium text-amber-200">Details →</span>
       </div>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
@@ -65,6 +65,13 @@ const siteSchema = {
       inLanguage: "en-US",
     },
   ],
+};
+
+// Browser chrome matches the warm paper background; the site is a
+// light editorial theme in both system modes.
+export const viewport: Viewport = {
+  themeColor: "#faf7f1",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {

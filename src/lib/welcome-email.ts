@@ -14,12 +14,12 @@ function categoryCard(siteUrl: string, c: (typeof CATEGORIES)[0]): string {
     <td width="50%" valign="top" style="padding:0 6px 12px;">
       <table cellpadding="0" cellspacing="0" width="100%">
         <tr>
-          <td style="background-color:#111c2d;border:1px solid #1e2e45;border-radius:12px;padding:16px;">
+          <td style="background-color:#faf7f1;border:1px solid #e7dfcf;border-radius:12px;padding:16px;">
             <p style="margin:0 0 6px;font-size:20px;line-height:1;">${c.emoji}</p>
             <a href="${siteUrl}/category/${c.slug}" style="text-decoration:none;">
-              <p style="margin:0 0 4px;font-size:13px;font-weight:700;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">${c.name}</p>
+              <p style="margin:0 0 4px;font-size:13px;font-weight:700;color:#22262e;font-family:Arial,Helvetica,sans-serif;">${c.name}</p>
             </a>
-            <p style="margin:0;font-size:12px;color:#71717a;line-height:1.4;font-family:Arial,Helvetica,sans-serif;">${c.desc}</p>
+            <p style="margin:0;font-size:12px;color:#666e79;line-height:1.4;font-family:Arial,Helvetica,sans-serif;">${c.desc}</p>
           </td>
         </tr>
       </table>
@@ -60,7 +60,7 @@ export function buildWelcomeEmail({
   <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
   <style>
     *{box-sizing:border-box;}
-    body{margin:0;padding:0;width:100%;word-break:break-word;-webkit-font-smoothing:antialiased;background-color:#080f1a;}
+    body{margin:0;padding:0;width:100%;word-break:break-word;-webkit-font-smoothing:antialiased;background-color:#faf7f1;}
     a{color:inherit;}
     @media only screen and (max-width:620px){
       .container{width:100%!important;}
@@ -70,9 +70,9 @@ export function buildWelcomeEmail({
     }
   </style>
 </head>
-<body style="margin:0;padding:0;background-color:#080f1a;">
+<body style="margin:0;padding:0;background-color:#faf7f1;">
 
-<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#080f1a;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf7f1;">
   <tr>
     <td align="center" style="padding:40px 16px 48px;">
 
@@ -80,14 +80,14 @@ export function buildWelcomeEmail({
 
         <!-- ── HEADER ── -->
         <tr>
-          <td style="background-color:#0d1623;border-radius:16px 16px 0 0;border:1px solid #1a2840;border-bottom:none;padding:26px 40px;" class="px">
+          <td style="background-color:#ffffff;border-radius:16px 16px 0 0;border:1px solid #e7dfcf;border-bottom:none;padding:26px 40px;" class="px">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td>
-                  <a href="${siteUrl}" style="text-decoration:none;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;font-family:Arial,Helvetica,sans-serif;">Fena Daily</a>
+                  <a href="${siteUrl}" style="text-decoration:none;font-size:20px;font-weight:700;color:#22262e;letter-spacing:-0.3px;font-family:Arial,Helvetica,sans-serif;">Fena Daily</a>
                 </td>
                 <td align="right" style="vertical-align:middle;">
-                  <span style="font-size:10px;color:#3f5070;text-transform:uppercase;letter-spacing:3px;font-family:Arial,Helvetica,sans-serif;">Newsletter</span>
+                  <span style="font-size:10px;color:#a85b06;text-transform:uppercase;letter-spacing:3px;font-family:Arial,Helvetica,sans-serif;">Newsletter</span>
                 </td>
               </tr>
             </table>
@@ -96,29 +96,29 @@ export function buildWelcomeEmail({
 
         <!-- ── AMBER ACCENT LINE ── -->
         <tr>
-          <td height="3" style="background-color:#fbbf24;font-size:0;line-height:0;border-left:1px solid #1a2840;border-right:1px solid #1a2840;">&nbsp;</td>
+          <td height="3" style="background-color:#fbbf24;font-size:0;line-height:0;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;">&nbsp;</td>
         </tr>
 
         <!-- ── HERO ── -->
         <tr>
-          <td style="background-color:#0b1525;border-left:1px solid #1a2840;border-right:1px solid #1a2840;padding:52px 40px 44px;" class="px">
+          <td style="background-color:#ffffff;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;padding:52px 40px 44px;" class="px">
 
             <!-- "You're in" badge -->
             <table cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
               <tr>
-                <td style="background-color:#0d2010;border:1px solid #1a3d14;border-radius:50px;padding:5px 16px;">
-                  <span style="font-size:11px;font-weight:700;color:#86efac;text-transform:uppercase;letter-spacing:2px;font-family:Arial,Helvetica,sans-serif;">&#10003;&nbsp; You&#39;re in</span>
+                <td style="background-color:#f0eadf;border:1px solid #d9c9a3;border-radius:50px;padding:5px 16px;">
+                  <span style="font-size:11px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:2px;font-family:Arial,Helvetica,sans-serif;">&#10003;&nbsp; You&#39;re in</span>
                 </td>
               </tr>
             </table>
 
             <!-- Headline -->
-            <h1 style="margin:0 0 18px;font-size:36px;font-weight:700;line-height:1.15;letter-spacing:-0.5px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">
-              Welcome to<br><span style="color:#fbbf24;">Fena Daily</span>
+            <h1 style="margin:0 0 18px;font-size:36px;font-weight:700;line-height:1.15;letter-spacing:-0.5px;color:#22262e;font-family:Arial,Helvetica,sans-serif;">
+              Welcome to<br><span style="color:#a85b06;">Fena Daily</span>
             </h1>
 
             <!-- Body -->
-            <p style="margin:0 0 36px;font-size:16px;color:#94a3b8;line-height:1.65;font-family:Arial,Helvetica,sans-serif;">
+            <p style="margin:0 0 36px;font-size:16px;color:#4d545f;line-height:1.65;font-family:Arial,Helvetica,sans-serif;">
               You&#39;re subscribed. Every edition brings you independent, no-fluff coverage of the stories
               that matter, across AI, Football, Crypto, Business, Technology, Music, Politics, and Personal Growth.
             </p>
@@ -141,14 +141,14 @@ export function buildWelcomeEmail({
 
         <!-- ── DIVIDER ── -->
         <tr>
-          <td height="1" style="background-color:#1a2840;font-size:0;line-height:0;border-left:1px solid #1a2840;border-right:1px solid #1a2840;">&nbsp;</td>
+          <td height="1" style="background-color:#e7dfcf;font-size:0;line-height:0;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;">&nbsp;</td>
         </tr>
 
         <!-- ── TOPICS ── -->
         <tr>
-          <td style="background-color:#0d1623;border-left:1px solid #1a2840;border-right:1px solid #1a2840;padding:36px 34px 28px;" class="px">
+          <td style="background-color:#ffffff;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;padding:36px 34px 28px;" class="px">
 
-            <p style="margin:0 0 22px;font-size:10px;font-weight:700;color:#3f5070;text-transform:uppercase;letter-spacing:4px;font-family:Arial,Helvetica,sans-serif;">What&#39;s covered</p>
+            <p style="margin:0 0 22px;font-size:10px;font-weight:700;color:#a85b06;text-transform:uppercase;letter-spacing:4px;font-family:Arial,Helvetica,sans-serif;">What&#39;s covered</p>
 
             <table width="100%" cellpadding="0" cellspacing="0">
               ${categoryRows(siteUrl)}
@@ -159,28 +159,28 @@ export function buildWelcomeEmail({
 
         <!-- ── DIVIDER ── -->
         <tr>
-          <td height="1" style="background-color:#1a2840;font-size:0;line-height:0;border-left:1px solid #1a2840;border-right:1px solid #1a2840;">&nbsp;</td>
+          <td height="1" style="background-color:#e7dfcf;font-size:0;line-height:0;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;">&nbsp;</td>
         </tr>
 
         <!-- ── PROMISE STRIP ── -->
         <tr>
-          <td style="background-color:#0b1525;border-left:1px solid #1a2840;border-right:1px solid #1a2840;padding:28px 40px;" class="px">
+          <td style="background-color:#ffffff;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;padding:28px 40px;" class="px">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td width="33%" align="center" style="padding:0 8px;">
                   <p style="margin:0 0 4px;font-size:18px;">📬</p>
-                  <p style="margin:0;font-size:12px;font-weight:700;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">Daily Updates</p>
-                  <p style="margin:4px 0 0;font-size:11px;color:#71717a;font-family:Arial,Helvetica,sans-serif;">Fresh stories every day</p>
+                  <p style="margin:0;font-size:12px;font-weight:700;color:#22262e;font-family:Arial,Helvetica,sans-serif;">Daily Updates</p>
+                  <p style="margin:4px 0 0;font-size:11px;color:#666e79;font-family:Arial,Helvetica,sans-serif;">Fresh stories every day</p>
                 </td>
-                <td width="33%" align="center" style="padding:0 8px;border-left:1px solid #1a2840;border-right:1px solid #1a2840;">
+                <td width="33%" align="center" style="padding:0 8px;border-left:1px solid #e7dfcf;border-right:1px solid #e7dfcf;">
                   <p style="margin:0 0 4px;font-size:18px;">🚫</p>
-                  <p style="margin:0;font-size:12px;font-weight:700;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">Zero Spam</p>
-                  <p style="margin:4px 0 0;font-size:11px;color:#71717a;font-family:Arial,Helvetica,sans-serif;">Unsubscribe any time</p>
+                  <p style="margin:0;font-size:12px;font-weight:700;color:#22262e;font-family:Arial,Helvetica,sans-serif;">Zero Spam</p>
+                  <p style="margin:4px 0 0;font-size:11px;color:#666e79;font-family:Arial,Helvetica,sans-serif;">Unsubscribe any time</p>
                 </td>
                 <td width="33%" align="center" style="padding:0 8px;">
                   <p style="margin:0 0 4px;font-size:18px;">🎯</p>
-                  <p style="margin:0;font-size:12px;font-weight:700;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">Independent</p>
-                  <p style="margin:4px 0 0;font-size:11px;color:#71717a;font-family:Arial,Helvetica,sans-serif;">No agenda, just facts</p>
+                  <p style="margin:0;font-size:12px;font-weight:700;color:#22262e;font-family:Arial,Helvetica,sans-serif;">Independent</p>
+                  <p style="margin:4px 0 0;font-size:11px;color:#666e79;font-family:Arial,Helvetica,sans-serif;">No agenda, just facts</p>
                 </td>
               </tr>
             </table>
@@ -189,17 +189,17 @@ export function buildWelcomeEmail({
 
         <!-- ── FOOTER ── -->
         <tr>
-          <td style="background-color:#080f1a;border:1px solid #1a2840;border-top:none;border-radius:0 0 16px 16px;padding:28px 40px 32px;" class="px">
+          <td style="background-color:#faf7f1;border:1px solid #e7dfcf;border-top:none;border-radius:0 0 16px 16px;padding:28px 40px 32px;" class="px">
 
             <!-- Nav links -->
             <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
               <tr>
                 <td align="center">
-                  <a href="${siteUrl}" style="font-size:12px;color:#94a3b8;text-decoration:none;margin:0 10px;font-family:Arial,Helvetica,sans-serif;">Home</a>
-                  <span style="color:#1a2840;">|</span>
-                  <a href="${siteUrl}/about" style="font-size:12px;color:#94a3b8;text-decoration:none;margin:0 10px;font-family:Arial,Helvetica,sans-serif;">About</a>
-                  <span style="color:#1a2840;">|</span>
-                  <a href="${siteUrl}/contact" style="font-size:12px;color:#94a3b8;text-decoration:none;margin:0 10px;font-family:Arial,Helvetica,sans-serif;">Contact</a>
+                  <a href="${siteUrl}" style="font-size:12px;color:#4d545f;text-decoration:none;margin:0 10px;font-family:Arial,Helvetica,sans-serif;">Home</a>
+                  <span style="color:#e7dfcf;">|</span>
+                  <a href="${siteUrl}/about" style="font-size:12px;color:#4d545f;text-decoration:none;margin:0 10px;font-family:Arial,Helvetica,sans-serif;">About</a>
+                  <span style="color:#e7dfcf;">|</span>
+                  <a href="${siteUrl}/contact" style="font-size:12px;color:#4d545f;text-decoration:none;margin:0 10px;font-family:Arial,Helvetica,sans-serif;">Contact</a>
                 </td>
               </tr>
             </table>
@@ -207,17 +207,17 @@ export function buildWelcomeEmail({
             <!-- Rule -->
             <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
               <tr>
-                <td height="1" style="background-color:#1a2840;font-size:0;line-height:0;">&nbsp;</td>
+                <td height="1" style="background-color:#e7dfcf;font-size:0;line-height:0;">&nbsp;</td>
               </tr>
             </table>
 
             <!-- Legal -->
-            <p style="margin:0 0 6px;font-size:11px;color:#3f5070;text-align:center;font-family:Arial,Helvetica,sans-serif;">
+            <p style="margin:0 0 6px;font-size:11px;color:#a85b06;text-align:center;font-family:Arial,Helvetica,sans-serif;">
               &#169; ${year} Fena Daily &#8212; Independent news, delivered daily.
             </p>
-            <p style="margin:0;font-size:11px;color:#3f5070;text-align:center;font-family:Arial,Helvetica,sans-serif;">
+            <p style="margin:0;font-size:11px;color:#a85b06;text-align:center;font-family:Arial,Helvetica,sans-serif;">
               You subscribed at fenadaily.com.
-              <a href="${unsubscribeUrl}" style="color:#52525b;text-decoration:underline;font-family:Arial,Helvetica,sans-serif;">Unsubscribe</a>
+              <a href="${unsubscribeUrl}" style="color:#92400e;text-decoration:underline;font-family:Arial,Helvetica,sans-serif;">Unsubscribe</a>
             </p>
 
           </td>

@@ -57,7 +57,7 @@ export const CheckIcon = () => (
 );
 
 const BUTTON_CLASS =
-  'inline-flex min-h-10 items-center gap-2 rounded-md border border-rule-strong px-3 py-2 text-[0.8125rem] font-medium text-zinc-300 transition-colors duration-150 hover:border-zinc-400 hover:text-white';
+  'inline-flex min-h-10 items-center gap-2 rounded-md border border-rule-strong bg-ink-raised px-3 py-2 text-[0.8125rem] font-medium text-zinc-300 transition-colors duration-150 hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-200';
 
 export function ShareSection({ title, url }: ShareSectionProps) {
   const [copied, setCopied] = useState(false);

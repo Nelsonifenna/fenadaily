@@ -70,8 +70,8 @@ export default function AboutPage() {
       />
       <main className="text-white">
         <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
-          <div className="rounded-md border border-rule bg-white/[0.02] p-6 sm:p-8 md:p-12">
-            <p className="text-xs uppercase tracking-[0.08em] text-amber-300">About</p>
+          <div className="card-fd p-6 sm:p-8 md:p-12">
+            <p className="kicker">About</p>
             <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
               About Fena Daily
             </h1>

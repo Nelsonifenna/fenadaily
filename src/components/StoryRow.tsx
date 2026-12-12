@@ -13,7 +13,7 @@ export function StoryRow({ article, rank, showImage = true }: { article: Article
   return (
     <article className="group relative flex gap-4 border-t border-rule py-4 first:border-t-0 first:pt-0 last:pb-0">
       {ranked && (
-        <span aria-hidden className="w-6 shrink-0 font-serif text-2xl leading-none text-amber-400/90">
+        <span aria-hidden className="w-6 shrink-0 font-serif text-2xl leading-none font-semibold text-amber-300">
           {rank}
         </span>
       )}
@@ -31,7 +31,7 @@ export function StoryRow({ article, rank, showImage = true }: { article: Article
         </p>
       </div>
       {showImage && !ranked && article.image && (
-        <div className="relative aspect-[4/3] w-24 shrink-0 self-start overflow-hidden rounded-[2px] bg-ink-raised sm:w-28">
+        <div className="relative aspect-[4/3] w-24 shrink-0 self-start overflow-hidden rounded-lg bg-[#f0eadf] sm:w-28">
           <Image src={article.image} alt="" fill className="object-cover" sizes="112px" />
         </div>
       )}

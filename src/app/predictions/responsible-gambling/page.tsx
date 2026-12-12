@@ -53,15 +53,15 @@ export default function ResponsibleGamblingPage() {
       />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions", href: "/predictions" }, { label: "Responsible Gambling" }]} />
 
-      <article className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-8 md:p-10">
+      <article className="card-fd p-5 sm:p-8 md:p-10">
         <p className="kicker">18+ only</p>
         <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Responsible gambling</h1>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-300">
+        <p className="dek mt-4 max-w-3xl text-lg sm:text-xl">
           Fena Daily Predictions publishes football analysis and opinions. We are not a bookmaker, we don&apos;t take bets,
           and no prediction — ours or anyone else&apos;s — is ever guaranteed. Betting involves real financial risk.
         </p>
 
-        <div className="mt-8 space-y-8 text-sm leading-relaxed text-zinc-300 sm:text-base">
+        <div className="mt-8 space-y-8 text-sm leading-relaxed text-zinc-300 sm:text-base [&_li::marker]:text-amber-300">
           <section>
             <h2 className="text-lg font-bold text-white sm:text-xl">Our standards</h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5">
@@ -99,8 +99,8 @@ export default function ResponsibleGamblingPage() {
             <h2 className="text-lg font-bold text-white sm:text-xl">Free, confidential help</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {RESOURCES.map((r) => (
-                <li key={r.name} className="rounded-md border border-rule bg-white/[0.02] p-4">
-                  <a href={r.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-amber-300 hover:text-amber-200">
+                <li key={r.name} className="rounded-lg bg-zinc-950 p-4 ring-1 ring-rule">
+                  <a href={r.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-amber-300 underline-offset-4 hover:text-amber-200 hover:underline">
                     {r.name} ↗
                   </a>
                   <p className="mt-1.5 text-sm text-zinc-400">{r.body}</p>

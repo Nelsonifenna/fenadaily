@@ -15,7 +15,7 @@ export function FootballSubNav() {
         <Link
           key={href}
           href={href}
-          className="shrink-0 border-b-2 border-transparent py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+          className="shrink-0 border-b-2 border-transparent py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400 hover:text-white"
         >
           {label}
         </Link>
@@ -25,7 +25,7 @@ export function FootballSubNav() {
         <Link
           key={slug}
           href={`/football/competition/${slug}`}
-          className="shrink-0 border-b-2 border-transparent py-2.5 text-sm text-zinc-400 transition-colors hover:border-zinc-500 hover:text-white"
+          className="shrink-0 border-b-2 border-transparent py-2.5 text-sm text-zinc-400 transition-colors hover:border-amber-400 hover:text-white"
         >
           {name}
         </Link>

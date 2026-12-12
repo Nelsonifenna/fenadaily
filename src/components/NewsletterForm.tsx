@@ -22,7 +22,7 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
           </svg>
           Subscribed!
         </p>
-        <p className="mt-1 text-sm text-green-400/80">
+        <p className="mt-1 text-sm text-green-300">
           Thank you for subscribing to Fena Daily.
         </p>
       </div>
@@ -35,7 +35,7 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
         <p
           role="alert"
           aria-live="polite"
-          className="mb-3 rounded-md bg-red-500/10 px-4 py-2.5 text-sm text-red-400"
+          className="mb-3 rounded-md bg-red-500/10 px-4 py-2.5 text-sm text-red-300"
         >
           {state.message}
         </p>
@@ -54,13 +54,13 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
           maxLength={254}
           placeholder="Enter your email address"
           disabled={pending}
-          className={`w-full rounded-md border border-rule-strong bg-ink-raised px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/40 disabled:opacity-50${stacked ? "" : " sm:max-w-xs"}`}
+          className={`w-full rounded-md border border-rule-strong bg-ink-raised px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50${stacked ? "" : " sm:max-w-xs"}`}
         />
         <button
           type="submit"
           disabled={pending}
           aria-disabled={pending}
-          className="shrink-0 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          className="shrink-0 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           {pending ? "Subscribing…" : "Subscribe"}
         </button>

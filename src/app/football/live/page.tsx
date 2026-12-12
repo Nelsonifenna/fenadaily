@@ -49,7 +49,7 @@ export default async function LiveFootballPage() {
           <div className="border-b border-rule-strong pb-5 pt-1">
             <span className="kicker">Right Now</span>
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Live Football Scores</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
               {live.length > 0
                 ? `${live.length} match${live.length === 1 ? "" : "es"} in progress right now.`
                 : "No matches are being played at this exact moment — check today's full schedule below."}
@@ -63,7 +63,7 @@ export default async function LiveFootballPage() {
               {live.map((m) => <MatchCard key={m.id} match={m} />)}
             </div>
           ) : (
-            <div className="mt-6 rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
+            <div className="mt-6 card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Nothing kicking off this second</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
@@ -71,7 +71,7 @@ export default async function LiveFootballPage() {
               </p>
               <Link
                 href="/football/today"
-                className="mt-8 inline-flex rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors"
+                className="mt-8 inline-flex rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[#f59e0b] transition-colors"
               >
                 See today&apos;s fixtures →
               </Link>

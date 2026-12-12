@@ -24,7 +24,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
   const href = predictionHref(p);
 
   return (
-    <article className="overflow-hidden rounded-md border border-amber-400/20 bg-white/[0.02]">
+    <article className="overflow-hidden rounded-xl border border-amber-400/60 bg-ink-raised shadow-[0_1px_2px_rgba(60,48,20,0.05),0_14px_34px_-18px_rgba(60,48,20,0.35)]">
       <div className="grid gap-0 lg:grid-cols-[1.35fr_1fr]">
         <div className="p-5 sm:p-7 md:p-8">
           <div className="flex flex-wrap items-center gap-2">
@@ -33,7 +33,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
             <OutcomeBadge status={status} />
           </div>
           <h2 className="mt-4 text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
-            <Link href={href} className="transition-colors hover:text-amber-200">{p.title}</Link>
+            <Link href={href} className="decoration-amber-400 decoration-2 underline-offset-4 hover:underline">{p.title}</Link>
           </h2>
 
           <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -61,12 +61,12 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
             )}
           </dl>
 
-          {p.excerpt && <p className="mt-4 text-sm leading-relaxed text-zinc-300 sm:text-base">{p.excerpt}</p>}
+          {p.excerpt && <p className="dek mt-4 text-[1.0625rem]">{p.excerpt}</p>}
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href={href}
-              className="inline-flex min-h-11 items-center rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+              className="inline-flex min-h-11 items-center rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]"
             >
               View full prediction
             </Link>
@@ -74,11 +74,11 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
           </div>
         </div>
 
-        <div className="border-t border-rule bg-white/[0.02] p-5 sm:p-7 lg:border-l lg:border-t-0">
+        <div className="border-t border-rule bg-zinc-950 p-5 sm:p-7 lg:border-l lg:border-t-0">
           {p.selections.length > 0 ? (
             <ul className="space-y-2.5" aria-label="Selections">
               {p.selections.slice(0, 5).map((s, i) => (
-                <li key={i} className="flex items-center justify-between gap-3 rounded-md bg-white/[0.02] px-3.5 py-2.5 ring-1 ring-white/[0.06]">
+                <li key={i} className="flex items-center justify-between gap-3 rounded-lg bg-ink-raised px-3.5 py-2.5 ring-1 ring-rule">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{matchupLabel(s) || s.pick}</p>
                     <p className="truncate text-xs text-zinc-400">{s.market ? `${s.market}: ` : ""}<span className="text-zinc-200">{s.pick}</span></p>
@@ -97,7 +97,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
           )}
 
           {p.booking?.code && isCodeCopyable(code) && (
-            <div className="mt-5 rounded-md border border-amber-400/25 p-4">
+            <div className="mt-5 rounded-lg bg-ink-raised p-4 ring-1 ring-amber-400/50">
               <p className="kicker">
                 {p.booking.bookmaker ? `${p.booking.bookmaker} code` : "Booking code"}
               </p>

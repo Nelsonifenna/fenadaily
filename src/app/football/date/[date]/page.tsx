@@ -67,7 +67,7 @@ export default async function DatePage({ params }: { params: Promise<Params> }) 
           <div className="border-b border-rule-strong pb-5 pt-1">
             <span className="kicker">Fixtures</span>
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Football on {label}</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
               {matches.length > 0
                 ? `${matches.length} match${matches.length === 1 ? "" : "es"} scheduled for ${label}.`
                 : `No fixtures found for ${label} in the competitions we cover.`}
@@ -81,7 +81,7 @@ export default async function DatePage({ params }: { params: Promise<Params> }) 
               {matches.map((m) => <MatchCard key={m.id} match={m} />)}
             </div>
           ) : (
-            <div className="mt-6 rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
+            <div className="mt-6 card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No matches found</h2>
             </div>

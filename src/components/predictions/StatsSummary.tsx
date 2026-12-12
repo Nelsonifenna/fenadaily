@@ -4,7 +4,7 @@ import { MIN_DECIDED_FOR_WIN_RATE } from "@/predictions/logic";
 
 function Stat({ label, value, tone = "text-white" }: { label: string; value: string; tone?: string }) {
   return (
-    <div className="rounded-md bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
+    <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
       <dt className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</dt>
       <dd className={`mt-1 font-mono text-xl font-bold sm:text-2xl ${tone}`}>{value}</dd>
     </div>
@@ -19,7 +19,7 @@ function Stat({ label, value, tone = "text-white" }: { label: string; value: str
 export function StatsSummary({ stats, showLink = true }: { stats: PredictionStats; showLink?: boolean }) {
   if (stats.total === 0) return null;
   return (
-    <section aria-labelledby="track-record-h" className="rounded-md border border-rule bg-white/[0.02] p-5 sm:p-7">
+    <section aria-labelledby="track-record-h" className="card-fd p-5 sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="kicker">Transparency</p>
@@ -41,7 +41,7 @@ export function StatsSummary({ stats, showLink = true }: { stats: PredictionStat
         {stats.winRate !== null ? (
           <Stat label="Win rate" value={`${(stats.winRate * 100).toFixed(1)}%`} tone="text-amber-200" />
         ) : (
-          <div className="rounded-md bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
+          <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
             <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Win rate</dt>
             <dd className="mt-1 text-xs leading-snug text-zinc-400">Shown after {MIN_DECIDED_FOR_WIN_RATE} settled</dd>
           </div>

@@ -28,10 +28,10 @@ export function ArticleCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const c = compactOnMobile;
   return (
-    <article className={`group relative flex ${c ? "flex-row-reverse items-start gap-4 sm:flex-col sm:gap-0" : "flex-col"}`}>
+    <article className={`card-fd group relative flex h-full p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)] sm:p-5 ${c ? "flex-row-reverse items-start gap-4 sm:flex-col sm:gap-0" : "flex-col"}`}>
       {article.image && (
         <div
-          className={`relative shrink-0 overflow-hidden rounded-[2px] bg-ink-raised ${
+          className={`relative shrink-0 overflow-hidden rounded-lg bg-[#f0eadf] ${
             c ? "aspect-[4/3] w-24 sm:mb-3 sm:aspect-[3/2] sm:w-full" : "mb-3 aspect-[3/2] w-full"
           }`}
         >
@@ -45,10 +45,10 @@ export function ArticleCard({
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link href={categoryHref(article.category)} className="kicker relative z-10 self-start hover:text-amber-200">
+        <Link href={categoryHref(article.category)} className="pill relative z-10 transition-colors hover:bg-[#f59e0b]">
           {article.category}
         </Link>
-        <Heading className={`mt-1.5 leading-snug text-white ${c ? "text-[1.0625rem] sm:text-xl" : "text-[1.1875rem] sm:text-xl"}`}>
+        <Heading className={`mt-2.5 leading-snug text-white ${c ? "text-[1.0625rem] sm:text-xl" : "text-[1.1875rem] sm:text-xl"}`}>
           <Link href={`/article/${article.slug}`} className={HEADLINE_LINK}>
             {article.title}
           </Link>

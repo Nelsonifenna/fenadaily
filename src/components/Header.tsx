@@ -25,9 +25,9 @@ const primaryLinks = [
 const categoryLinks = CATEGORIES.map(({ label, slug }) => ({ label, href: `/category/${slug}` }));
 
 const ICON_BUTTON =
-  "flex h-10 w-10 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white";
+  "flex h-10 w-10 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-white";
 
-const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-md border border-rule bg-ink-raised p-4 shadow-xl shadow-black/50";
+const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-xl border border-rule bg-ink-raised p-4 shadow-[0_16px_40px_-16px_rgba(60,48,20,0.35)]";
 
 export function Header() {
   const pathname = usePathname();
@@ -80,11 +80,11 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-rule bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/85">
+      <header className="sticky top-0 z-50 border-b border-rule bg-ink">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 lg:h-16 lg:px-8">
           {/* Wordmark */}
           <Link href="/" className="shrink-0 font-serif text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-white lg:text-[1.75rem]" aria-label="Fena Daily — home">
-            Fena Daily
+            Fena Daily<span className="text-[#f59e0b]" aria-hidden>.</span>
           </Link>
 
           {/* Desktop sections */}
@@ -133,7 +133,7 @@ export function Header() {
                 onClick={() => setSubscribeOpen((o) => !o)}
                 aria-expanded={subscribeOpen}
                 aria-haspopup="dialog"
-                className="ml-1 rounded-md bg-amber-400 px-3.5 py-2 text-[0.8125rem] font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+                className="ml-1 rounded-full bg-amber-400 px-3.5 py-2 text-[0.8125rem] font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]"
               >
                 Subscribe
               </button>

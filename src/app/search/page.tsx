@@ -68,13 +68,13 @@ export default async function SearchPage({
                   {/* Matching topics */}
                   {matchedCategories.length > 0 && (
                     <section>
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-amber-300">Topics</p>
+                      <p className="kicker mb-3">Topics</p>
                       <div className="flex flex-wrap gap-2">
                         {matchedCategories.map(({ label, slug }) => (
                           <Link
                             key={slug}
                             href={`/category/${slug}`}
-                            className="rounded-md border border-rule bg-white/5 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-200"
+                            className="rounded-md border border-rule bg-ink-raised px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-200"
                           >
                             {label}
                           </Link>
@@ -86,17 +86,17 @@ export default async function SearchPage({
                   {/* Matching authors */}
                   {matchedAuthors && (
                     <section>
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-amber-300">Authors</p>
+                      <p className="kicker mb-3">Authors</p>
                       <Link
                         href={`/author/${author.slug}`}
-                        className="flex items-center gap-3 rounded-md border border-rule bg-white/5 px-4 py-3 text-sm text-zinc-200 transition-colors hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-200 sm:max-w-sm"
+                        className="card-fd flex items-center gap-3 px-4 py-3 text-sm text-zinc-200 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)] sm:max-w-sm"
                       >
                         {hasPhoto ? (
-                          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-white/10">
+                          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-rule">
                             <Image src={author.photo} alt={author.name} fill sizes="36px" className="object-cover" />
                           </div>
                         ) : (
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-400/15 text-xs font-bold text-amber-300">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f0eadf] font-serif text-xs font-semibold text-amber-200 ring-1 ring-rule">
                             {initials(author.name)}
                           </span>
                         )}
@@ -112,7 +112,7 @@ export default async function SearchPage({
                   {results.length > 0 && (
                     <section>
                       {(matchedCategories.length > 0 || matchedAuthors) && (
-                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-amber-300">
+                        <p className="kicker mb-3">
                           Articles ({results.length})
                         </p>
                       )}
@@ -125,15 +125,15 @@ export default async function SearchPage({
                   )}
                 </div>
               ) : (
-                <div className="rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
-                  <p className="text-3xl">✦</p>
+                <div className="card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
+                  <p className="text-3xl text-amber-300">✦</p>
                   <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Nothing found</h2>
                   <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
                     Try a different keyword, or browse stories by topic instead.
                   </p>
                   <Link
                     href="/"
-                    className="mt-8 inline-flex rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 transition-colors"
+                    className="mt-8 inline-flex rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[#f59e0b] transition-colors"
                   >
                     ← Back to homepage
                   </Link>

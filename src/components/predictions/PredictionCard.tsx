@@ -29,10 +29,10 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
   const more = p.selections.length - preview.length;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-md border border-rule bg-white/[0.02] transition-colors hover:border-amber-400/25">
+    <article className="card-fd group flex h-full flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]">
       {showImage && p.image && (
         <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[1200/630] w-full overflow-hidden bg-zinc-900">
-          <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+          <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-[filter] duration-300 group-hover:brightness-105" />
         </Link>
       )}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
@@ -42,7 +42,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
         </div>
 
         <Heading className="mt-3 text-base font-bold leading-snug text-white sm:text-lg">
-          <Link href={href} className="transition-colors hover:text-amber-200">
+          <Link href={href} className="decoration-amber-400 decoration-2 underline-offset-4 hover:underline">
             {p.title}
           </Link>
         </Heading>
@@ -72,7 +72,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
         {p.excerpt && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-zinc-400">{p.excerpt}</p>}
 
         {preview.length > 0 && (
-          <ul className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-3" aria-label="Selections">
+          <ul className="mt-3 space-y-1.5 border-t border-rule pt-3" aria-label="Selections">
             {preview.map((s, i) => (
               <li key={i} className="flex items-baseline justify-between gap-3 text-xs">
                 <span className="min-w-0 truncate text-zinc-300">{matchupLabel(s) || s.pick}</span>

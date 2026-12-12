@@ -53,7 +53,7 @@ export default async function TeamPage({ params }: { params: Promise<Params> }) 
           <div className="border-b border-rule-strong pb-5 pt-1">
             <span className="kicker">Team</span>
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">{data.team.name}</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
               Upcoming fixtures and recent results for {data.team.name}, with kickoff times and links to watch.
             </p>
           </div>
@@ -62,7 +62,7 @@ export default async function TeamPage({ params }: { params: Promise<Params> }) 
 
           {data.upcoming.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Upcoming Fixtures</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Upcoming Fixtures</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {data.upcoming.map((m) => <MatchCard key={m.id} match={m} />)}
               </div>
@@ -71,7 +71,7 @@ export default async function TeamPage({ params }: { params: Promise<Params> }) 
 
           {data.recent.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">Recent Results</h2>
+              <h2 className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">Recent Results</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {data.recent.map((m) => <MatchCard key={m.id} match={m} />)}
               </div>
@@ -79,7 +79,7 @@ export default async function TeamPage({ params }: { params: Promise<Params> }) 
           )}
 
           {data.upcoming.length === 0 && data.recent.length === 0 && (
-            <div className="mt-6 rounded-md border border-rule bg-white/[0.02] px-5 py-12 text-center sm:px-8 sm:py-16">
+            <div className="mt-6 card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No fixtures found</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">Check back closer to {data.team.name}&apos;s next match.</p>
