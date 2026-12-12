@@ -132,7 +132,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </nav>
 
           {/* ── Hero ── */}
-          <div className="card-fd py-8">
+          <div className="card-fd pt-8">
             <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
               {hasPhoto ? (
                 <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full ring-1 ring-rule sm:h-32 sm:w-32">
@@ -213,7 +213,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </div>
 
           {/* ── About ── */}
-          <section className="mt-8 card-fd py-8">
+          <section className="mt-6 card-fd pt-6">
             <h2 className="text-xl font-bold text-white sm:text-2xl">About {author.name}</h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
               <p>{author.bio}</p>
