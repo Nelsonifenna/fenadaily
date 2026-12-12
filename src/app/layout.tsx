@@ -78,7 +78,11 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("fena-theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d){document.documentElement.classList.add("dark");}document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
+// Stored choice wins only if it is exactly "dark"/"light"; anything
+// else (missing, corrupted, storage unavailable) falls back to the
+// device setting. Browser chrome colour is synced to the applied
+// theme, not just the device scheme, so a manual override matches.
+const THEME_INIT_SCRIPT = `(function(){var t=null;try{t=localStorage.getItem("fena-theme");}catch(e){}var d=t==="dark"||t==="light"?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d){document.documentElement.classList.add("dark");}document.documentElement.style.colorScheme=d?"dark":"light";var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){m[i].setAttribute("content",d?"#171410":"#f4efe4");}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

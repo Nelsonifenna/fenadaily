@@ -21,11 +21,17 @@ function applyTheme(dark: boolean) {
   const root = document.documentElement;
   root.classList.toggle("dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
+  // Keep browser chrome in step with a manual override, not only the
+  // device scheme the theme-color metas are keyed to.
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute("content", dark ? "#171410" : "#f4efe4"));
 }
 
-function storedTheme(): string | null {
+function storedTheme(): "dark" | "light" | null {
   try {
-    return localStorage.getItem(STORAGE_KEY);
+    const value = localStorage.getItem(STORAGE_KEY);
+    return value === "dark" || value === "light" ? value : null;
   } catch {
     return null;
   }
@@ -50,9 +56,17 @@ function subscribe(onChange: () => void) {
     applyTheme(e.matches);
   }
   media.addEventListener("change", onSystemChange);
+  // Keep tabs in sync when the visitor toggles in another tab.
+  function onStorage(e: StorageEvent) {
+    if (e.key !== STORAGE_KEY) return;
+    const stored = storedTheme();
+    applyTheme(stored ? stored === "dark" : media.matches);
+  }
+  window.addEventListener("storage", onStorage);
   return () => {
     observer.disconnect();
     media.removeEventListener("change", onSystemChange);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
