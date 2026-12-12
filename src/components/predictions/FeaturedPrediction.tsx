@@ -14,6 +14,7 @@ import {
 } from "@/predictions/logic";
 import { predictionUrl } from "@/predictions/urls";
 import { PredictionShare } from "./PredictionShare";
+import { displayExcerpt } from "@/components/story-utils";
 import { CopyCodeButton } from "./CopyCodeButton";
 import { OutcomeBadge, TypePill, predictionHref } from "./ui";
 
@@ -50,7 +51,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
             {odds && (
               <div>
                 <dt className="text-[11px] uppercase tracking-wide text-zinc-500">{odds.source === "calculated" ? "Total odds (calc.)" : "Odds"}</dt>
-                <dd className="font-mono font-bold text-amber-200">{odds.value.toFixed(2)}</dd>
+                <dd className="tabular-nums font-bold text-amber-200">{odds.value.toFixed(2)}</dd>
               </div>
             )}
             {p.booking?.bookmaker && (
@@ -61,7 +62,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
             )}
           </dl>
 
-          {p.excerpt && <p className="dek mt-4 text-[1.0625rem]">{p.excerpt}</p>}
+          {p.excerpt && <p className="dek mt-4 text-[1.0625rem]">{displayExcerpt(p.excerpt)}</p>}
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
@@ -83,7 +84,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
                     <p className="truncate text-sm font-medium text-white">{matchupLabel(s) || s.pick}</p>
                     <p className="truncate text-xs text-zinc-400">{s.market ? `${s.market}: ` : ""}<span className="text-zinc-200">{s.pick}</span></p>
                   </div>
-                  {s.odds !== null && <span className="shrink-0 font-mono text-sm font-bold text-amber-200">{s.odds.toFixed(2)}</span>}
+                  {s.odds !== null && <span className="shrink-0 tabular-nums text-sm font-bold text-amber-200">{s.odds.toFixed(2)}</span>}
                 </li>
               ))}
               {p.selections.length > 5 && (
@@ -101,7 +102,7 @@ export function FeaturedPrediction({ prediction: p, now }: { prediction: Predict
               <p className="kicker">
                 {p.booking.bookmaker ? `${p.booking.bookmaker} code` : "Booking code"}
               </p>
-              <p className="mt-2 select-all break-all font-mono text-2xl font-bold tracking-[0.12em] text-white">{p.booking.code}</p>
+              <p className="mt-2 select-all break-all tabular-nums text-2xl font-bold tracking-[0.12em] text-white">{p.booking.code}</p>
               <div className="mt-3">
                 <CopyCodeButton code={p.booking.code} bookmaker={p.booking.bookmaker} slug={p.slug} />
               </div>

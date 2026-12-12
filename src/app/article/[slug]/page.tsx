@@ -269,7 +269,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   <Link href={`/author/${author.slug}`} className="hover:text-amber-300">{author.name}</Link>
                   <span className="font-normal text-zinc-500"> · {author.jobTitle}</span>
                 </p>
-                <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-zinc-400">{author.bio}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{author.bio}</p>
                 <Link href={`/author/${author.slug}`} className="mt-2 inline-block text-[0.8125rem] font-medium text-amber-300 hover:text-amber-200">
                   View profile <span aria-hidden>→</span>
                 </Link>

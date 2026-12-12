@@ -14,8 +14,8 @@ const LINKS = [
 export function PredictionsSubNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Predictions" className="-mx-4 mb-6 overflow-x-auto border-b border-rule px-4 scrollbar-none sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max items-center gap-5">
+    <nav aria-label="Predictions" className="scroll-fade-x -mx-4 mb-6 overflow-x-auto border-b border-rule px-4 scrollbar-none sm:mx-0 sm:pl-0">
+      <ul className="flex min-w-max items-center gap-5 pr-12 lg:pr-0">
         {LINKS.map(({ label, href }) => {
           const active = pathname === href;
           return (

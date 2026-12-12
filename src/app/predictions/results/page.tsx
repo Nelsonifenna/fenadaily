@@ -173,13 +173,13 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                                   <span>{matchupLabel(s)}</span>
                                   <span className="text-zinc-500">·</span>
                                   <span className="text-white">{s.pick}</span>
-                                  {s.result && <span className="font-mono text-zinc-400">({s.result})</span>}
+                                  {s.result && <span className="tabular-nums text-zinc-400">({s.result})</span>}
                                   {s.status !== "pending" && <OutcomeBadge status={s.status} />}
                                 </li>
                               ))}
                             </ul>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold text-amber-200">{odds ? odds.value.toFixed(2) : "—"}</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums font-semibold text-amber-200">{odds ? odds.value.toFixed(2) : "—"}</td>
                           <td className="px-4 py-3"><OutcomeBadge status={effectiveStatus(p)} /></td>
                         </tr>
                       );
@@ -216,7 +216,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                       <th scope="col" className="px-4 py-3 text-right font-medium">Pending</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-rule font-mono">
+                  <tbody className="divide-y divide-rule tabular-nums">
                     {months.map(([key, r]) => (
                       <tr key={key} className="transition-colors hover:bg-zinc-950">
                         <th scope="row" className="px-4 py-2.5 text-left font-sans font-medium text-zinc-200">

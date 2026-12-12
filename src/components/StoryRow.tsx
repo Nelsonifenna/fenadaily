@@ -18,7 +18,7 @@ export function StoryRow({ article, rank, showImage = true }: { article: Article
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="kicker">{article.category}</p>
+        <p className="kicker">{article.category || "General"}</p>
         <h3 className="mt-1 text-[1.0625rem] leading-snug text-white">
           <Link href={`/article/${article.slug}`} className={HEADLINE_LINK}>
             {article.title}
@@ -31,8 +31,8 @@ export function StoryRow({ article, rank, showImage = true }: { article: Article
         </p>
       </div>
       {showImage && !ranked && article.image && (
-        <div className="relative aspect-[4/3] w-24 shrink-0 self-start overflow-hidden rounded-lg bg-[#f0eadf] sm:w-28">
-          <Image src={article.image} alt="" fill className="object-cover" sizes="112px" />
+        <div className="relative w-24 shrink-0 self-stretch overflow-hidden rounded-lg bg-[#f0eadf] sm:w-28">
+          <Image src={article.image} alt="" fill className="object-cover object-left" sizes="112px" />
         </div>
       )}
     </article>

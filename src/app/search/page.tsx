@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArticleCard } from "@/components/ArticleCard";
 import { SearchForm } from "@/components/SearchForm";
 import { searchArticles } from "@/lib/content";
-import { searchCategories } from "@/lib/categories";
+import { CATEGORIES, searchCategories } from "@/lib/categories";
 import { getDefaultAuthor, authorPhotoExists } from "@/lib/authors";
 
 function initials(name: string): string {
@@ -54,7 +54,16 @@ export default async function SearchPage({
 
         <div className="mt-6 sm:mt-8">
           {!query ? (
-            <p className="text-sm text-zinc-500">Type a keyword above to search Fena Daily&apos;s archive.</p>
+            <div>
+              <p className="text-sm text-zinc-500">Type a keyword above to search Fena Daily&apos;s archive, or browse by topic:</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {CATEGORIES.map(({ label, slug }) => (
+                  <Link key={slug} href={`/category/${slug}`} className="inline-flex min-h-10 items-center rounded-md border border-rule bg-ink-raised px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-200">
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           ) : (
             <>
               <p className="mb-5 text-sm text-zinc-400 sm:mb-6">

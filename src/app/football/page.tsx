@@ -118,7 +118,7 @@ export default async function FootballHomePage() {
                 <Link
                   key={c.slug}
                   href={`/football/competition/${c.slug}`}
-                  className="card-fd p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]"
+                  className="card-fd self-start p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]"
                 >
                   <p className="text-sm font-semibold text-white">{c.name}</p>
                   <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500">{c.country}</p>

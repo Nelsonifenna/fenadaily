@@ -156,6 +156,7 @@
   overflow-wrap: anywhere;
 
   & > * + * { margin-top: 1.25em; }
+  & h1, & h2, & h3, & h4 { text-wrap: pretty; overflow-wrap: normal; }
   & h1, & h2 { margin-top: 2em; font-size: 1.5rem; line-height: 1.25; color: #171b21; }
   & h3 { margin-top: 1.75em; font-size: 1.25rem; line-height: 1.3; color: #171b21; }
   & h4 { margin-top: 1.5em; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; color: #171b21; }
@@ -192,6 +193,16 @@
   @media (min-width: 640px) {
     font-size: 1.1875rem;
   }
+}
+
+/* Horizontal nav strips: fade the right edge so it is obvious the
+   strip scrolls instead of the last item looking cut off. */
+.scroll-fade-x {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
+}
+@media (min-width: 1024px) {
+  .scroll-fade-x { -webkit-mask-image: none; mask-image: none; }
 }
 
 .scrollbar-none {

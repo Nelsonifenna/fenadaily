@@ -24,7 +24,7 @@ const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${GOOGLE_ADS_HOSTS.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: https://cms.fenadaily.com https://fenadaily.com https://images.unsplash.com https://secure.gravatar.com ${GOOGLE_ADS_HOSTS.join(" ")}`,
+  `img-src 'self' data: https://cms.fenadaily.com https://fenadaily.com https://images.unsplash.com https://secure.gravatar.com https://crests.football-data.org https://media.api-sports.io https://cdn.sportmonks.com ${GOOGLE_ADS_HOSTS.join(" ")}`,
   "font-src 'self' data:",
   `connect-src 'self' https://cms.fenadaily.com ${GOOGLE_ADS_HOSTS.join(" ")}`,
   // youtube/vimeo: sanitize-html (src/lib/wordpress.ts) allows these as

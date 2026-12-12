@@ -174,7 +174,7 @@ export default async function PredictionPage({ params }: Params) {
             {odds && (
               <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
                 <dt className="text-[11px] uppercase tracking-wide text-zinc-500">{odds.source === "calculated" ? "Total odds (calculated)" : p.selections.length > 1 ? "Total odds" : "Odds"}</dt>
-                <dd className="mt-1 font-mono text-sm font-bold text-amber-200">{odds.value.toFixed(2)}</dd>
+                <dd className="mt-1 tabular-nums text-sm font-bold text-amber-200">{odds.value.toFixed(2)}</dd>
               </div>
             )}
             {p.booking?.bookmaker && (
@@ -242,7 +242,7 @@ export default async function PredictionPage({ params }: Params) {
               {odds && p.selections.length > 1 && (
                 <p className="text-sm text-zinc-400">
                   {odds.source === "calculated" ? "Total odds (calculated from each selection)" : "Total odds"}:{" "}
-                  <span className="font-mono font-bold text-amber-200">{odds.value.toFixed(2)}</span>
+                  <span className="tabular-nums font-bold text-amber-200">{odds.value.toFixed(2)}</span>
                 </p>
               )}
             </div>

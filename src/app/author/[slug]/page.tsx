@@ -80,7 +80,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
   const stats = [
     { label: "Articles Published", value: String(articles.length) },
     { label: "Categories Covered", value: String(categoriesCovered.length) },
-    { label: "Latest Article", value: latestArticle?.publishedAt ?? "—" },
+    { label: "Latest Article", value: latestArticle ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(latestArticle.datePublished)) : "—" },
     { label: "Years Writing", value: `${author.yearsWriting}+` },
   ];
 
@@ -162,7 +162,6 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
 
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <AuthorSocialLinks links={author.social} authorName={author.name} />
-                  <span className="h-6 w-px bg-rule" aria-hidden />
                   <Link
                     href="#articles"
                     className="rounded-md bg-amber-400 px-5 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]"
@@ -183,7 +182,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
             <div className="mt-8 grid grid-cols-2 gap-3 border-t border-rule pt-6 sm:grid-cols-4 sm:gap-4">
               {stats.map(({ label, value }) => (
                 <div key={label} className="rounded-md border border-rule bg-zinc-900/60 px-4 py-3 text-center">
-                  <p className="font-serif text-xl font-semibold text-white sm:text-2xl">{value}</p>
+                  <p className="whitespace-nowrap font-serif text-lg font-semibold text-white sm:text-2xl">{value}</p>
                   <p className="mt-1 text-[11px] uppercase tracking-wide text-zinc-500 sm:text-xs">{label}</p>
                 </div>
               ))}

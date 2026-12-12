@@ -220,7 +220,7 @@ export function Header() {
 
       {/* ── Topics strip (scrolls away; horizontally scrollable on phones) ── */}
       <nav aria-label="Topics" className="border-b border-rule">
-        <ul className="scrollbar-none mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 lg:px-8">
+        <ul className="scrollbar-none scroll-fade-x mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 pr-12 lg:px-8">
           {categoryLinks.map(({ label, href }) => (
             <li key={href} className="shrink-0">
               <Link

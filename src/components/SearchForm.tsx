@@ -34,7 +34,7 @@ export function SearchForm({
           defaultValue={defaultValue}
           placeholder="Search articles, topics, people…"
           autoComplete="off"
-          className="w-full rounded-md border border-zinc-500 bg-ink-raised py-2.5 pl-10 pr-3 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300/30"
+          className="w-full rounded-md border border-zinc-500 bg-ink-raised py-2.5 pl-10 pr-3 text-base sm:text-sm text-white placeholder:text-zinc-300 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300/30"
         />
       </div>
     </form>

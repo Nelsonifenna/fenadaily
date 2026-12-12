@@ -8,7 +8,7 @@ export function HeadlineList({ articles, showKicker = true }: { articles: Articl
     <ul className="divide-y divide-rule">
       {articles.map((a) => (
         <li key={a.slug} className="group relative py-3.5 first:pt-0 last:pb-0">
-          {showKicker && <p className="kicker">{a.category}</p>}
+          {showKicker && <p className="kicker">{a.category || "General"}</p>}
           <h3 className="mt-1 text-[1.0625rem] leading-snug text-white">
             <Link href={`/article/${a.slug}`} className={HEADLINE_LINK}>
               {a.title}

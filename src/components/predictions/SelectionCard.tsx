@@ -45,13 +45,13 @@ export function SelectionCard({ selection: s, index, matchHref }: { selection: S
           {s.result && (
             <div>
               <p className="text-[11px] uppercase tracking-wide text-zinc-500">Result</p>
-              <p className="font-mono text-sm font-bold text-white">{s.result}</p>
+              <p className="tabular-nums text-sm font-bold text-white">{s.result}</p>
             </div>
           )}
           {s.odds !== null && (
             <div>
               <p className="text-[11px] uppercase tracking-wide text-zinc-500">Odds</p>
-              <p className="font-mono text-sm font-bold text-amber-200">{s.odds.toFixed(2)}</p>
+              <p className="tabular-nums text-sm font-bold text-amber-200">{s.odds.toFixed(2)}</p>
             </div>
           )}
         </div>

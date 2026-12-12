@@ -22,6 +22,9 @@ export const HEADLINE_LINK =
  */
 export function displayExcerpt(text: string): string {
   if (text.length < 160 || /[.!?…]$/.test(text)) return text;
+  // Prefer ending on a complete sentence over a dangling ellipsis.
+  const sentenceEnd = Math.max(text.lastIndexOf(". "), text.lastIndexOf("! "), text.lastIndexOf("? "));
+  if (sentenceEnd > 80) return text.slice(0, sentenceEnd + 1);
   const cut = text.slice(0, text.lastIndexOf(" ")).replace(/[\s,;:–-]+$/, "");
   return `${cut}…`;
 }

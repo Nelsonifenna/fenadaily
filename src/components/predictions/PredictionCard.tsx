@@ -14,6 +14,7 @@ import {
 import { predictionUrl } from "@/predictions/urls";
 import { PredictionShare } from "./PredictionShare";
 import { OutcomeBadge, TypePill, predictionHref } from "./ui";
+import { displayExcerpt } from "@/components/story-utils";
 
 /**
  * Listing card. Only the title is a link (plus an explicit "View" link), so
@@ -32,7 +33,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
     <article className="card-fd group flex h-full flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]">
       {showImage && p.image && (
         <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[1200/630] w-full overflow-hidden bg-zinc-900">
-          <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-[filter] duration-300 group-hover:brightness-105" />
+          <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover object-left-top transition-[filter] duration-300 group-hover:brightness-105" />
         </Link>
       )}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
@@ -58,7 +59,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
           {odds && p.selections.length > 1 && (
             <>
               <span aria-hidden>·</span>
-              <span className="font-mono text-amber-200">{odds.value.toFixed(2)} odds</span>
+              <span className="tabular-nums text-amber-200">{odds.value.toFixed(2)} odds</span>
             </>
           )}
           {p.booking?.code && (
@@ -69,7 +70,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
           )}
         </p>
 
-        {p.excerpt && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-zinc-400">{p.excerpt}</p>}
+        {p.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-zinc-400">{displayExcerpt(p.excerpt)}</p>}
 
         {preview.length > 0 && (
           <ul className="mt-3 space-y-1.5 border-t border-rule pt-3" aria-label="Selections">
@@ -78,7 +79,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
                 <span className="min-w-0 truncate text-zinc-300">{matchupLabel(s) || s.pick}</span>
                 <span className="min-w-0 truncate text-right font-medium text-white">
                   {s.pick}
-                  {s.odds !== null && <span className="ml-1.5 font-mono text-amber-200">{s.odds.toFixed(2)}</span>}
+                  {s.odds !== null && <span className="ml-1.5 tabular-nums text-amber-200">{s.odds.toFixed(2)}</span>}
                 </span>
               </li>
             ))}

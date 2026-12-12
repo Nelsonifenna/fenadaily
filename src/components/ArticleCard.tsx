@@ -32,14 +32,14 @@ export function ArticleCard({
       {article.image && (
         <div
           className={`relative shrink-0 overflow-hidden rounded-lg bg-[#f0eadf] ${
-            c ? "aspect-[4/3] w-24 sm:mb-3 sm:aspect-[3/2] sm:w-full" : "mb-3 aspect-[3/2] w-full"
+            c ? "w-24 self-stretch sm:mb-3 sm:aspect-[3/2] sm:w-full sm:self-auto" : "mb-3 aspect-[3/2] w-full"
           }`}
         >
           <Image
             src={article.image}
             alt={article.title}
             fill
-            className="object-cover transition-[filter] duration-300 group-hover:brightness-110"
+            className="object-cover object-left transition-[filter] duration-300 group-hover:brightness-110"
             sizes={c ? `(max-width: 640px) 96px, ${imageSizes}` : imageSizes}
           />
         </div>
@@ -54,9 +54,9 @@ export function ArticleCard({
           </Link>
         </Heading>
         {showExcerpt && article.excerpt && (
-          <p className={`mt-2 text-[0.9375rem] leading-relaxed text-zinc-400 ${c ? "hidden sm:line-clamp-2" : "line-clamp-2"}`}>{displayExcerpt(article.excerpt)}</p>
+          <p className={`mt-2 text-[0.9375rem] leading-relaxed text-zinc-400 ${c ? "hidden sm:line-clamp-3" : "line-clamp-3"}`}>{displayExcerpt(article.excerpt)}</p>
         )}
-        <p className="mt-auto pt-2 text-xs text-zinc-500">
+        <p className="mt-2 pt-1 text-xs text-zinc-500 sm:mt-auto sm:pt-3">
           <time dateTime={article.datePublished}>{shortDate(article.datePublished)}</time>
           <span aria-hidden> · </span>
           {article.readingTime}

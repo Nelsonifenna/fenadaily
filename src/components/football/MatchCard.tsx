@@ -1,17 +1,39 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { MatchSummary } from "@/football/types";
 import { MatchStatusBadge } from "./MatchStatusBadge";
 
+function TeamCrest({ name, crestUrl }: { name: string; crestUrl?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!crestUrl || failed) {
+    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+    return (
+      <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[9px] font-bold text-zinc-200 ring-1 ring-rule">
+        {initials || "?"}
+      </span>
+    );
+  }
+  return (
+    <Image
+      src={crestUrl}
+      alt=""
+      width={24}
+      height={24}
+      className="h-6 w-6 shrink-0 rounded-full bg-zinc-900 object-contain ring-1 ring-rule"
+      unoptimized
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function TeamRow({ name, crestUrl, score }: { name: string; crestUrl?: string; score: number | null }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        {crestUrl ? (
-          <Image src={crestUrl} alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" unoptimized />
-        ) : (
-          <span className="h-6 w-6 shrink-0 rounded-full bg-zinc-900 ring-1 ring-rule" aria-hidden />
-        )}
+        <TeamCrest name={name} crestUrl={crestUrl} />
         <span className="truncate text-sm font-semibold text-white">{name}</span>
       </div>
       {score !== null && <span className="shrink-0 text-base font-bold tabular-nums text-white">{score}</span>}

@@ -6,7 +6,7 @@ function Stat({ label, value, tone = "text-white" }: { label: string; value: str
   return (
     <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
       <dt className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</dt>
-      <dd className={`mt-1 font-mono text-xl font-bold sm:text-2xl ${tone}`}>{value}</dd>
+      <dd className={`mt-1 tabular-nums text-xl font-bold sm:text-2xl ${tone}`}>{value}</dd>
     </div>
   );
 }
@@ -51,7 +51,7 @@ export function StatsSummary({ stats, showLink = true }: { stats: PredictionStat
       {stats.profit && (
         <p className="mt-4 text-sm text-zinc-300">
           Profit/loss at the published odds and stakes:{" "}
-          <strong className={`font-mono ${stats.profit.units >= 0 ? "text-emerald-300" : "text-red-300"}`}>
+          <strong className={`tabular-nums ${stats.profit.units >= 0 ? "text-emerald-300" : "text-red-300"}`}>
             {stats.profit.units >= 0 ? "+" : ""}
             {stats.profit.units.toFixed(2)} units
           </strong>{" "}

@@ -10,7 +10,7 @@ const LINKS = [
 
 export function FootballSubNav() {
   return (
-    <div className="scrollbar-none -mx-4 mb-6 flex items-center gap-x-5 overflow-x-auto border-b border-rule px-4 sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible">
+    <div className="scrollbar-none scroll-fade-x -mx-4 mb-6 flex items-center gap-x-5 overflow-x-auto border-b border-rule px-4 pr-12 sm:mx-0 sm:pl-0 lg:flex-wrap lg:overflow-visible lg:pr-0">
       {LINKS.map(({ label, href }) => (
         <Link
           key={href}

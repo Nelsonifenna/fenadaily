@@ -4,7 +4,7 @@ import type { CodeStatus, Outcome, Prediction } from "@/predictions/types";
 import { CODE_STATUS_LABELS, OUTCOME_LABELS } from "@/predictions/logic";
 
 const OUTCOME_CLASSES: Record<Outcome, string> = {
-  pending: "bg-zinc-900 text-zinc-300 ring-rule",
+  pending: "bg-amber-400/25 text-zinc-100 ring-amber-400/60",
   won: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/30",
   lost: "bg-red-500/15 text-red-300 ring-red-400/30",
   void: "bg-zinc-500/15 text-zinc-300 ring-zinc-400/25",
