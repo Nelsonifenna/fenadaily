@@ -32,5 +32,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|api/|favicon.ico|sitemap.xml|robots.txt).*)"],
+  // Also skip static files served from public/ (images, icons, manifests):
+  // they never need the legacy/trailing-slash redirects above, and running
+  // the proxy on them only adds per-request compute.
+  matcher: [
+    "/((?!_next/|api/|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|txt|xml|json|webmanifest)$$).*)",
+  ],
 };
