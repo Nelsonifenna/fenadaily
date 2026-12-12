@@ -67,7 +67,7 @@ export function TeamMark({ name }: { name: string }) {
 
 export function PredictionsEmpty({ title, body }: { title: string; body: string }) {
   return (
-    <div className="card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
+    <div className="card-fd py-12 text-center sm:py-16">
       <p className="text-3xl" aria-hidden>⚽</p>
       <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">{title}</h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-zinc-400">{body}</p>

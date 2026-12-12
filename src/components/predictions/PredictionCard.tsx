@@ -30,13 +30,13 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
   const more = p.selections.length - preview.length;
 
   return (
-    <article className="card-fd group flex h-full flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]">
+    <article className="card-fd group flex h-full flex-col overflow-hidden">
       {showImage && p.image && (
-        <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[1200/630] w-full overflow-hidden bg-zinc-900">
+        <Link href={href} tabIndex={-1} aria-hidden className="relative mt-4 block aspect-[1200/630] w-full overflow-hidden rounded-[2px] bg-zinc-900">
           <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover object-left-top transition-[filter] duration-300 group-hover:brightness-105" />
         </Link>
       )}
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
+      <div className="flex flex-1 flex-col py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <TypePill label={typeLabel(p)} />
           <OutcomeBadge status={status} />

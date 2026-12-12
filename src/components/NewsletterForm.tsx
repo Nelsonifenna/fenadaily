@@ -14,7 +14,7 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
       <div
         role="alert"
         aria-live="polite"
-        className="mt-4 rounded-md border border-green-400/20 bg-green-400/10 px-4 py-3"
+        className="mt-4 rounded-[3px] border border-green-400/20 bg-green-400/10 px-4 py-3"
       >
         <p className="flex items-center gap-2 font-semibold text-green-300">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -35,7 +35,7 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
         <p
           role="alert"
           aria-live="polite"
-          className="mb-3 rounded-md bg-red-500/10 px-4 py-2.5 text-sm text-red-300"
+          className="mb-3 rounded-[3px] bg-red-500/10 px-4 py-2.5 text-sm text-red-300"
         >
           {state.message}
         </p>
@@ -54,13 +54,13 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
           maxLength={254}
           placeholder="Enter your email address"
           disabled={pending}
-          className={`w-full rounded-md border border-zinc-500 bg-ink-raised px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50${stacked ? "" : " sm:max-w-xs"}`}
+          className={`w-full rounded-[3px] border border-zinc-500 bg-ink-raised px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50${stacked ? "" : " sm:max-w-xs"}`}
         />
         <button
           type="submit"
           disabled={pending}
           aria-disabled={pending}
-          className="shrink-0 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          className="shrink-0 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           {pending ? "Subscribing…" : "Subscribe"}
         </button>

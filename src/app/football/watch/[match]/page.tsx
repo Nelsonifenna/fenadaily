@@ -103,7 +103,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             ]}
           />
 
-          <div className="card-fd p-5 sm:p-8">
+          <div className="card-fd py-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <span className="pill">
                 {match.competition.name}
@@ -120,7 +120,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             </p>
 
             {(match.score.home !== null || match.status !== "scheduled") && (
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-lg bg-zinc-950 px-4 py-6 text-center ring-1 ring-rule">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-rule px-4 py-6 text-center">
                 <span className="text-lg font-semibold text-white sm:text-xl">{match.homeTeam.name}</span>
                 <span className="text-3xl font-black tabular-nums text-white sm:text-4xl">
                   {match.score.home ?? "–"} : {match.score.away ?? "–"}
@@ -222,7 +222,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
                   <Link
                     key={a.slug}
                     href={`/article/${a.slug}`}
-                    className="card-fd group p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]"
+                    className="card-fd group p-4"
                   >
                     <p className="text-sm font-semibold leading-snug text-white decoration-amber-400 decoration-2 underline-offset-4 group-hover:underline">{a.title}</p>
                     <p className="mt-2 line-clamp-2 text-xs text-zinc-400">{a.excerpt}</p>

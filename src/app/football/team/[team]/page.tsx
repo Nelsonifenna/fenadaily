@@ -79,7 +79,7 @@ export default async function TeamPage({ params }: { params: Promise<Params> }) 
           )}
 
           {data.upcoming.length === 0 && data.recent.length === 0 && (
-            <div className="mt-6 card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
+            <div className="mt-6 card-fd py-12 text-center sm:py-16">
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No fixtures found</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">Check back closer to {data.team.name}&apos;s next match.</p>

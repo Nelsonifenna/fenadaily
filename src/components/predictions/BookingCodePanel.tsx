@@ -17,7 +17,7 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
 
   if (!b || status === "not-provided") {
     return (
-      <section id="booking-code" aria-labelledby="booking-code-h" className="scroll-mt-28 card-fd p-5 sm:p-6">
+      <section id="booking-code" aria-labelledby="booking-code-h" className="scroll-mt-28 card-fd py-6">
         <h2 id="booking-code-h" className="kicker">Booking code</h2>
         <p className="mt-3 text-sm text-zinc-400">No booking code was provided for this prediction. The selections are listed above.</p>
       </section>
@@ -30,7 +30,7 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
     <section
       id="booking-code"
       aria-labelledby="booking-code-h"
-      className="scroll-mt-28 rounded-xl border border-amber-400/60 bg-ink-raised p-5 shadow-[0_1px_2px_rgba(60,48,20,0.05),0_10px_28px_-18px_rgba(60,48,20,0.28)] sm:p-6"
+      className="panel-fd scroll-mt-28 border-amber-400/60 p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="booking-code-h" className="kicker">
@@ -41,7 +41,7 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <p
-          className={`select-all break-all rounded-lg bg-zinc-950 px-4 py-3 font-mono text-3xl font-bold tracking-[0.12em] ring-1 ring-rule sm:text-4xl ${copyable ? "text-white" : "text-zinc-500 line-through decoration-zinc-600"}`}
+          className={`select-all break-all py-1 font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl ${copyable ? "text-white" : "text-zinc-500 line-through decoration-zinc-600"}`}
           aria-label={`Booking code: ${b.code.split("").join(" ")}`}
         >
           {b.code}

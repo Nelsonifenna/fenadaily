@@ -50,7 +50,7 @@ export function AuthorSocialLinks({
   className?: string;
 }) {
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`-ml-2.5 flex items-center gap-1 ${className}`}>
       {links.map(({ label, href, icon }) => {
         const Icon = ICON_MAP[icon];
         const isExternal = href.startsWith("http");
@@ -61,7 +61,7 @@ export function AuthorSocialLinks({
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}
             aria-label={`${authorName} on ${label}`}
-            className="flex h-10 w-10 items-center justify-center rounded-md border border-rule bg-ink-raised text-zinc-300 transition-all duration-150 hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            className="flex h-11 w-11 items-center justify-center text-zinc-300 transition-colors duration-150 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
             <Icon />
           </a>

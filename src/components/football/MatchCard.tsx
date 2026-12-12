@@ -63,7 +63,7 @@ export function MatchCard({ match }: { match: MatchSummary }) {
   return (
     <Link
       href={`/football/watch/${match.slug}`}
-      className="card-fd block p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)]"
+      className="card-fd block p-4"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="kicker truncate">{match.competition.name}</span>

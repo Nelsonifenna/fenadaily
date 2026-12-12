@@ -41,7 +41,7 @@ const ICON_MAP: Record<SocialLink["icon"], () => React.ReactElement> = {
 
 export function SocialLinks({ className }: { className?: string }) {
   return (
-    <div className={`flex items-center gap-2 ${className ?? ""}`}>
+    <div className={`-ml-2.5 flex items-center gap-1 ${className ?? ""}`}>
       {SOCIAL_LINKS.map(({ name, href, icon }) => {
         const Icon = ICON_MAP[icon];
         return (
@@ -51,7 +51,7 @@ export function SocialLinks({ className }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Fena Daily on ${name}`}
-            className="flex h-10 w-10 items-center justify-center rounded-md border border-rule bg-ink-raised text-zinc-200 transition-all duration-150 hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            className="flex h-11 w-11 items-center justify-center text-zinc-300 transition-colors duration-150 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
             <Icon />
           </a>

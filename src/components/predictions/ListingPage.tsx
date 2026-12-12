@@ -56,7 +56,7 @@ export function ListingPage({
               <p className="mt-6 text-center">
                 <Link
                   href={`/predictions/archive?type=${archiveType}`}
-                  className="inline-flex min-h-11 items-center rounded-md border border-rule-strong bg-ink-raised px-5 text-sm font-medium text-zinc-200 shadow-[0_1px_2px_rgba(60,48,20,0.06)] transition-colors hover:border-amber-400 hover:text-amber-200"
+                  className="inline-flex min-h-11 items-center rounded-[3px] border border-rule-strong bg-ink-raised px-5 text-sm font-medium text-zinc-200 shadow-[0_1px_2px_rgba(60,48,20,0.06)] transition-colors hover:border-amber-400 hover:text-amber-200"
                 >
                   See older {crumb.toLowerCase()} in the archive →
                 </Link>

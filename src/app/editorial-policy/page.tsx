@@ -56,7 +56,7 @@ export default function EditorialPolicyPage() {
       />
       <main className="text-white">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12 lg:px-8 lg:py-16">
-        <div className="card-fd p-6 sm:p-8 md:p-12">
+        <div className="card-fd py-8">
           <p className="kicker">Standards</p>
           <h1 className="mt-4 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
             Editorial Policy
@@ -95,7 +95,7 @@ export default function EditorialPolicyPage() {
                   "Noting when a story is based on a single source",
                 ].map((item) => (
                   <li key={item} className="flex gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-md bg-amber-400" />
+                    <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-400" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -140,7 +140,7 @@ export default function EditorialPolicyPage() {
                   "The distinction between editorial and any future sponsored content",
                 ].map((item) => (
                   <li key={item} className="flex gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-md bg-amber-400" />
+                    <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-400" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -171,7 +171,7 @@ export default function EditorialPolicyPage() {
                 {contentTypes.map(({ label, desc }) => (
                   <div
                     key={label}
-                    className="rounded-md border border-rule bg-zinc-900/60 p-4"
+                    className="border-t border-rule py-4"
                   >
                     <p className="text-sm font-semibold text-white">{label}</p>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-400">{desc}</p>

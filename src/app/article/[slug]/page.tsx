@@ -227,7 +227,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {/* ── Lead image ── */}
           {article.image && (
             <figure className="mx-auto mt-6 max-w-4xl sm:mt-8">
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-zinc-900">
+              <div className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-zinc-900">
                 <Image
                   src={article.image}
                   alt={article.title}

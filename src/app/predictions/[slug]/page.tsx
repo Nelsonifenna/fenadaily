@@ -138,7 +138,7 @@ export default async function PredictionPage({ params }: Params) {
 
       <article className="space-y-6">
         {/* ── Header ── */}
-        <header className="card-fd p-5 sm:p-8 md:p-10">
+        <header className="card-fd py-7">
           <div className="flex flex-wrap items-center gap-2">
             <TypePill label={typeLabel(p)} />
             <OutcomeBadge status={status} size="md" />
@@ -163,22 +163,22 @@ export default async function PredictionPage({ params }: Params) {
           </div>
 
           <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
+            <div className="border-t border-rule py-3">
               <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Match date</dt>
               <dd className="mt-1 text-sm font-semibold text-white"><time dateTime={matchDate(p)}>{formatDay(matchDate(p), { weekday: true })}</time></dd>
             </div>
-            <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
+            <div className="border-t border-rule py-3">
               <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Selections</dt>
               <dd className="mt-1 text-sm font-semibold text-white">{p.selections.length > 0 ? selectionCountLabel(p.selections.length) : "Analysis only"}</dd>
             </div>
             {odds && (
-              <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
+              <div className="border-t border-rule py-3">
                 <dt className="text-[11px] uppercase tracking-wide text-zinc-500">{odds.source === "calculated" ? "Total odds (calculated)" : p.selections.length > 1 ? "Total odds" : "Odds"}</dt>
                 <dd className="mt-1 tabular-nums text-sm font-bold text-amber-200">{odds.value.toFixed(2)}</dd>
               </div>
             )}
             {p.booking?.bookmaker && (
-              <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
+              <div className="border-t border-rule py-3">
                 <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Bookmaker</dt>
                 <dd className="mt-1 text-sm font-semibold text-white">{p.booking.bookmaker}</dd>
               </div>
@@ -187,12 +187,12 @@ export default async function PredictionPage({ params }: Params) {
 
           <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
             {p.selections.length > 0 && (
-              <a href="#selections" className="inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-zinc-950 px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">
+              <a href="#selections" className="link-fd text-sm text-zinc-200 hover:text-amber-200">
                 Jump to selections ↓
               </a>
             )}
             {p.booking?.code && (
-              <a href="#booking-code" className="inline-flex min-h-10 items-center rounded-md bg-amber-400 px-4 font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]">
+              <a href="#booking-code" className="inline-flex min-h-10 items-center rounded-full bg-amber-400 px-4 font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]">
                 Booking code ↓
               </a>
             )}
@@ -200,7 +200,7 @@ export default async function PredictionPage({ params }: Params) {
           </div>
 
           {p.image && (
-            <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-lg ring-1 ring-rule">
+            <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-[2px] ring-1 ring-rule">
               <Image src={p.image} alt={p.imageAlt || p.title} fill priority sizes="(max-width: 1152px) 100vw, 1100px" className="object-cover" />
             </div>
           )}
@@ -208,7 +208,7 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Result (once settled) ── */}
         {isSettled(status) && (
-          <section aria-labelledby="result-h" className={`rounded-xl border p-5 shadow-[0_1px_2px_rgba(60,48,20,0.05),0_10px_28px_-18px_rgba(60,48,20,0.28)] sm:p-6 ${status === "won" ? "border-emerald-400/50 bg-emerald-400/10" : status === "lost" ? "border-red-400/40 bg-red-500/[0.06]" : "border-rule bg-ink-raised"}`}>
+          <section aria-labelledby="result-h" className={`rounded-[2px] border p-5 shadow-[0_1px_2px_rgba(60,48,20,0.05),0_10px_28px_-18px_rgba(60,48,20,0.28)] sm:p-6 ${status === "won" ? "border-emerald-400/50 bg-emerald-400/10" : status === "lost" ? "border-red-400/40 bg-red-500/[0.06]" : "border-rule bg-ink-raised"}`}>
             <h2 id="result-h" className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-300">Result</h2>
             <p className="mt-2 text-xl font-bold text-white">This prediction {status === "void" ? "was voided" : status === "won" ? "won" : "lost"}.</p>
             {p.resultNote && <p className="mt-2 text-sm text-zinc-300">{p.resultNote}</p>}
@@ -223,7 +223,7 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Analysis ── */}
         {hasAnalysis && (
-          <section aria-labelledby="analysis-h" className="card-fd p-5 sm:p-8 md:p-10">
+          <section aria-labelledby="analysis-h" className="card-fd py-7">
             <h2 id="analysis-h" className="kicker">Analysis</h2>
             <div
               className="prose-fd mt-4"
@@ -259,7 +259,7 @@ export default async function PredictionPage({ params }: Params) {
         {(p.booking || p.selections.length > 1) && <BookingCodePanel prediction={p} now={now} />}
 
         {/* ── Risk ── */}
-        <section aria-labelledby="risk-h" className="card-fd p-5 sm:p-6">
+        <section aria-labelledby="risk-h" className="card-fd py-6">
           <h2 id="risk-h" className="kicker">Risk</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-300">
             {p.riskNote && <li>{p.riskNote}</li>}
@@ -280,7 +280,7 @@ export default async function PredictionPage({ params }: Params) {
 
         {/* ── Change history ── */}
         {p.statusLog.length > 0 && (
-          <details className="card-fd p-5 text-sm text-zinc-400">
+          <details className="card-fd py-6 text-sm text-zinc-400">
             <summary className="cursor-pointer font-medium text-zinc-300">Result history</summary>
             <ul className="mt-3 space-y-1 text-xs">
               {p.statusLog.map((e, i) => (

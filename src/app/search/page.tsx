@@ -58,7 +58,7 @@ export default async function SearchPage({
               <p className="text-sm text-zinc-500">Type a keyword above to search Fena Daily&apos;s archive, or browse by topic:</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {CATEGORIES.map(({ label, slug }) => (
-                  <Link key={slug} href={`/category/${slug}`} className="inline-flex min-h-10 items-center rounded-md border border-rule bg-ink-raised px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-200">
+                  <Link key={slug} href={`/category/${slug}`} className="link-fd text-sm text-zinc-200 hover:text-amber-200">
                     {label}
                   </Link>
                 ))}
@@ -83,7 +83,7 @@ export default async function SearchPage({
                           <Link
                             key={slug}
                             href={`/category/${slug}`}
-                            className="rounded-md border border-rule bg-ink-raised px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-200"
+                            className="link-fd text-sm text-zinc-200 hover:text-amber-200"
                           >
                             {label}
                           </Link>
@@ -98,7 +98,7 @@ export default async function SearchPage({
                       <p className="kicker mb-3">Authors</p>
                       <Link
                         href={`/author/${author.slug}`}
-                        className="card-fd flex items-center gap-3 px-4 py-3 text-sm text-zinc-200 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)] sm:max-w-sm"
+                        className="card-fd flex items-center gap-3 px-4 py-3 text-sm text-zinc-200 sm:max-w-sm"
                       >
                         {hasPhoto ? (
                           <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-rule">
@@ -134,7 +134,7 @@ export default async function SearchPage({
                   )}
                 </div>
               ) : (
-                <div className="card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
+                <div className="card-fd py-12 text-center sm:py-16">
                   <p className="text-3xl text-amber-300">✦</p>
                   <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Nothing found</h2>
                   <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
@@ -142,7 +142,7 @@ export default async function SearchPage({
                   </p>
                   <Link
                     href="/"
-                    className="mt-8 inline-flex rounded-md bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[#f59e0b] transition-colors"
+                    className="mt-8 inline-flex rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[#f59e0b] transition-colors"
                   >
                     ← Back to homepage
                   </Link>

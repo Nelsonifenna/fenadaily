@@ -8,7 +8,7 @@ const FALLBACK_EMAIL = "fenadaily@gmail.com";
 const initial: ContactState = { status: "idle" };
 
 const inputClass =
-  "w-full rounded-md border border-zinc-500 bg-ink-raised px-4 py-3 text-base sm:text-sm text-white " +
+  "w-full rounded-[3px] border border-zinc-500 bg-ink-raised px-4 py-3 text-base sm:text-sm text-white " +
   "placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none " +
   "focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50";
 
@@ -19,7 +19,7 @@ export function ContactForm({ email }: { email: string | null }) {
     return (
       <div
         role="alert"
-        className="mt-8 rounded-md border border-green-400/20 bg-green-400/10 p-6"
+        className="mt-8 rounded-[3px] border border-green-400/20 bg-green-400/10 p-6"
       >
         <p className="font-semibold text-green-300">Message sent ✓</p>
         <p className="mt-1 text-sm text-green-300">
@@ -40,7 +40,7 @@ export function ContactForm({ email }: { email: string | null }) {
 
       {/* Error banner */}
       {state.status === "error" && (
-        <p role="alert" className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <p role="alert" className="rounded-[2px] bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {state.message}
         </p>
       )}
@@ -107,7 +107,7 @@ export function ContactForm({ email }: { email: string | null }) {
           type="submit"
           disabled={pending}
           aria-disabled={pending}
-          className="w-full rounded-md bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] disabled:opacity-60 sm:w-auto"
+          className="w-full rounded-full bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] disabled:opacity-60 sm:w-auto"
         >
           {pending ? "Sending…" : "Send message"}
         </button>

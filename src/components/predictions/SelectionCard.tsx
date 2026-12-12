@@ -12,7 +12,7 @@ export function SelectionCard({ selection: s, index, matchHref }: { selection: S
   const label = matchupLabel(s);
   const hasDetails = Boolean(s.kickoff || s.competition || matchHref);
   return (
-    <li className="card-fd p-4 sm:p-5">
+    <li className="card-fd py-5">
       <div className="flex items-center justify-between gap-3">
         <p className="kicker min-w-0 truncate">
           <span className="text-zinc-500">#{index + 1}</span>
@@ -36,7 +36,7 @@ export function SelectionCard({ selection: s, index, matchHref }: { selection: S
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-zinc-950 px-3.5 py-3 ring-1 ring-rule">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-rule py-3">
         <div className="min-w-0">
           {s.market && <p className="text-[11px] uppercase tracking-wide text-zinc-500">{s.market}</p>}
           <p className="text-sm font-bold text-white sm:text-base">{s.pick || "—"}</p>

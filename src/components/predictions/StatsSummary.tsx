@@ -4,9 +4,9 @@ import { MIN_DECIDED_FOR_WIN_RATE } from "@/predictions/logic";
 
 function Stat({ label, value, tone = "text-white" }: { label: string; value: string; tone?: string }) {
   return (
-    <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
-      <dt className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</dt>
-      <dd className={`mt-1 tabular-nums text-xl font-bold sm:text-2xl ${tone}`}>{value}</dd>
+    <div className="border-t border-rule py-3">
+      <dd className={`font-serif tabular-nums text-3xl font-semibold leading-none ${tone}`}>{value}</dd>
+      <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">{label}</dt>
     </div>
   );
 }
@@ -19,7 +19,7 @@ function Stat({ label, value, tone = "text-white" }: { label: string; value: str
 export function StatsSummary({ stats, showLink = true }: { stats: PredictionStats; showLink?: boolean }) {
   if (stats.total === 0) return null;
   return (
-    <section aria-labelledby="track-record-h" className="card-fd p-5 sm:p-7">
+    <section aria-labelledby="track-record-h" className="card-fd py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="kicker">Transparency</p>
@@ -32,7 +32,7 @@ export function StatsSummary({ stats, showLink = true }: { stats: PredictionStat
         )}
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label="Published" value={String(stats.total)} />
         <Stat label="Won" value={String(stats.won)} tone="text-emerald-300" />
         <Stat label="Lost" value={String(stats.lost)} tone="text-red-300" />
@@ -41,8 +41,9 @@ export function StatsSummary({ stats, showLink = true }: { stats: PredictionStat
         {stats.winRate !== null ? (
           <Stat label="Win rate" value={`${(stats.winRate * 100).toFixed(1)}%`} tone="text-amber-200" />
         ) : (
-          <div className="rounded-lg bg-zinc-950 px-4 py-3 ring-1 ring-rule">
-            <dt className="text-[11px] uppercase tracking-wide text-zinc-500">Win rate</dt>
+          <div className="border-t border-rule py-3">
+            <dd className="font-serif text-3xl font-semibold leading-none text-zinc-500">—</dd>
+            <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Win rate</dt>
             <dd className="mt-1 text-xs leading-snug text-zinc-400">Shown after {MIN_DECIDED_FOR_WIN_RATE} settled</dd>
           </div>
         )}

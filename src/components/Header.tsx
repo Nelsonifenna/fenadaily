@@ -26,9 +26,9 @@ const primaryLinks = [
 const categoryLinks = CATEGORIES.map(({ label, slug }) => ({ label, href: `/category/${slug}` }));
 
 const ICON_BUTTON =
-  "flex h-10 w-10 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-white";
+  "flex h-10 w-10 items-center justify-center text-zinc-300 transition-colors hover:text-amber-300";
 
-const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-xl border border-rule bg-ink-raised p-4 shadow-[0_16px_40px_-16px_rgba(60,48,20,0.35)]";
+const POPOVER = "absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-[2px] border border-rule bg-ink-raised p-4 shadow-[0_16px_40px_-16px_rgba(60,48,20,0.35)]";
 
 export function Header() {
   const pathname = usePathname();

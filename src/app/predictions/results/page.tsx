@@ -130,7 +130,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
                     href={href(f.id)}
                     aria-current={show === f.id ? "page" : undefined}
                     className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors ${
-                      show === f.id ? "bg-amber-400 font-semibold text-slate-950" : "bg-ink-raised text-zinc-300 ring-1 ring-rule transition-shadow hover:ring-amber-400 hover:text-white"
+                      show === f.id ? "bg-amber-400 font-semibold text-slate-950" : "text-zinc-300 underline decoration-amber-400/50 underline-offset-4 transition-colors hover:text-white"
                     }`}
                   >
                     {f.label}
@@ -140,7 +140,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             </div>
 
             {rows.length === 0 ? (
-              <p className="card-fd px-5 py-6 text-sm text-zinc-400">Nothing to show for this filter.</p>
+              <p className="card-fd py-6 text-sm text-zinc-400">Nothing to show for this filter.</p>
             ) : (
               <div className="card-fd overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left text-sm tabular-nums">
@@ -192,11 +192,11 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             {pages > 1 && (
               <nav aria-label="Results pages" className="mt-5 flex items-center justify-between gap-3 text-sm">
                 {current > 1 ? (
-                  <Link href={href(show, current - 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">← Newer</Link>
+                  <Link href={href(show, current - 1)} className="inline-flex min-h-10 items-center rounded-[3px] border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">← Newer</Link>
                 ) : <span />}
                 <span className="text-zinc-500">Page {current} of {pages}</span>
                 {current < pages ? (
-                  <Link href={href(show, current + 1)} className="inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">Older →</Link>
+                  <Link href={href(show, current + 1)} className="inline-flex min-h-10 items-center rounded-[3px] border border-rule-strong bg-ink-raised px-4 text-zinc-200 transition-colors hover:border-amber-400 hover:text-amber-200">Older →</Link>
                 ) : <span />}
               </nav>
             )}

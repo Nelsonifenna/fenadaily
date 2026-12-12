@@ -211,12 +211,44 @@
   padding: 0.3125rem 0.625rem;
 }
 
-/* Clean editorial card surface. */
+/*
+ * Editorial ruled section — the modern-publication alternative to the
+ * filled, bordered, shadowed card box. Structure comes from a hairline
+ * top rule, whitespace and typographic hierarchy; the page paper shows
+ * through in both light and dark mode. Components add their own
+ * vertical padding. Emphasis surfaces (booking code, alerts) use
+ * `panel-fd` instead, sparingly.
+ */
 @utility card-fd {
+  background: transparent;
+  border-top: 1px solid var(--rule-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Rare emphasis panel: subtle tint, hairline, near-square corners. */
+@utility panel-fd {
   background: var(--ink-raised);
   border: 1px solid var(--rule);
-  border-radius: 0.875rem;
-  box-shadow: var(--shadow-card);
+  border-radius: 2px;
+}
+
+/* Text link with a brand-gold underline — replaces chip/button boxes
+   for secondary actions and category links. */
+@utility link-fd {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(251, 191, 36, 0.55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.link-fd:hover {
+  text-decoration-color: #fbbf24;
+  text-decoration-thickness: 2px;
 }
 
 /* Section heading: label sitting on a brand-gold top rule. */

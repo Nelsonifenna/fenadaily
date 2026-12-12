@@ -53,7 +53,7 @@ export default function ResponsibleGamblingPage() {
       />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions", href: "/predictions" }, { label: "Responsible Gambling" }]} />
 
-      <article className="card-fd p-5 sm:p-8 md:p-10">
+      <article className="card-fd py-7">
         <p className="kicker">18+ only</p>
         <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Responsible gambling</h1>
         <p className="dek mt-4 max-w-3xl text-lg sm:text-xl">
@@ -99,7 +99,7 @@ export default function ResponsibleGamblingPage() {
             <h2 className="text-lg font-bold text-white sm:text-xl">Free, confidential help</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {RESOURCES.map((r) => (
-                <li key={r.name} className="rounded-lg bg-zinc-950 p-4 ring-1 ring-rule">
+                <li key={r.name} className="border-t border-rule py-4">
                   <a href={r.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-amber-300 underline-offset-4 hover:text-amber-200 hover:underline">
                     {r.name} ↗
                   </a>

@@ -132,7 +132,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </nav>
 
           {/* ── Hero ── */}
-          <div className="card-fd p-6 sm:p-8 md:p-12">
+          <div className="card-fd py-8">
             <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
               {hasPhoto ? (
                 <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full ring-1 ring-rule sm:h-32 sm:w-32">
@@ -164,13 +164,13 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                   <AuthorSocialLinks links={author.social} authorName={author.name} />
                   <Link
                     href="#articles"
-                    className="rounded-md bg-amber-400 px-5 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]"
+                    className="inline-flex min-h-10 items-center rounded-full bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]"
                   >
                     View Articles
                   </Link>
                   <a
                     href={`mailto:${author.email}`}
-                    className="rounded-md border border-rule-strong px-5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-white"
+                    className="link-fd px-1 text-sm text-zinc-200 hover:text-white"
                   >
                     Contact
                   </a>
@@ -179,11 +179,11 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
             </div>
 
             {/* Stats */}
-            <div className="mt-8 grid grid-cols-2 gap-3 border-t border-rule pt-6 sm:grid-cols-4 sm:gap-4">
+            <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-rule pt-6 sm:grid-cols-4">
               {stats.map(({ label, value }) => (
-                <div key={label} className="rounded-md border border-rule bg-zinc-900/60 px-4 py-3 text-center">
-                  <p className="whitespace-nowrap font-serif text-lg font-semibold text-white sm:text-2xl">{value}</p>
-                  <p className="mt-1 text-[11px] uppercase tracking-wide text-zinc-500 sm:text-xs">{label}</p>
+                <div key={label} className="border-l border-rule pl-4">
+                  <p className="whitespace-nowrap font-serif text-3xl font-semibold leading-none text-white">{value}</p>
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">{label}</p>
                 </div>
               ))}
             </div>
@@ -194,14 +194,14 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                 <p className="kicker mb-3 text-zinc-500">
                   Editorial Coverage
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-x-5 gap-y-1">
                   {categoriesCovered.map((cat) => {
                     const known = CATEGORIES.find((c) => c.label === cat);
                     return (
                       <Link
                         key={cat}
                         href={`/category/${known?.slug ?? categoryToSlug(cat)}`}
-                        className="inline-flex min-h-10 items-center rounded-md border border-rule bg-zinc-900/60 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/15 hover:text-amber-200"
+                        className="link-fd text-sm text-zinc-200 hover:text-amber-200"
                       >
                         {cat}
                       </Link>
@@ -213,7 +213,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </div>
 
           {/* ── About ── */}
-          <section className="mt-8 card-fd p-6 sm:p-8 md:p-12">
+          <section className="mt-8 card-fd py-8">
             <h2 className="text-xl font-bold text-white sm:text-2xl">About {author.name}</h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
               <p>{author.bio}</p>
@@ -254,7 +254,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           )}
 
           {articles.length === 0 && (
-            <div className="mt-8 card-fd px-5 py-12 text-center sm:px-8 sm:py-16">
+            <div className="mt-8 card-fd py-12 text-center sm:py-16">
               <p className="text-3xl text-amber-300">✦</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">No articles published yet</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">Check back soon.</p>
