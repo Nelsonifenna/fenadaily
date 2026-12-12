@@ -71,16 +71,27 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
   const authorUrl = `${SITE_URL}/author/${slug}`;
   const hasPhoto = authorPhotoExists(author);
 
-  const categoriesCovered = Array.from(new Set(articles.map((a) => a.category)));
+  const categoryCounts = new Map<string, number>();
+  for (const a of articles) categoryCounts.set(a.category, (categoryCounts.get(a.category) ?? 0) + 1);
+  const categoriesCovered = Array.from(categoryCounts.keys()).sort(
+    (a, b) => (categoryCounts.get(b) ?? 0) - (categoryCounts.get(a) ?? 0) || a.localeCompare(b),
+  );
   const latestArticle = articles[0];
+  const latestDate = latestArticle ? new Date(latestArticle.datePublished) : null;
+  const latestDayMonth = latestDate
+    ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(latestDate)
+    : "—";
+  const latestYear = latestDate
+    ? new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone: "UTC" }).format(latestDate)
+    : null;
 
   const latestSix = articles.slice(0, 6);
   const remaining = articles.slice(6);
 
   const stats = [
-    { label: "Articles Published", value: String(articles.length) },
-    { label: "Categories Covered", value: String(categoriesCovered.length) },
-    { label: "Latest Article", value: latestArticle ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(latestArticle.datePublished)) : "—" },
+    { label: "Articles", value: String(articles.length) },
+    { label: "Categories", value: String(categoriesCovered.length) },
+    { label: latestYear ? `Latest Article · ${latestYear}` : "Latest Article", value: latestDayMonth },
     { label: "Years Writing", value: `${author.yearsWriting}+` },
   ];
 
@@ -160,29 +171,30 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                   {author.bio}
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <AuthorSocialLinks links={author.social} authorName={author.name} />
+                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
                   <Link
                     href="#articles"
-                    className="inline-flex min-h-10 items-center rounded-full bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]"
+                    className="inline-flex min-h-11 items-center rounded-full bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b]"
                   >
                     View Articles
                   </Link>
                   <a
                     href={`mailto:${author.email}`}
-                    className="link-fd px-1 text-sm text-zinc-200 hover:text-white"
+                    className="link-fd min-h-11 text-sm text-zinc-200 hover:text-white"
                   >
                     Contact
                   </a>
+                  <span aria-hidden className="hidden h-5 w-px bg-rule md:block" />
+                  <AuthorSocialLinks links={author.social} authorName={author.name} />
                 </div>
               </div>
             </div>
 
             {/* Stats */}
-            <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-rule pt-6 sm:grid-cols-4">
+            <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-rule pt-6 sm:grid-cols-4 sm:gap-x-8">
               {stats.map(({ label, value }) => (
                 <div key={label} className="border-l border-rule pl-4">
-                  <p className="font-serif text-2xl font-semibold leading-none text-white sm:text-3xl">{value}</p>
+                  <p className="whitespace-nowrap font-serif text-[1.75rem] font-semibold leading-none text-white sm:text-3xl">{value}</p>
                   <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">{label}</p>
                 </div>
               ))}
@@ -190,20 +202,21 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
 
             {/* Editorial coverage badges */}
             {categoriesCovered.length > 0 && (
-              <div className="mt-8 border-t border-rule pt-6">
-                <p className="kicker mb-3 text-zinc-500">
+              <div className="mt-7 border-t border-rule pt-5">
+                <p className="kicker mb-2 text-zinc-500">
                   Editorial Coverage
                 </p>
-                <div className="flex flex-wrap gap-x-5 gap-y-1">
+                <div className="grid max-w-lg grid-cols-2 gap-x-8 md:max-w-none md:grid-cols-5">
                   {categoriesCovered.map((cat) => {
                     const known = CATEGORIES.find((c) => c.label === cat);
                     return (
                       <Link
                         key={cat}
                         href={`/category/${known?.slug ?? categoryToSlug(cat)}`}
-                        className="link-fd text-sm text-zinc-200 hover:text-amber-200"
+                        className="link-fd justify-self-start text-sm text-zinc-200 hover:text-amber-200"
                       >
                         {cat}
+                        <span className="ml-1.5 text-xs tabular-nums text-zinc-500">{categoryCounts.get(cat)}</span>
                       </Link>
                     );
                   })}
@@ -213,7 +226,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </div>
 
           {/* ── About ── */}
-          <section className="mt-6 card-fd pt-6">
+          <section className="mt-5 card-fd pt-5">
             <h2 className="text-xl font-bold text-white sm:text-2xl">About {author.name}</h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
               <p>{author.bio}</p>
