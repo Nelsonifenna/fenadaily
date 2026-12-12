@@ -15,8 +15,8 @@ import { isAccumulator, isIndexable, isSingle } from "@/predictions/logic";
 // was previously 86400 (24h), then 3600 (1h). It's now set to match
 // REVALIDATE_POSTS (src/lib/wordpress.ts), the underlying WordPress fetch's
 // own cache lifetime: setting this any lower would still be capped by that
-// fetch not returning fresher data more often than every 30 minutes anyway.
-export const revalidate = 1800; // 30 min fallback — see comment above
+// fetch not returning fresher data more often than every hour anyway.
+export const revalidate = 3600; // 1h fallback — see comment above
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 
