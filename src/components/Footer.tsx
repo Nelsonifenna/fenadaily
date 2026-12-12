@@ -46,7 +46,7 @@ function LinkList({ title, links, columns = 1 }: { title: string; links: { label
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-rule-strong bg-[#f3eee3]">
+    <footer className="mt-16 border-t border-rule-strong bg-footer">
       {/* Newsletter */}
       <div className="border-b border-rule">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 lg:flex-row lg:items-center lg:justify-between lg:px-8">

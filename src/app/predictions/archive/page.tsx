@@ -135,7 +135,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
               </select>
             </label>
             <div className="flex gap-2">
-              <button type="submit" className="min-h-11 rounded-md bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf7f1]">
+              <button type="submit" className="min-h-11 rounded-md bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#f59e0b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                 Filter
               </button>
               {active && (

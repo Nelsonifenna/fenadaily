@@ -146,7 +146,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                   />
                 </div>
               ) : (
-                <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[#f0eadf] font-serif text-4xl font-semibold text-amber-200 ring-1 ring-rule sm:h-32 sm:w-32">
+                <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-zinc-900 font-serif text-4xl font-semibold text-amber-200 ring-1 ring-rule sm:h-32 sm:w-32">
                   {initials(author.name)}
                 </div>
               )}

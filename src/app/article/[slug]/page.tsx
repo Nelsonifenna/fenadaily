@@ -227,7 +227,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {/* ── Lead image ── */}
           {article.image && (
             <figure className="mx-auto mt-6 max-w-4xl sm:mt-8">
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#f0eadf]">
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-zinc-900">
                 <Image
                   src={article.image}
                   alt={article.title}
@@ -260,7 +260,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   <Image src={author.photo} alt={author.name} fill sizes="56px" className="object-cover" />
                 </div>
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#f0eadf] font-serif text-lg font-semibold text-amber-200 ring-1 ring-rule">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-zinc-900 font-serif text-lg font-semibold text-amber-200 ring-1 ring-rule">
                   {article.author.slice(0, 1)}
                 </div>
               )}

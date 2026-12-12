@@ -54,7 +54,7 @@ function useCanNativeShare(): boolean {
 }
 
 const PILL =
-  "inline-flex min-h-10 items-center gap-2 rounded-full border border-rule-strong bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400 hover:bg-amber-400 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf7f1]";
+  "inline-flex min-h-10 items-center gap-2 rounded-full border border-rule-strong bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-amber-400 hover:bg-amber-400 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const MENU_ITEM =
   "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300";

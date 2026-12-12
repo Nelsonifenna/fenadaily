@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SearchForm } from "@/components/SearchForm";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { CATEGORIES } from "@/lib/categories";
 
 const SearchIcon = () => (
@@ -147,6 +148,8 @@ export function Header() {
                 </div>
               )}
             </div>
+
+            <ThemeToggle />
 
             {/* Mobile: search link + menu */}
             <Link href="/search" className={`${ICON_BUTTON} md:hidden`} aria-label="Search">

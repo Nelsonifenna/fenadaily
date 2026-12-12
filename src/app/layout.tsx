@@ -67,12 +67,18 @@ const siteSchema = {
   ],
 };
 
-// Browser chrome matches the warm paper background; the site is a
-// light editorial theme in both system modes.
+// Browser chrome matches the paper background in each colour scheme.
+// Dark mode follows the device setting unless the visitor toggles it
+// (see ThemeToggle); the inline script below applies it before paint.
 export const viewport: Viewport = {
-  themeColor: "#faf7f1",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4efe4" },
+    { media: "(prefers-color-scheme: dark)", color: "#171410" },
+  ],
+  colorScheme: "light dark",
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("fena-theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d){document.documentElement.classList.add("dark");}document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -137,9 +143,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
       <head>
+        {/* Apply the visitor's stored theme, or their device's
+            prefers-color-scheme, before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/*
           Google AdSense site-verification script. Deliberately a plain
           <script> tag, not next/script — next/script's `beforeInteractive`

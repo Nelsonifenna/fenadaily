@@ -21,7 +21,7 @@ export function LeadStory({
   return (
     <article className={`card-fd group relative p-4 sm:p-6 ${split && article.image ? "grid gap-5 md:grid-cols-[1.4fr_1fr] md:gap-8" : ""}`}>
       {article.image && (
-        <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#f0eadf] ${split ? "" : "mb-4 sm:mb-5"}`}>
+        <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-zinc-900 ${split ? "" : "mb-4 sm:mb-5"}`}>
           <Image
             src={article.image}
             alt={article.title}

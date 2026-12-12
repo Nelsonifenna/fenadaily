@@ -31,7 +31,7 @@ export function ArticleCard({
     <article className={`card-fd group relative flex p-4 transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(60,48,20,0.06),0_18px_36px_-18px_rgba(60,48,20,0.35)] sm:p-5 ${c ? "flex-row-reverse items-start gap-4 sm:flex-col sm:gap-0" : "flex-col"}`}>
       {article.image && (
         <div
-          className={`relative shrink-0 overflow-hidden rounded-lg bg-[#f0eadf] ${
+          className={`relative shrink-0 overflow-hidden rounded-lg bg-zinc-900 ${
             c ? "w-24 self-stretch sm:mb-3 sm:aspect-[3/2] sm:w-full sm:self-auto" : "mb-3 aspect-[3/2] w-full"
           }`}
         >

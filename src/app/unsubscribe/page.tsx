@@ -81,7 +81,7 @@ function UnsubscribeForm() {
           type="submit"
           disabled={pending}
           aria-disabled={pending}
-          className="rounded-md bg-red-400 px-6 py-3 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-red-300 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+          className="rounded-md bg-[#b91c1c] px-6 py-3 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#991b1b] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
         >
           {pending ? "Unsubscribing…" : "Confirm unsubscribe"}
         </button>

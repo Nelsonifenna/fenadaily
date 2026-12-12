@@ -80,7 +80,7 @@ export default function AuthorsPage() {
                       <Image src={author.photo} alt={author.name} fill sizes="80px" className="object-cover" />
                     </div>
                   ) : (
-                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-[#f0eadf] font-serif text-2xl font-semibold text-amber-200 ring-1 ring-rule sm:h-20 sm:w-20 sm:text-3xl">
+                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-zinc-900 font-serif text-2xl font-semibold text-amber-200 ring-1 ring-rule sm:h-20 sm:w-20 sm:text-3xl">
                       {initials(author.name)}
                     </div>
                   )}

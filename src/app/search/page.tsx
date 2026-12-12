@@ -105,7 +105,7 @@ export default async function SearchPage({
                             <Image src={author.photo} alt={author.name} fill sizes="36px" className="object-cover" />
                           </div>
                         ) : (
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f0eadf] font-serif text-xs font-semibold text-amber-200 ring-1 ring-rule">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 font-serif text-xs font-semibold text-amber-200 ring-1 ring-rule">
                             {initials(author.name)}
                           </span>
                         )}
