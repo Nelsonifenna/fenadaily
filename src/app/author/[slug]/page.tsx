@@ -77,7 +77,8 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
     (a, b) => (categoryCounts.get(b) ?? 0) - (categoryCounts.get(a) ?? 0) || a.localeCompare(b),
   );
   const latestArticle = articles[0];
-  const latestDate = latestArticle ? new Date(latestArticle.datePublished) : null;
+  const parsedLatest = latestArticle ? new Date(latestArticle.datePublished) : null;
+  const latestDate = parsedLatest && !Number.isNaN(parsedLatest.getTime()) ? parsedLatest : null;
   const latestDayMonth = latestDate
     ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(latestDate)
     : "—";
@@ -91,7 +92,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
   const stats = [
     { label: "Articles", value: String(articles.length) },
     { label: "Categories", value: String(categoriesCovered.length) },
-    { label: latestYear ? `Latest Article · ${latestYear}` : "Latest Article", value: latestDayMonth },
+    { label: latestYear ? `Latest · ${latestYear}` : "Latest Article", value: latestDayMonth },
     { label: "Years Writing", value: `${author.yearsWriting}+` },
   ];
 
@@ -185,7 +186,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                     Contact
                   </a>
                   <span aria-hidden className="hidden h-5 w-px bg-rule md:block" />
-                  <AuthorSocialLinks links={author.social} authorName={author.name} />
+                  <AuthorSocialLinks links={author.social} authorName={author.name} className="-ml-[13px] md:ml-0" />
                 </div>
               </div>
             </div>
@@ -213,10 +214,11 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                       <Link
                         key={cat}
                         href={`/category/${known?.slug ?? categoryToSlug(cat)}`}
+                        aria-label={`${cat}, ${categoryCounts.get(cat)} articles`}
                         className="link-fd justify-self-start text-sm text-zinc-200 hover:text-amber-200"
                       >
                         {cat}
-                        <span className="ml-1.5 text-xs tabular-nums text-zinc-500">{categoryCounts.get(cat)}</span>
+                        <span aria-hidden className="ml-1.5 text-xs tabular-nums text-zinc-500">{categoryCounts.get(cat)}</span>
                       </Link>
                     );
                   })}
