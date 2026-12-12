@@ -82,7 +82,12 @@ export function sanitizeContentHtml(html: string): string {
   return sanitizeHtml(html, SANITIZE_OPTIONS);
 }
 
-const REVALIDATE_POSTS = 1800;
+// 1h (was 30m): this fetch cache caps the effective ISR window of every
+// page that lists or shows posts, so it is the main lever on expiry-driven
+// re-renders. The publish webhook (/api/revalidate) refreshes homepage,
+// sitemap, article, category and author paths immediately, so this only
+// bounds staleness if that webhook is missing or misfires.
+const REVALIDATE_POSTS = 3600;
 const REVALIDATE_PAGES = 3600;
 const REVALIDATE_CATS  = 3600;
 
@@ -257,6 +262,45 @@ export async function getAllPostsForSitemap() {
     return allPosts.map(mapPost);
   } catch (err) {
     console.error("[wp] getAllPostsForSitemap fetch error:", err);
+    return [];
+  }
+}
+
+// Slug-only listing for article generateStaticParams. Uses _fields so the
+// build-time request stays tiny (no post bodies to download or sanitize),
+// and returns [] on any failure so a WordPress outage can never break the
+// build — articles then simply render on first request as before.
+export async function getAllPostSlugs(): Promise<string[]> {
+  const perPage = 100;
+  const baseUrl = `${WP_API}/posts?per_page=${perPage}&_fields=slug&orderby=date&order=desc`;
+
+  try {
+    const firstRes = await wpFetch(`${baseUrl}&page=1`, { next: { revalidate: REVALIDATE_POSTS } });
+    if (!firstRes.ok) return [];
+
+    const firstPage: { slug?: string }[] = await firstRes.json();
+    const slugs: string[] = Array.isArray(firstPage)
+      ? firstPage.map((p) => p.slug).filter((s): s is string => Boolean(s))
+      : [];
+
+    const totalPages = Math.min(Number(firstRes.headers.get("X-WP-TotalPages")) || 1, 50);
+    if (totalPages > 1) {
+      const remainingPages = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) => i + 2).map((page) =>
+          wpFetch(`${baseUrl}&page=${page}`, { next: { revalidate: REVALIDATE_POSTS } })
+        )
+      );
+      for (const res of remainingPages) {
+        if (!res.ok) continue;
+        const pagePosts: { slug?: string }[] = await res.json();
+        if (Array.isArray(pagePosts)) {
+          slugs.push(...pagePosts.map((p) => p.slug).filter((s): s is string => Boolean(s)));
+        }
+      }
+    }
+
+    return slugs;
+  } catch {
     return [];
   }
 }
