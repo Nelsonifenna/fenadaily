@@ -8,7 +8,7 @@ const FALLBACK_EMAIL = "fenadaily@gmail.com";
 const initial: ContactState = { status: "idle" };
 
 const inputClass =
-  "w-full rounded-md border border-rule-strong bg-ink-raised px-4 py-3 text-sm text-white " +
+  "w-full rounded-md border border-zinc-500 bg-ink-raised px-4 py-3 text-base sm:text-sm text-white " +
   "placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none " +
   "focus:ring-1 focus:ring-amber-300/30 disabled:opacity-50";
 

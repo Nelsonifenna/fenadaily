@@ -19,7 +19,7 @@ export function LeadStory({
 }) {
   const split = layout === "split";
   return (
-    <article className={`card-fd group relative p-4 sm:p-6 ${split ? "grid gap-5 md:grid-cols-[1.4fr_1fr] md:gap-8" : ""}`}>
+    <article className={`card-fd group relative p-4 sm:p-6 ${split && article.image ? "grid gap-5 md:grid-cols-[1.4fr_1fr] md:gap-8" : ""}`}>
       {article.image && (
         <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#f0eadf] ${split ? "" : "mb-4 sm:mb-5"}`}>
           <Image
@@ -32,8 +32,8 @@ export function LeadStory({
           />
         </div>
       )}
-      <div className={split ? "md:self-center" : ""}>
-        <Link href={categoryHref(article.category)} className="pill relative z-10 transition-colors hover:bg-[#f59e0b]">
+      <div className={split && article.image ? "md:self-center" : ""}>
+        <Link href={categoryHref(article.category)} className="pill relative z-10 transition-colors after:absolute after:-inset-y-2.5 after:inset-x-0 hover:bg-[#f59e0b]">
           {article.category}
         </Link>
         <h2 className="mt-3 text-[1.75rem] leading-[1.12] text-white sm:text-[2.25rem] lg:text-[2.5rem]">

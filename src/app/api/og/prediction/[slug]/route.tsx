@@ -146,7 +146,7 @@ function Card({ p }: { p: Prediction | null }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ width: 8, height: 8, borderRadius: 4, background: "#fbbf24" }} />
           <span style={{ fontSize: 20, color: "#a1a1aa" }}>fenadaily.com/predictions</span>
-          <span style={{ fontSize: 16, color: "#71717a", marginLeft: 14 }}>18+ · Bet responsibly</span>
+          <span style={{ fontSize: 16, color: "#9ca3af", marginLeft: 14 }}>18+ · Bet responsibly</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {odds && p && p.selections.length > 1 && (

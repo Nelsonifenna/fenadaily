@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
               background: "#fbbf24",
             }}
           />
-          <span style={{ fontSize: 16, color: "#6b7280" }}>fenadaily.com</span>
+          <span style={{ fontSize: 16, color: "#9ca3af" }}>fenadaily.com</span>
         </div>
       </div>
     ),

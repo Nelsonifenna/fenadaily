@@ -82,7 +82,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
   const active = f.type !== "all" || f.status || f.month;
 
   const selectClass =
-    "min-h-11 w-full rounded-md border border-rule-strong bg-ink-raised px-3 text-sm text-zinc-100 shadow-[0_1px_2px_rgba(60,48,20,0.06)] focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/40";
+    "min-h-11 w-full rounded-md border border-zinc-500 bg-ink-raised px-3 text-base sm:text-sm text-zinc-100 shadow-[0_1px_2px_rgba(60,48,20,0.06)] focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/40";
 
   return (
     <>
@@ -107,7 +107,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
       ) : (
         <>
           {/* Plain GET form: works without JavaScript and keeps filter state in the URL. */}
-          <form method="get" action="/predictions/archive" className="mt-8 grid gap-3 card-fd p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-5">
+          <form method="get" action="/predictions/archive" className="mt-8 grid gap-3 card-fd p-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end sm:p-5">
             <label className="text-xs font-semibold text-zinc-300">
               Type
               <select name="type" defaultValue={f.type} className={`mt-1.5 ${selectClass}`}>

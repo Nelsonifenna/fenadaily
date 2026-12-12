@@ -22,7 +22,7 @@ export function SectionHeader({
     <div className="section-rule">
       <Tag className="text-xl leading-tight text-white sm:text-[1.375rem]">{heading}</Tag>
       {href && (
-        <Link href={href} className="shrink-0 text-[0.8125rem] font-medium text-zinc-400 transition-colors hover:text-amber-300">
+        <Link href={href} className="inline-flex min-h-10 shrink-0 items-center text-[0.8125rem] font-medium text-zinc-400 transition-colors hover:text-amber-300">
           {hrefLabel} <span aria-hidden>→</span>
         </Link>
       )}

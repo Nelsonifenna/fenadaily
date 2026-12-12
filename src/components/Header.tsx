@@ -200,7 +200,7 @@ export function Header() {
                     <Link
                       href={href}
                       onClick={() => setMenuOpen(false)}
-                      className={`block py-2 text-[0.9375rem] ${isActive(href) ? "text-amber-300" : "text-zinc-300"}`}
+                      className={`flex min-h-11 items-center text-[0.9375rem] ${isActive(href) ? "text-amber-300" : "text-zinc-300"}`}
                     >
                       {label}
                     </Link>

@@ -11,7 +11,7 @@ export function StandingsTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] border-collapse text-sm tabular-nums">
+      <table className="w-full min-w-[320px] border-collapse text-sm tabular-nums">
         <thead>
           <tr className="border-b-2 border-amber-400 text-left text-[11px] uppercase tracking-wider text-zinc-500">
             <th className="py-2 pr-2 font-semibold">#</th>

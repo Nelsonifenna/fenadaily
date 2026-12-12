@@ -46,10 +46,10 @@ export function ReadingProgressBar({ targetId }: { targetId: string }) {
   return (
     <div
       aria-hidden
-      className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-zinc-900"
+      className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-rule-strong"
     >
       <div
-        className="h-full bg-amber-400 transition-[width] duration-150 ease-out"
+        className="h-full bg-amber-300 transition-[width] duration-150 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

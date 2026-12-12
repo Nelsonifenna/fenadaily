@@ -76,7 +76,7 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
             {preview.map((s, i) => (
               <li key={i} className="flex items-baseline justify-between gap-3 text-xs">
                 <span className="min-w-0 truncate text-zinc-300">{matchupLabel(s) || s.pick}</span>
-                <span className="shrink-0 font-medium text-white">
+                <span className="min-w-0 truncate text-right font-medium text-white">
                   {s.pick}
                   {s.odds !== null && <span className="ml-1.5 font-mono text-amber-200">{s.odds.toFixed(2)}</span>}
                 </span>

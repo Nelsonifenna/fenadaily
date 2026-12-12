@@ -196,7 +196,7 @@ export default async function PredictionPage({ params }: Params) {
                 Booking code ↓
               </a>
             )}
-            <PredictionShare variant="compact" url={url} title={p.title} text={shareText(p)} slug={p.slug} />
+            <PredictionShare variant="compact" menuPlacement="down-left" url={url} title={p.title} text={shareText(p)} slug={p.slug} />
           </div>
 
           {p.image && (

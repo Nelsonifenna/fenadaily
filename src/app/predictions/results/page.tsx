@@ -206,7 +206,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             <section className="mt-10" aria-labelledby="monthly-h">
               <h2 id="monthly-h" className="section-rule text-xl font-bold text-white sm:text-[1.375rem]">By month</h2>
               <div className="card-fd overflow-x-auto">
-                <table className="w-full min-w-[480px] text-sm tabular-nums">
+                <table className="w-full min-w-[360px] text-sm tabular-nums">
                   <thead className="border-b-2 border-amber-400 text-[11px] uppercase tracking-wider text-zinc-500">
                     <tr>
                       <th scope="col" className="px-4 py-3 text-left font-medium">Month</th>

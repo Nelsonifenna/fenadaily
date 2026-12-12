@@ -16,6 +16,8 @@ type Props = {
   /** Prediction-specific social image, offered as a download in the panel. */
   imagePath?: string;
   variant?: "panel" | "compact";
+  /** Compact menu direction: "up" inside cards (overflow-hidden), "down-left" in page button rows. */
+  menuPlacement?: "up" | "down-left";
 };
 
 const ShareIcon = () => (
@@ -57,7 +59,7 @@ const PILL =
 const MENU_ITEM =
   "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300";
 
-export function PredictionShare({ url, title, text, slug, imagePath, variant = "panel" }: Props) {
+export function PredictionShare({ url, title, text, slug, imagePath, variant = "panel", menuPlacement = "up" }: Props) {
   const links = buildShareLinks(url, text);
   const canNativeShare = useCanNativeShare();
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -135,7 +137,7 @@ export function PredictionShare({ url, title, text, slug, imagePath, variant = "
         {open && (
           <div
             id={menuId}
-            className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-rule bg-ink-raised p-1.5 shadow-xl shadow-[rgba(60,48,20,0.18)]"
+            className={`absolute z-30 w-56 ${menuPlacement === "up" ? "bottom-full right-0 mb-2" : "left-0 mt-2"} rounded-xl border border-rule bg-ink-raised p-1.5 shadow-xl shadow-[rgba(60,48,20,0.18)]`}
           >
             {TARGETS.map((t) => (
               <a

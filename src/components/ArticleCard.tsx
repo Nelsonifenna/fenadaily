@@ -45,7 +45,7 @@ export function ArticleCard({
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link href={categoryHref(article.category)} className="pill relative z-10 transition-colors hover:bg-[#f59e0b]">
+        <Link href={categoryHref(article.category)} className="pill relative z-10 transition-colors after:absolute after:-inset-y-2.5 after:inset-x-0 hover:bg-[#f59e0b]">
           {article.category}
         </Link>
         <Heading className={`mt-2.5 leading-snug text-white ${c ? "text-[1.0625rem] sm:text-xl" : "text-[1.1875rem] sm:text-xl"}`}>
@@ -54,9 +54,9 @@ export function ArticleCard({
           </Link>
         </Heading>
         {showExcerpt && article.excerpt && (
-          <p className={`mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-zinc-400 ${c ? "hidden sm:block" : ""}`}>{displayExcerpt(article.excerpt)}</p>
+          <p className={`mt-2 text-[0.9375rem] leading-relaxed text-zinc-400 ${c ? "hidden sm:line-clamp-2" : "line-clamp-2"}`}>{displayExcerpt(article.excerpt)}</p>
         )}
-        <p className="mt-2 text-xs text-zinc-500">
+        <p className="mt-auto pt-2 text-xs text-zinc-500">
           <time dateTime={article.datePublished}>{shortDate(article.datePublished)}</time>
           <span aria-hidden> · </span>
           {article.readingTime}

@@ -184,7 +184,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 <li><Link href="/" className="hover:text-zinc-300">Home</Link></li>
                 <li aria-hidden className="select-none">/</li>
                 <li>
-                  <Link href={`/category/${catSlug}`} className="pill transition-colors hover:bg-[#f59e0b]">
+                  <Link href={`/category/${catSlug}`} className="pill relative transition-colors after:absolute after:-inset-y-2.5 after:inset-x-0 hover:bg-[#f59e0b]">
                     {article.category}
                   </Link>
                 </li>

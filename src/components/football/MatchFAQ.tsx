@@ -10,7 +10,7 @@ export function MatchFAQ({ faqs }: { faqs: FAQItem[] }) {
           key={faq.question}
           className="group border-b border-rule px-1 py-3.5"
         >
-          <summary className="cursor-pointer list-none text-sm font-semibold text-white transition-colors marker:content-none hover:text-amber-200">
+          <summary className="flex min-h-11 cursor-pointer items-center list-none text-sm font-semibold text-white transition-colors marker:content-none hover:text-amber-200">
             <span className="flex items-center justify-between gap-3">
               {faq.question}
               <span className="shrink-0 font-bold text-amber-300 transition-transform group-open:rotate-45">+</span>

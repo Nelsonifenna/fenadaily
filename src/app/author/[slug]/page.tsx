@@ -202,7 +202,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
                       <Link
                         key={cat}
                         href={`/category/${known?.slug ?? categoryToSlug(cat)}`}
-                        className="rounded-md border border-rule bg-zinc-900/60 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/15 hover:text-amber-200"
+                        className="inline-flex min-h-10 items-center rounded-md border border-rule bg-zinc-900/60 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/15 hover:text-amber-200"
                       >
                         {cat}
                       </Link>
@@ -229,7 +229,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
 
           {/* ── Latest Articles ── */}
           {latestSix.length > 0 && (
-            <section id="articles" className="mt-8 scroll-mt-6">
+            <section id="articles" className="mt-8 scroll-mt-24">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className="text-lg font-bold text-white sm:text-xl">Latest Articles</h2>
                 <span className="text-xs text-zinc-500">{articles.length} total</span>

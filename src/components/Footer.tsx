@@ -31,10 +31,10 @@ function LinkList({ title, links, columns = 1 }: { title: string; links: { label
   return (
     <div>
       <p className="kicker text-zinc-500">{title}</p>
-      <ul className={`mt-3 grid gap-x-6 gap-y-2 ${columns === 2 ? "grid-cols-2" : ""}`}>
+      <ul className={`mt-3 grid gap-x-6 gap-y-0 ${columns === 2 ? "grid-cols-2" : ""}`}>
         {links.map(({ label, href }) => (
           <li key={href}>
-            <Link href={href} className="text-sm text-zinc-300 transition-colors hover:text-white">
+            <Link href={href} className="inline-flex min-h-10 items-center text-sm text-zinc-300 transition-colors hover:text-white">
               {label}
             </Link>
           </li>
@@ -83,7 +83,7 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {legalLinks.map(({ label, href }) => (
               <li key={href}>
-                <Link href={href} className="transition-colors hover:text-zinc-300">
+                <Link href={href} className="inline-flex min-h-10 items-center transition-colors hover:text-zinc-300">
                   {label}
                 </Link>
               </li>

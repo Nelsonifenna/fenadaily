@@ -59,7 +59,7 @@ export function SelectionCard({ selection: s, index, matchHref }: { selection: S
 
       {hasDetails && (
         <details className="group mt-3">
-          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200 [&::-webkit-details-marker]:hidden">
             <span className="transition-transform group-open:rotate-90" aria-hidden>›</span>
             Match details<span className="sr-only">: {label}</span>
           </summary>

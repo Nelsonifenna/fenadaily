@@ -114,9 +114,16 @@ export default async function Home() {
           <section className="mt-12">
             <SectionHeader title="Editor's picks" />
             <div className="grid gap-x-10 md:grid-cols-2">
-              {editorsPicks.map((item, i) => (
-                <StoryRow key={item.slug} article={item} rank={i + 1} />
-              ))}
+              <div>
+                {editorsPicks.slice(0, Math.ceil(editorsPicks.length / 2)).map((item, i) => (
+                  <StoryRow key={item.slug} article={item} rank={i + 1} />
+                ))}
+              </div>
+              <div className="border-t border-rule pt-4 md:border-t-0 md:pt-0">
+                {editorsPicks.slice(Math.ceil(editorsPicks.length / 2)).map((item, i) => (
+                  <StoryRow key={item.slug} article={item} rank={Math.ceil(editorsPicks.length / 2) + i + 1} />
+                ))}
+              </div>
             </div>
           </section>
         )}

@@ -37,7 +37,7 @@
   --color-zinc-200: #3d434e;
   --color-zinc-300: #4d545f;
   --color-zinc-400: #5b626d;
-  --color-zinc-500: #666e79;
+  --color-zinc-500: #5f6773;
   --color-zinc-600: #6e757f;
   --color-zinc-900: #f0eadf;
   --color-zinc-950: #faf7f1;
@@ -46,11 +46,11 @@
      The lighter amber steps were text on dark; on paper they become
      deep gold-browns that keep AA contrast for small text. */
   --color-amber-200: #92400e;
-  --color-amber-300: #a85b06;
+  --color-amber-300: #96500a;
   --color-amber-400: #fbbf24;
   /* Status colours darkened for text on a light background. */
   --color-emerald-300: #047857;
-  --color-green-300: #15803d;
+  --color-green-300: #166534;
   --color-green-400: #16a34a;
   --color-red-300: #b91c1c;
   --color-red-400: #dc2626;
@@ -76,6 +76,7 @@
     font-weight: 600;
     letter-spacing: -0.012em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   ::selection {
@@ -83,8 +84,11 @@
     color: #22262e;
   }
 
+  /* Breadcrumb links get a usable tap height without changing layout. */
+  nav[aria-label="Breadcrumb"] a { display: inline-block; padding-block: 0.625rem; margin-block: -0.625rem; }
+
   :focus-visible {
-    outline: 2px solid #a85b06;
+    outline: 2px solid #96500a;
     outline-offset: 2px;
   }
 }
@@ -97,7 +101,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #a85b06;
+  color: #96500a;
 }
 
 /* Category pill on story cards: brand gold fill, ink text. */
@@ -149,6 +153,7 @@
   font-size: 1.125rem;
   line-height: 1.72;
   color: #2c313a;
+  overflow-wrap: anywhere;
 
   & > * + * { margin-top: 1.25em; }
   & h1, & h2 { margin-top: 2em; font-size: 1.5rem; line-height: 1.25; color: #171b21; }
@@ -161,7 +166,7 @@
   & ul { list-style: disc; padding-left: 1.25em; }
   & ol { list-style: decimal; padding-left: 1.4em; }
   & li + li { margin-top: 0.4em; }
-  & li::marker { color: #a85b06; }
+  & li::marker { color: #96500a; }
   & blockquote {
     border-left: 3px solid #fbbf24;
     padding-left: 1.1em;
@@ -181,7 +186,8 @@
   & table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 0.9375rem; display: block; overflow-x: auto; }
   & th, & td { border-bottom: 1px solid var(--rule); padding: 0.55em 0.75em 0.55em 0; text-align: left; vertical-align: top; }
   & th { color: #171b21; font-weight: 600; }
-  & iframe { max-width: 100%; }
+  & iframe { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; height: auto; }
+  & .aligncenter { margin-left: auto; margin-right: auto; }
 
   @media (min-width: 640px) {
     font-size: 1.1875rem;

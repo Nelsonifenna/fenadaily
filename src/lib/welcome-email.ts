@@ -107,7 +107,7 @@ export function buildWelcomeEmail({
             <table cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
               <tr>
                 <td style="background-color:#f0eadf;border:1px solid #d9c9a3;border-radius:50px;padding:5px 16px;">
-                  <span style="font-size:11px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:2px;font-family:Arial,Helvetica,sans-serif;">&#10003;&nbsp; You&#39;re in</span>
+                  <span style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:2px;font-family:Arial,Helvetica,sans-serif;">&#10003;&nbsp; You&#39;re in</span>
                 </td>
               </tr>
             </table>
