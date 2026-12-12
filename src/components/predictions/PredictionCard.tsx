@@ -31,11 +31,16 @@ export function PredictionCard({ prediction: p, showImage = true, headingLevel =
 
   return (
     <article className="card-fd group flex h-full flex-col">
-      {showImage && p.image && (
+      {showImage && (p.image ? (
         <Link href={href} tabIndex={-1} aria-hidden className="relative mt-4 block aspect-[1200/630] w-full overflow-hidden rounded-[2px] bg-zinc-900">
-          <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover object-left-top transition-[filter] duration-300 group-hover:brightness-105" />
+          <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-contain transition-[filter] duration-300 group-hover:brightness-105" />
         </Link>
-      )}
+      ) : (
+        <Link href={href} tabIndex={-1} aria-hidden className="mt-4 flex aspect-[1200/630] w-full flex-col items-start justify-end gap-1 rounded-[2px] bg-zinc-900 p-4">
+          <span className="kicker">Fena Daily</span>
+          <span className="font-serif text-xl font-semibold leading-tight text-white">Football Predictions</span>
+        </Link>
+      ))}
       <div className="flex flex-1 flex-col py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <TypePill label={typeLabel(p)} />

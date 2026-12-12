@@ -104,7 +104,8 @@ export default async function CategoryPage({
     ],
   };
 
-  const [lead, ...others] = posts;
+  const sectionPosts = posts.map((p) => ({ ...p, category: label }));
+  const [lead, ...others] = sectionPosts;
   const secondary = others.slice(0, 4);
   const rest = others.slice(4);
   const isFootball = slug === "football";

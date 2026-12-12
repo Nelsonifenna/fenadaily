@@ -118,7 +118,7 @@ export default async function FootballHomePage() {
                 <Link
                   key={c.slug}
                   href={`/football/competition/${c.slug}`}
-                  className="card-fd group block py-4"
+                  className="card-fd group block self-start py-4"
                 >
                   <p className="text-sm font-semibold text-white group-hover:underline group-hover:underline-offset-4">{c.name}</p>
                   <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500">{c.country}</p>

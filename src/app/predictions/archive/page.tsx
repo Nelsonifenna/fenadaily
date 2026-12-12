@@ -107,7 +107,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: SP }
       ) : (
         <>
           {/* Plain GET form: works without JavaScript and keeps filter state in the URL. */}
-          <form method="get" action="/predictions/archive" className="mt-8 grid gap-3 card-fd pt-5 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
+          <form method="get" action="/predictions/archive" className="mt-6 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
             <label className="text-xs font-semibold text-zinc-300">
               Type
               <select name="type" defaultValue={f.type} className={`mt-1.5 ${selectClass}`}>

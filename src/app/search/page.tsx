@@ -38,7 +38,7 @@ export default async function SearchPage({
 
   return (
     <main className="text-white">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
+      <div className="mx-auto max-w-6xl px-4 pb-2 pt-8 sm:pt-10 lg:px-8 lg:pt-14">
         <div className="border-b border-rule-strong pb-5 pt-1">
           <span className="kicker">Search</span>
           <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
@@ -56,7 +56,7 @@ export default async function SearchPage({
           {!query ? (
             <div>
               <p className="text-sm text-zinc-500">Type a keyword above to search Fena Daily&apos;s archive, or browse by topic:</p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
                 {CATEGORIES.map(({ label, slug }) => (
                   <Link key={slug} href={`/category/${slug}`} className="link-fd text-sm text-zinc-200 hover:text-amber-200">
                     {label}
@@ -78,7 +78,7 @@ export default async function SearchPage({
                   {matchedCategories.length > 0 && (
                     <section>
                       <p className="kicker mb-3">Topics</p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-x-6 gap-y-1">
                         {matchedCategories.map(({ label, slug }) => (
                           <Link
                             key={slug}

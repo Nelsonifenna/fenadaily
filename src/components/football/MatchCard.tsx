@@ -63,7 +63,7 @@ export function MatchCard({ match }: { match: MatchSummary }) {
   return (
     <Link
       href={`/football/watch/${match.slug}`}
-      className="card-fd group flex h-full flex-col py-4"
+      className="card-fd group flex flex-col self-start py-4"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="kicker truncate">{match.competition.name}</span>
@@ -73,7 +73,7 @@ export function MatchCard({ match }: { match: MatchSummary }) {
         <TeamRow name={match.homeTeam.name} crestUrl={match.homeTeam.crestUrl} score={match.score.home} />
         <TeamRow name={match.awayTeam.name} crestUrl={match.awayTeam.crestUrl} score={match.score.away} />
       </div>
-      <div className="mt-auto flex items-center justify-between border-t border-rule pt-2.5 text-xs text-zinc-500 [margin-top:auto]">
+      <div className="mt-3 flex items-center justify-between border-t border-rule pt-2.5 text-xs text-zinc-500">
         <span>{match.status === "scheduled" ? `Kicks off ${timeLabel}` : match.venue?.name ?? ""}</span>
         <span className="font-medium text-amber-200 group-hover:underline group-hover:underline-offset-4">Details →</span>
       </div>

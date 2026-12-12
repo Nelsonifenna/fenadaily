@@ -21,10 +21,11 @@ export const HEADLINE_LINK =
  * so decks never end on a fragment.
  */
 export function displayExcerpt(text: string): string {
-  if (text.length < 160 || /[.!?…]$/.test(text)) return text;
+  const trimmed = text.replace(/(?:\.{3}|…)\s*$/, "").trim();
+  if (trimmed.length < 120 || /[.!?]$/.test(trimmed)) return trimmed;
   // Prefer ending on a complete sentence over a dangling ellipsis.
-  const sentenceEnd = Math.max(text.lastIndexOf(". "), text.lastIndexOf("! "), text.lastIndexOf("? "));
-  if (sentenceEnd > 80) return text.slice(0, sentenceEnd + 1);
-  const cut = text.slice(0, text.lastIndexOf(" ")).replace(/[\s,;:–-]+$/, "");
+  const sentenceEnd = Math.max(trimmed.lastIndexOf(". "), trimmed.lastIndexOf("! "), trimmed.lastIndexOf("? "));
+  if (sentenceEnd > 40) return trimmed.slice(0, sentenceEnd + 1);
+  const cut = trimmed.slice(0, trimmed.lastIndexOf(" ")).replace(/[\s,;:–-]+$/, "");
   return `${cut}…`;
 }
