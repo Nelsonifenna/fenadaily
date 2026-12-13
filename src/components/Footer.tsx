@@ -8,6 +8,7 @@ const sectionLinks = [
   { label: "Predictions", href: "/predictions" },
   { label: "Authors", href: "/authors" },
   { label: "Search", href: "/search" },
+  { label: "RSS Feed", href: "/feed.xml" },
 ];
 
 const companyLinks = [

@@ -43,9 +43,9 @@ const siteSchema = {
       logo: {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/#logo`,
-        url: `${SITE_URL}/api/og`,
-        width: 1200,
-        height: 630,
+        url: `${SITE_URL}/icon-512.png`,
+        width: 512,
+        height: 512,
         caption: SITE_NAME,
       },
       sameAs: SOCIAL_SAME_AS,
@@ -99,6 +99,9 @@ export const metadata: Metadata = {
 
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }],
+    },
   },
 
   robots: {
@@ -109,6 +112,7 @@ export const metadata: Metadata = {
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
 

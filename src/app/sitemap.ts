@@ -142,6 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(post.dateModified),
       changeFrequency: "weekly" as const,
       priority: 0.7,
+      ...(post.image ? { images: [post.image] } : {}),
     }));
   } catch {
     // If WordPress is unreachable at build time, sitemap still generates without articles

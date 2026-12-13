@@ -28,6 +28,9 @@ export type Article = {
   featured?:     boolean;
   trending?:     boolean;
   image:         string;
+  imageAlt?:     string;
+  imageWidth?:   number;
+  imageHeight?:  number;
   content?:      string;
 };
 

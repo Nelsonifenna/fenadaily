@@ -110,13 +110,15 @@ export async function wpFetch(url: string, init: RequestInit = {}): Promise<Resp
 // ── Raw API shapes ─────────────────────────────────────────────────────────
 
 type WPTerm    = { id: number; name: string; slug: string };
-type WPMedia   = { source_url: string };
+type WPMedia   = { source_url: string; alt_text?: string; media_details?: { width?: number; height?: number } };
 type WPAuthor  = { name: string };
 
 type WPRawPost = {
   slug:     string;
   date:     string;
+  date_gmt?: string;
   modified: string;
+  modified_gmt?: string;
   sticky:   boolean;
   featured: boolean;
   title:   { rendered: string };
@@ -189,14 +191,19 @@ function mapPost(post: WPRawPost) {
     readingTime:   calculateReadingTime(post.content?.rendered ?? ""),
     author:        author.name,
     authorSlug:    author.slug,
-    datePublished: post.date,                          // ISO 8601 — for structured data & OG
-    dateModified:  post.modified ?? post.date,         // ISO 8601 — for structured data
+    // WordPress `date` is site-local with no timezone; Google Discover and
+    // structured data need an unambiguous instant, so prefer the GMT fields.
+    datePublished: post.date_gmt ? `${post.date_gmt}Z` : post.date,
+    dateModified:  post.modified_gmt ? `${post.modified_gmt}Z` : (post.modified ?? post.date),
     publishedAt:   new Date(post.date).toLocaleDateString("en-US", {
       year: "numeric", month: "long", day: "numeric",
     }),
     featured:  post.featured ?? false,
     trending:  post.sticky   ?? false,
     image:     normalizeMediaUrl(post._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? ""),
+    imageAlt:  decodeWpText(post._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? ""),
+    imageWidth:  post._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width ?? 0,
+    imageHeight: post._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.height ?? 0,
     content:   sanitizeContentHtml(normalizeContentHtml(post.content?.rendered ?? "")),
   };
 }

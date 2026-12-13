@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const ogImage = article.image
-    ? [{ url: article.image, width: 1200, height: 630, alt: article.title }]
+    ? [{ url: article.image, ...(article.imageWidth ? { width: article.imageWidth, height: article.imageHeight } : {}), alt: article.imageAlt || article.title }]
     : [{ url: `/api/og?title=${encodeURIComponent(article.title)}&category=${encodeURIComponent(article.category)}&type=article`, width: 1200, height: 630, alt: article.title }];
 
   const author = getAuthorBySlug(article.authorSlug) ?? getDefaultAuthor();
@@ -73,6 +73,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       publishedTime: article.datePublished,   // ISO 8601
       modifiedTime: article.dateModified,     // ISO 8601
       authors: [`${SITE_URL}/author/${article.authorSlug}`],
+      section: article.category,
       tags: [article.category],
       locale: "en_US",
     },
@@ -143,12 +144,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         publisher: {
           "@id": `${SITE_URL}/#organization`,
         },
-        image: {
-          "@type": "ImageObject",
-          url: imageUrl,
-          width: 1200,
-          height: 630,
-        },
+        image: [
+          {
+            "@type": "ImageObject",
+            url: imageUrl,
+            ...(article.image && article.imageWidth
+              ? { width: article.imageWidth, height: article.imageHeight }
+              : { width: 1200, height: 630 }),
+          },
+        ],
         mainEntityOfPage: {
           "@type": "WebPage",
           "@id": articleUrl,
@@ -232,7 +236,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               <div className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-zinc-900">
                 <Image
                   src={article.image}
-                  alt={article.title}
+                  alt={article.imageAlt || article.title}
                   fill
                   className="object-cover"
                   sizes="(max-width: 896px) 100vw, 896px"
