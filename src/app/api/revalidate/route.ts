@@ -59,9 +59,10 @@ export async function POST(request: NextRequest) {
     // its own even if WordPress sends no payload at all.
   }
 
-  const revalidated: string[] = ["/sitemap.xml", "/"];
+  const revalidated: string[] = ["/sitemap.xml", "/", "/feed.xml"];
   revalidatePath("/sitemap.xml");
   revalidatePath("/");
+  revalidatePath("/feed.xml");
 
   // Predictions (sent by the FenaDaily Predictions WordPress plugin, see
   // wordpress/fenadaily-predictions/). Refreshes the shared prediction data

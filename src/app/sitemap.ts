@@ -141,8 +141,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
       ...(post.image ? { images: [post.image] } : {}),
     }));
-  } catch {
-    // If WordPress is unreachable at build time, sitemap still generates without articles
+  } catch (err) {
+    // During a production build, a WordPress outage must not block the
+    // deploy, so the sitemap generates without articles and fills in on
+    // the next regeneration. At runtime the error is rethrown instead, so
+    // ISR keeps serving the last good sitemap rather than replacing it
+    // with one missing every article.
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw err;
+    console.error("[sitemap] WordPress unreachable at build time", err);
   }
 
   const matches = await getSitemapMatches();
