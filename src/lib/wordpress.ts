@@ -91,6 +91,21 @@ const REVALIDATE_POSTS = 3600;
 const REVALIDATE_PAGES = 3600;
 const REVALIDATE_CATS  = 3600;
 
+// Cache tags for every WordPress fetch. revalidatePath alone does not purge
+// the fetch data cache, so without tags the publish webhook could refresh
+// /sitemap.xml and the homepage while they still re-rendered from WordPress
+// responses cached up to an hour earlier. The webhook now calls
+// revalidateTag on these, which is what makes a publish show up at once.
+export const WP_POSTS_TAG = "wordpress-posts";
+export const WP_PAGES_TAG = "wordpress-pages";
+export const WP_CATS_TAG  = "wordpress-categories";
+
+// The sitemap fetch gets a short window of its own. It is one paginated
+// request set, only re-run when a crawler asks for /sitemap.xml after the
+// window lapses, so five minutes costs almost nothing and bounds sitemap
+// staleness even if the publish webhook is missing or misfires.
+const REVALIDATE_SITEMAP = 300;
+
 // Headers added to every WordPress API request.
 // A realistic User-Agent is required — WAFs and CDNs block headless fetches
 // with no User-Agent or with known-bot identifiers.
@@ -213,7 +228,7 @@ function mapPost(post: WPRawPost) {
 export async function getAllPosts(limit = 20) {
   const url = `${WP_API}/posts?per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
   try {
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS } });
+    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) {
       console.error(`[wp] getAllPosts failed — ${res.status} ${res.statusText} — URL: ${url}`);
       return [];
@@ -237,7 +252,7 @@ export async function getAllPostsForSitemap() {
   const baseUrl = `${WP_API}/posts?per_page=${perPage}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
 
   try {
-    const firstRes = await wpFetch(`${baseUrl}&page=1`, { next: { revalidate: REVALIDATE_POSTS } });
+    const firstRes = await wpFetch(`${baseUrl}&page=1`, { next: { revalidate: REVALIDATE_SITEMAP, tags: [WP_POSTS_TAG] } });
     if (!firstRes.ok) {
       console.error(`[wp] getAllPostsForSitemap page 1 failed — ${firstRes.status} ${firstRes.statusText}`);
       return [];
@@ -253,7 +268,7 @@ export async function getAllPostsForSitemap() {
     if (totalPages > 1) {
       const remainingPages = await Promise.all(
         Array.from({ length: totalPages - 1 }, (_, i) => i + 2).map((page) =>
-          wpFetch(`${baseUrl}&page=${page}`, { next: { revalidate: REVALIDATE_POSTS } })
+          wpFetch(`${baseUrl}&page=${page}`, { next: { revalidate: REVALIDATE_SITEMAP, tags: [WP_POSTS_TAG] } })
         )
       );
       for (const res of remainingPages) {
@@ -282,7 +297,7 @@ export async function getAllPostSlugs(): Promise<string[]> {
   const baseUrl = `${WP_API}/posts?per_page=${perPage}&_fields=slug&orderby=date&order=desc`;
 
   try {
-    const firstRes = await wpFetch(`${baseUrl}&page=1`, { next: { revalidate: REVALIDATE_POSTS } });
+    const firstRes = await wpFetch(`${baseUrl}&page=1`, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!firstRes.ok) return [];
 
     const firstPage: { slug?: string }[] = await firstRes.json();
@@ -294,7 +309,7 @@ export async function getAllPostSlugs(): Promise<string[]> {
     if (totalPages > 1) {
       const remainingPages = await Promise.all(
         Array.from({ length: totalPages - 1 }, (_, i) => i + 2).map((page) =>
-          wpFetch(`${baseUrl}&page=${page}`, { next: { revalidate: REVALIDATE_POSTS } })
+          wpFetch(`${baseUrl}&page=${page}`, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } })
         )
       );
       for (const res of remainingPages) {
@@ -315,7 +330,7 @@ export async function getAllPostSlugs(): Promise<string[]> {
 export async function getFeaturedPosts(limit = 3) {
   const url = `${WP_API}/posts?sticky=true&per_page=${limit}&_embed=author,wp:featuredmedia,wp:term`;
   try {
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS } });
+    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) {
       console.error(`[wp] getFeaturedPosts failed — ${res.status} ${res.statusText} — URL: ${url}`);
       return [];
@@ -332,7 +347,7 @@ export async function getFeaturedPosts(limit = 3) {
 export async function getPostBySlug(slug: string) {
   const url = `${WP_API}/posts?slug=${encodeURIComponent(slug)}&_embed=author,wp:featuredmedia,wp:term`;
   try {
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS } });
+    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) {
       console.error(`[wp] getPostBySlug("${slug}") failed — ${res.status} ${res.statusText} — URL: ${url}`);
       return null;
@@ -354,7 +369,7 @@ export async function searchPosts(query: string, limit = 20) {
   if (!trimmed) return [];
   const url = `${WP_API}/posts?search=${encodeURIComponent(trimmed)}&per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=relevance`;
   try {
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS } });
+    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) {
       console.error(`[wp] searchPosts("${trimmed}") failed — ${res.status} ${res.statusText} — URL: ${url}`);
       return [];
@@ -370,7 +385,7 @@ export async function searchPosts(query: string, limit = 20) {
 export async function getPostsByCategory(categorySlug: string, limit = 20) {
   const catUrl = `${WP_API}/categories?slug=${encodeURIComponent(categorySlug)}`;
   try {
-    const catRes = await wpFetch(catUrl, { next: { revalidate: REVALIDATE_CATS } });
+    const catRes = await wpFetch(catUrl, { next: { revalidate: REVALIDATE_CATS, tags: [WP_CATS_TAG] } });
     if (!catRes.ok) {
       console.error(`[wp] getPostsByCategory category lookup failed — ${catRes.status} — URL: ${catUrl}`);
       return [];
@@ -380,7 +395,7 @@ export async function getPostsByCategory(categorySlug: string, limit = 20) {
 
     const catId = cats[0].id;
     const url = `${WP_API}/posts?categories=${catId}&per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS } });
+    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) {
       console.error(`[wp] getPostsByCategory posts fetch failed — ${res.status} — URL: ${url}`);
       return [];
@@ -404,7 +419,7 @@ export type WPCategory = {
 export async function getAllCategories(): Promise<WPCategory[]> {
   const url = `${WP_API}/categories?per_page=100&hide_empty=false`;
   try {
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_CATS } });
+    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_CATS, tags: [WP_CATS_TAG] } });
     if (!res.ok) {
       console.error(`[wp] getAllCategories failed — ${res.status} — URL: ${url}`);
       return [];
@@ -457,7 +472,7 @@ export type WPPage = {
 export async function getPageBySlug(slug: string): Promise<WPPage | null> {
   const url = `${WP_API}/pages?slug=${encodeURIComponent(slug)}&_fields=id,slug,title,content,excerpt`;
   try {
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_PAGES } });
+    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_PAGES, tags: [WP_PAGES_TAG] } });
     if (!res.ok) {
       console.error(`[wp] getPageBySlug("${slug}") failed — ${res.status} — URL: ${url}`);
       return null;

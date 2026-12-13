@@ -7,16 +7,13 @@ import { COMPETITIONS } from "@/football/competitions";
 import { getAllPredictions } from "@/predictions/data";
 import { isAccumulator, isIndexable, isSingle } from "@/predictions/logic";
 
-// Primary freshness mechanism is on-demand: POST /api/revalidate (called by
-// a WordPress publish webhook, see docs/wordpress-revalidate-webhook.md)
-// calls revalidatePath("/sitemap.xml") the instant a post is published, so
-// new articles normally appear within seconds. This time-based value is
-// only the worst-case fallback if that webhook is missing or misfires — it
-// was previously 86400 (24h), then 3600 (1h). It's now set to match
-// REVALIDATE_POSTS (src/lib/wordpress.ts), the underlying WordPress fetch's
-// own cache lifetime: setting this any lower would still be capped by that
-// fetch not returning fresher data more often than every hour anyway.
-export const revalidate = 3600; // 1h fallback — see comment above
+// Freshness, in order: the publish webhook (POST /api/revalidate) purges
+// the WordPress fetch cache tags and revalidates /sitemap.xml the instant a
+// post is published, so new articles normally appear within seconds. This
+// five minute window is only the fallback if that webhook is missing or
+// misfires, matching the sitemap fetch window in src/lib/wordpress.ts, so
+// the worst case is minutes rather than the hour or day this used to be.
+export const revalidate = 300; // 5m fallback, see comment above
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 

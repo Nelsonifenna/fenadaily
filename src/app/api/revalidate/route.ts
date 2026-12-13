@@ -4,6 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { CATEGORIES } from "@/lib/categories";
 import { AUTHORS } from "@/lib/authors";
 import { PREDICTIONS_TAG } from "@/predictions/data";
+import { WP_CATS_TAG, WP_PAGES_TAG, WP_POSTS_TAG } from "@/lib/wordpress";
 
 const PREDICTION_PATHS = [
   "/predictions",
@@ -78,6 +79,14 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json({ revalidated: true, paths: revalidated, timestamp: new Date().toISOString() });
   }
+
+  // Purge the WordPress fetch cache itself. revalidatePath above only
+  // clears rendered pages; without this, the sitemap, homepage and category
+  // pages re-render from WordPress responses cached up to an hour earlier
+  // and a just-published article stays missing until that cache lapses.
+  revalidateTag(WP_POSTS_TAG, { expire: 0 });
+  revalidateTag(WP_CATS_TAG, { expire: 0 });
+  revalidateTag(WP_PAGES_TAG, { expire: 0 });
 
   if (slug) {
     revalidatePath(`/article/${slug}`);
