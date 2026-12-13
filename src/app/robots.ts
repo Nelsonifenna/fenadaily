@@ -14,8 +14,11 @@ const AI_SEARCH_CRAWLERS = [
   "Claude-User",
   "PerplexityBot",
   "Perplexity-User",
+  "meta-webindexer",
   "Meta-ExternalAgent",
   "Amazonbot",
+  "Google-Extended",
+  "Applebot-Extended",
 ];
 
 // General search engine crawlers, named for the same reason.
