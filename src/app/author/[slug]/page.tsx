@@ -86,6 +86,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
     ? new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone: "UTC" }).format(latestDate)
     : null;
 
+  const aboutParagraphs = author.aboutBio?.filter((paragraph) => paragraph.trim().length > 0);
   const latestSix = articles.slice(0, 6);
   const remaining = articles.slice(6);
 
@@ -231,8 +232,8 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           <section className="mt-5 card-fd pt-5">
             <h2 className="text-xl font-bold text-white sm:text-2xl">About {author.name}</h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-              {(author.aboutBio ?? [author.bio]).map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+              {(aboutParagraphs?.length ? aboutParagraphs : [author.bio]).map((paragraph, index) => (
+                <p key={`${index}-${paragraph}`}>{paragraph}</p>
               ))}
             </div>
           </section>
