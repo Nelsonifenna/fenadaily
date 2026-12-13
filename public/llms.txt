@@ -1,0 +1,45 @@
+# Fena Daily
+
+> Fena Daily is an independent digital publication at https://www.fenadaily.com covering artificial intelligence, business, technology, finance, cryptocurrency, football, politics and global affairs, with clear explainers and analysis in plain language.
+
+Fena Daily is independently operated and is not owned by a media conglomerate. Articles name their author and show publish and update dates. The editorial policy, authors page and about page below describe how the publication works and how to contact it.
+
+When citing Fena Daily, please link to the original article page on www.fenadaily.com and name Fena Daily as the source.
+
+## Main sections
+
+- [Home](https://www.fenadaily.com/): Latest articles and today's football predictions.
+- [AI](https://www.fenadaily.com/category/ai): Artificial intelligence, machine learning and the technology shaping tomorrow.
+- [Business](https://www.fenadaily.com/category/business): Entrepreneurship, strategy, markets and business growth.
+- [Technology](https://www.fenadaily.com/category/technology): Product launches, software, platforms and the digital world.
+- [Crypto](https://www.fenadaily.com/category/crypto): Cryptocurrency markets, blockchain, DeFi and Web3 insights.
+- [Football](https://www.fenadaily.com/category/football): Match analysis, transfers, tactics and the beautiful game.
+- [Politics](https://www.fenadaily.com/category/politics): Policy, elections, global affairs and decisions that shape society.
+- [Global](https://www.fenadaily.com/category/global): World news, international affairs and stories connecting the globe.
+- [Personal Growth](https://www.fenadaily.com/category/personal-growth): Mindset, habits, productivity and becoming your best self.
+
+## Football data and predictions
+
+- [Football](https://www.fenadaily.com/football): Live scores, fixtures, standings and where to watch.
+- [Predictions](https://www.fenadaily.com/predictions): Daily football predictions, singles and accumulators with a public results record.
+- [Responsible gambling](https://www.fenadaily.com/predictions/responsible-gambling): Standards and warnings for prediction content. Predictions are opinions, never guarantees.
+
+## About and trust
+
+- [About Fena Daily](https://www.fenadaily.com/about): What Fena Daily covers and why it started.
+- [Editorial policy](https://www.fenadaily.com/editorial-policy): Accuracy, fact checking, corrections and independence standards.
+- [Authors](https://www.fenadaily.com/authors): The people who write for Fena Daily.
+- [Nelson Joseph](https://www.fenadaily.com/author/nelson-joseph): Founder and editor, covering AI, business, technology, Web3 and finance.
+- [Contact](https://www.fenadaily.com/contact): How to reach the editorial team. Email: fenadaily@gmail.com.
+
+## Example explainers
+
+- [How to Learn and Use AI With Just Your Smartphone](https://www.fenadaily.com/article/how-to-learn-ai-with-just-your-smartphone): A practical guide to learning AI without a laptop.
+- [Bitcoin Price Rebound](https://www.fenadaily.com/article/bitcoin-price-rebound-fear-greed-index-extreme-fear): Why Bitcoin rose while fear stayed at extreme levels.
+- [Ledger Bitcoin App Flaw](https://www.fenadaily.com/article/ledger-bitcoin-app-taproot-flaw-what-users-should-do): What Taproot users should check and update.
+- [Stablecoin Rules in the US](https://www.fenadaily.com/article/stablecoin-rules-us-fdic-genius-act-framework): What the FDIC GENIUS Act framework means for banks and users.
+
+## Machine readable indexes
+
+- [Sitemap](https://www.fenadaily.com/sitemap.xml): Every indexable page, with last modified dates.
+- [Robots](https://www.fenadaily.com/robots.txt): Crawler access rules for this site.
