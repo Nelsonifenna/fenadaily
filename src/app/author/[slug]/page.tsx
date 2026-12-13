@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const author = getAuthorBySlug(slug);
   if (!author) return { title: "Author Not Found", robots: { index: false, follow: false } };
 
-  const description = `${author.name}, ${author.jobTitle} at Fena Daily. ${author.bio.slice(0, 140).trim()}…`;
+  const description = `${author.name}, ${author.jobTitle} at Fena Daily. ${author.bio}`;
   const authorUrl = `${SITE_URL}/author/${slug}`;
   const hasPhoto = authorPhotoExists(author);
   const ogImage = hasPhoto
@@ -231,13 +231,9 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           <section className="mt-5 card-fd pt-5">
             <h2 className="text-xl font-bold text-white sm:text-2xl">About {author.name}</h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-              <p>{author.bio}</p>
-              <p>
-                At Fena Daily, {author.name.split(" ")[0]} researches and writes across artificial intelligence,
-                business, technology, Web3, finance, consumer technology, digital innovation, cryptocurrency,
-                software, and the emerging trends and global news shaping how people work and live. Every
-                article is grounded in research and written to be genuinely useful, not just topical.
-              </p>
+              {(author.aboutBio ?? [author.bio]).map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
           </section>
 

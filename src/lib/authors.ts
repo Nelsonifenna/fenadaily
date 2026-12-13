@@ -16,7 +16,13 @@ export type AuthorProfile = {
   slug: string;
   name: string;
   jobTitle: string;
+  /** Short professional intro: author hero, authors index, article author
+   *  box, metadata and structured data. */
   bio: string;
+  /** Fuller About section paragraphs on the author page. Kept separate
+   *  from `bio` so the About section does not repeat the hero intro.
+   *  Falls back to `bio` when omitted. */
+  aboutBio?: string[];
   /** Path under /public, e.g. "/authors/nelson-joseph.jpg". */
   photo: string;
   email: string;
@@ -33,11 +39,17 @@ export const AUTHORS: AuthorProfile[] = [
     name: "Nelson Joseph",
     jobTitle: "Founder & Editor",
     bio:
-      "I'm Nelson Joseph, founder and editor of Fena Daily. I specialise in covering artificial " +
-      "intelligence, business, technology, Web3, finance, and digital innovation. Through in-depth " +
-      "research and clear, accessible writing, I aim to break down complex subjects into practical " +
-      "insights that help readers understand emerging trends and stay ahead in a fast-changing " +
-      "digital world.",
+      "Covering artificial intelligence, business, technology, Web3 and finance through " +
+      "in-depth research and clear, accessible writing.",
+    aboutBio: [
+      "Nelson founded Fena Daily to make fast-moving subjects easier to understand. His reporting " +
+        "and analysis span artificial intelligence, business, technology, Web3, finance, consumer " +
+        "technology, cryptocurrency, software and the global trends shaping how people work and live.",
+      "His approach is research first: complex developments are examined carefully, explained in " +
+        "plain language and connected to what they mean in practice. The aim is coverage readers " +
+        "can trust and use, helping them stay ahead in a fast-changing digital world rather than " +
+        "commentary written simply to follow the news cycle.",
+    ],
     photo: "/authors/nelson-joseph.jpg",
     email: "nelsonjoseph1878@gmail.com",
     yearsWriting: 4,
