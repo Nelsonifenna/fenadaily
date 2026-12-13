@@ -5,6 +5,7 @@ import { useState } from 'react';
 interface ShareSectionProps {
   title: string;
   url: string;
+  className?: string;
 }
 
 export const XIcon = () => (
@@ -59,7 +60,7 @@ export const CheckIcon = () => (
 const BUTTON_CLASS =
   'link-fd gap-2 px-1 py-2 text-[0.8125rem] text-zinc-300 hover:text-amber-200';
 
-export function ShareSection({ title, url }: ShareSectionProps) {
+export function ShareSection({ title, url, className = 'mt-10 border-t border-rule pt-6' }: ShareSectionProps) {
   const [copied, setCopied] = useState(false);
 
   const enc = encodeURIComponent;
@@ -120,7 +121,7 @@ export function ShareSection({ title, url }: ShareSectionProps) {
   }
 
   return (
-    <section aria-label="Share this article" className="mt-10 border-t border-rule pt-6">
+    <section aria-label="Share this article" className={className}>
       <p className="text-sm font-semibold text-white">Share this article</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {shareLinks.map(({ name, href, icon, label }) => (
@@ -151,3 +152,4 @@ export function ShareSection({ title, url }: ShareSectionProps) {
     </section>
   );
 }
+

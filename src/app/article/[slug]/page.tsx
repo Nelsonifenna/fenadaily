@@ -222,6 +222,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 </p>
               </div>
             </div>
+
+            <ShareSection title={article.title} url={articleUrl} className="mt-4" />
           </header>
 
           {/* ── Lead image ── */}
@@ -251,7 +253,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           )}
 
           <div className="mx-auto max-w-[680px]">
-            <ShareSection title={article.title} url={articleUrl} />
 
             {/* ── About the author ── */}
             <aside aria-label="About the author" className="mt-10 flex gap-4 border-t border-rule pt-6">
