@@ -103,3 +103,27 @@ test("popular team matching respects token boundaries", () => {
   assert.equal(isPopularTeamSlug("arsenal-fc"), true);
   assert.equal(isPopularTeamSlug("fc-internazionale-milano"), true);
 });
+
+import { resolutionRangeForDate } from "../src/football/date-range.ts";
+
+test("slug lookup inside indexation window reuses the sitemap window", () => {
+  assert.deepEqual(resolutionRangeForDate("2026-12-11", "2026-12-14", 3, 10), {
+    from: "2026-12-11",
+    to: "2026-12-24",
+  });
+  assert.deepEqual(resolutionRangeForDate("2026-12-20", "2026-12-14", 3, 10), {
+    from: "2026-12-11",
+    to: "2026-12-24",
+  });
+});
+
+test("slug lookup outside indexation window fetches a single day", () => {
+  assert.deepEqual(resolutionRangeForDate("2027-04-24", "2026-12-14", 3, 10), {
+    from: "2027-04-24",
+    to: "2027-04-24",
+  });
+  assert.deepEqual(resolutionRangeForDate("2026-11-01", "2026-12-14", 3, 10), {
+    from: "2026-11-01",
+    to: "2026-11-01",
+  });
+});

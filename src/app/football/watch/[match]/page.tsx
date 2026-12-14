@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       : match.status === "live" || match.status === "paused"
         ? `${match.homeTeam.name} vs ${match.awayTeam.name}: Live Score and Match Centre`
         : `${match.homeTeam.name} vs ${match.awayTeam.name}: Kickoff Time, Preview and Match Centre`;
-  const description = `${match.homeTeam.name} vs ${match.awayTeam.name} in the ${match.competition.name}: kickoff time in UTC, score, head-to-head record, form and standings where available.`;
+  const description = `${match.homeTeam.name} vs ${match.awayTeam.name} in the ${match.competition.name}: kickoff time in UTC, score and standings where available.`;
   const matchUrl = `${SITE_URL}/football/watch/${slug}`;
 
   return {

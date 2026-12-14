@@ -2,13 +2,16 @@
 // stable well-documented schema. Auth via `X-Auth-Token` header.
 // Docs: https://docs.football-data.org/
 
+import { unstable_cache } from "next/cache";
 import type {
   FootballProvider, Match, MatchSummary, TeamRef, CompetitionRef, Score,
-  MatchStatus, StandingRow, HeadToHead, HeadToHeadMeeting, SlugParts, TeamForm, FormResult,
+  MatchStatus, StandingRow, SlugParts,
 } from "../types";
-import { FOOTBALL_API_BASE_URL, FOOTBALL_API_KEY, WATCH_LIVE_DEFAULT_URL, REVALIDATE_FIXTURES, REVALIDATE_MATCH, REVALIDATE_STANDINGS } from "../config";
+import { FOOTBALL_API_BASE_URL, FOOTBALL_API_KEY, WATCH_LIVE_DEFAULT_URL, REVALIDATE_FIXTURES, REVALIDATE_STANDINGS } from "../config";
 import { slugifyName, buildMatchSlug } from "../slug";
-import { chunkInclusiveRange, isKickoffInRange } from "../date-range";
+import { chunkInclusiveRange, isKickoffInRange, resolutionRangeForDate } from "../date-range";
+import { INDEX_PAST_DAYS, INDEX_FUTURE_DAYS } from "../indexation";
+import { FootballProviderUnavailableError } from "../errors";
 import { getCompetitionByProviderId, getCompetitionBySlug } from "../competitions";
 
 type FDTeam = { id: number; name: string; shortName?: string; tla?: string; crest?: string };
@@ -56,37 +59,51 @@ function isRateLimited(): boolean {
   return rateLimitState.remaining <= 0;
 }
 
-async function fdFetch<T>(path: string, revalidateSeconds: number): Promise<T | null> {
-  if (!FOOTBALL_API_KEY) return null;
+// One raw provider request. Failures THROW FootballProviderUnavailableError
+// instead of returning null: a rate-limit or 5xx must never be mistaken
+// for "no such match", which the page layer would cache as a 404.
+async function fdFetchRaw<T>(path: string): Promise<T> {
+  if (!FOOTBALL_API_KEY) throw new FootballProviderUnavailableError("football provider not configured");
 
   if (isRateLimited()) {
     const retryInSeconds = Math.ceil((rateLimitState.resetAt - Date.now()) / 1000);
-    console.warn(`[football-data] Skipping ${path} — request quota exhausted for this minute (resets in ~${retryInSeconds}s).`);
-    return null;
+    throw new FootballProviderUnavailableError(
+      `football-data quota exhausted for this minute (resets in ~${retryInSeconds}s), skipping ${path}`,
+    );
   }
 
   const url = `${FOOTBALL_API_BASE_URL}${path}`;
+  let res: Response;
   try {
-    const res = await fetch(url, {
+    res = await fetch(url, {
       headers: { "X-Auth-Token": FOOTBALL_API_KEY },
-      next: { revalidate: revalidateSeconds },
+      cache: "no-store",
     });
-
-    recordRateLimit(res);
-
-    if (res.status === 429) {
-      console.error(`[football-data] Rate limited (429) on ${path} — backing off until the quota resets.`);
-      return null;
-    }
-    if (!res.ok) {
-      console.error(`[football-data] ${path} failed — ${res.status} ${res.statusText}`);
-      return null;
-    }
-    return (await res.json()) as T;
   } catch (err) {
-    console.error(`[football-data] fetch error for ${path}:`, err);
-    return null;
+    throw new FootballProviderUnavailableError(`football-data fetch error for ${path}: ${String(err)}`);
   }
+
+  recordRateLimit(res);
+
+  if (!res.ok) {
+    throw new FootballProviderUnavailableError(`football-data ${path} failed: ${res.status} ${res.statusText}`);
+  }
+  return (await res.json()) as T;
+}
+
+// Cached wrapper: unstable_cache stores only successful results, so a
+// transient 429/5xx is never cached and the next request retries the
+// provider instead of replaying a failure for the whole cache window.
+// Successful fixture/standings responses are shared across every page
+// that needs them, which is what keeps a sitemap crawl inside the free
+// tier's 10 requests/minute.
+async function fdFetch<T>(path: string, revalidateSeconds: number): Promise<T> {
+  const cached = unstable_cache(
+    async () => fdFetchRaw<T>(path),
+    ["football-data", path],
+    { revalidate: revalidateSeconds },
+  );
+  return cached();
 }
 
 function mapStatus(status: string): MatchStatus {
@@ -142,16 +159,6 @@ function toMatchSummary(m: FDMatch): MatchSummary {
   };
 }
 
-function toMatchFull(m: FDMatch): Match {
-  return {
-    ...toMatchSummary(m),
-    matchday: m.matchday,
-    season: m.season ? String(m.season.id) : undefined,
-    referee: m.referees?.find((r) => r.name)?.name,
-    watchLiveUrl: WATCH_LIVE_DEFAULT_URL || `/football/competition/${toCompetitionRef(m.competition).slug}`,
-  };
-}
-
 async function getMatchesInRange(from: string, to: string): Promise<MatchSummary[]> {
   // dateTo is exclusive and wide ranges are rejected on the free tier,
   // so fetch short inclusive chunks (see ../date-range) and merge. Chunks
@@ -159,7 +166,7 @@ async function getMatchesInRange(from: string, to: string): Promise<MatchSummary
   const chunks = chunkInclusiveRange(from, to);
   // Sequential, not parallel: the free tier allows 10 requests a minute,
   // and a burst of chunk requests plus page enrichment exhausts it.
-  const results: Array<{ matches: FDMatch[] } | null> = [];
+  const results: Array<{ matches: FDMatch[] }> = [];
   for (const chunk of chunks) {
     results.push(
       await fdFetch<{ matches: FDMatch[] }>(
@@ -171,7 +178,7 @@ async function getMatchesInRange(from: string, to: string): Promise<MatchSummary
   const seen = new Set<number>();
   const matches: MatchSummary[] = [];
   for (const data of results) {
-    for (const m of data?.matches ?? []) {
+    for (const m of data.matches) {
       if (seen.has(m.id) || !isKickoffInRange(m.utcDate, from, to)) continue;
       seen.add(m.id);
       matches.push(toMatchSummary(m));
@@ -186,24 +193,14 @@ async function getLiveMatches(): Promise<MatchSummary[]> {
   return matches.filter((m) => m.status === "live" || m.status === "paused");
 }
 
-function computeFormFromRecent(team: TeamRef, recent: FDMatch[]): TeamForm {
-  const results: FormResult[] = [];
-  let goalsFor = 0;
-  let goalsAgainst = 0;
-  for (const m of recent) {
-    const isHome = String(m.homeTeam.id) === team.id;
-    const gf = (isHome ? m.score.fullTime?.home : m.score.fullTime?.away) ?? 0;
-    const ga = (isHome ? m.score.fullTime?.away : m.score.fullTime?.home) ?? 0;
-    goalsFor += gf;
-    goalsAgainst += ga;
-    results.push(gf > ga ? "W" : gf < ga ? "L" : "D");
-  }
-  return { team, results, goalsFor, goalsAgainst };
-}
-
 async function getMatchBySlugParts(parts: SlugParts): Promise<Match | null> {
   // football-data has no direct "find by slug" endpoint, so we resolve the
-  // calendar date from the slug and scan that day's matches for the pairing.
+  // calendar date from the slug and scan that window's matches for the
+  // pairing. Inside the indexation window the fetch is exactly the
+  // sitemap's cached window (see resolutionRangeForDate), so resolving a
+  // sitemap-listed match costs no extra provider quota. A provider
+  // failure throws (transient, retryable); null means the provider
+  // answered and no such match exists, which is a genuine 404.
   const dateMatch = parts.dateSlug.match(/^([a-z]+)-(\d{1,2})-(\d{4})$/);
   if (!dateMatch) return null;
   const monthIndex = ["january","february","march","april","may","june","july","august","september","october","november","december"].indexOf(dateMatch[1]);
@@ -212,9 +209,11 @@ async function getMatchBySlugParts(parts: SlugParts): Promise<Match | null> {
   const year = Number(dateMatch[3]);
   const dateStr = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
-  const dayMatches = await getMatchesInRange(dateStr, dateStr);
-  const candidate = dayMatches.find(
-    (m) => m.homeTeam.slug === parts.homeSlug && m.awayTeam.slug === parts.awaySlug
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const range = resolutionRangeForDate(dateStr, todayStr, INDEX_PAST_DAYS, INDEX_FUTURE_DAYS);
+  const windowMatches = await getMatchesInRange(range.from, range.to);
+  const candidate = windowMatches.find(
+    (m) => m.homeTeam.slug === parts.homeSlug && m.awayTeam.slug === parts.awaySlug && m.kickoff.slice(0, 10) === dateStr
   );
   if (!candidate) return null;
 
@@ -223,65 +222,35 @@ async function getMatchBySlugParts(parts: SlugParts): Promise<Match | null> {
     watchLiveUrl: WATCH_LIVE_DEFAULT_URL || `/football/competition/${candidate.competition.slug}`,
   };
 
-  // Best-effort enrichment — each call degrades independently so a failure
-  // in one (e.g. head-to-head not permitted on your plan) never blocks the
-  // page from rendering with everything else it does have.
-  const [detail, h2h, standings, homeRecent, awayRecent] = await Promise.all([
-    fdFetch<FDMatch>(`/matches/${candidate.id}`, REVALIDATE_MATCH),
-    fdFetch<{ aggregates: { homeTeam: { wins: number }; awayTeam: { wins: number }; draws?: number }; matches: FDMatch[] }>(`/matches/${candidate.id}/head2head?limit=10`, REVALIDATE_STANDINGS),
-    fdFetch<{ standings: { type: string; table: Array<{ position: number; team: FDTeam; playedGames: number; won: number; draw: number; lost: number; goalsFor: number; goalsAgainst: number; goalDifference: number; points: number }> }[] }>(`/competitions/${candidate.competition.id}/standings`, REVALIDATE_STANDINGS),
-    fdFetch<{ matches: FDMatch[] }>(`/teams/${candidate.homeTeam.id}/matches?status=FINISHED&limit=5`, REVALIDATE_FIXTURES),
-    fdFetch<{ matches: FDMatch[] }>(`/teams/${candidate.awayTeam.id}/matches?status=FINISHED&limit=5`, REVALIDATE_FIXTURES),
-  ]);
-
-  if (detail) {
-    const full = toMatchFull(detail);
-    match.matchday = full.matchday;
-    match.season = full.season;
-    match.referee = full.referee;
-    match.venue = full.venue ?? match.venue;
-    match.status = full.status;
-    match.score = full.score;
-  }
-
-  if (h2h?.matches?.length) {
-    const meetings: HeadToHeadMeeting[] = h2h.matches.map((m) => ({
-      date: m.utcDate,
-      homeTeam: toTeamRef(m.homeTeam),
-      awayTeam: toTeamRef(m.awayTeam),
-      score: toScore(m.score),
-      competitionName: m.competition?.name,
-    }));
-    const record: HeadToHead = {
-      meetings,
-      homeWins: h2h.aggregates?.homeTeam?.wins ?? 0,
-      awayWins: h2h.aggregates?.awayTeam?.wins ?? 0,
-      draws: h2h.aggregates?.draws ?? Math.max(0, meetings.length - (h2h.aggregates?.homeTeam?.wins ?? 0) - (h2h.aggregates?.awayTeam?.wins ?? 0)),
-    };
-    match.headToHead = record;
-  }
-
-  if (standings?.standings?.length) {
-    const table = standings.standings.find((s) => s.type === "TOTAL")?.table ?? standings.standings[0]?.table ?? [];
-    match.standings = table.map((row): StandingRow => ({
-      position: row.position,
-      team: toTeamRef(row.team),
-      played: row.playedGames,
-      won: row.won,
-      draw: row.draw,
-      lost: row.lost,
-      goalsFor: row.goalsFor,
-      goalsAgainst: row.goalsAgainst,
-      goalDifference: row.goalDifference,
-      points: row.points,
-    }));
-  }
-
-  if (homeRecent?.matches?.length) {
-    match.homeForm = computeFormFromRecent(match.homeTeam, homeRecent.matches);
-  }
-  if (awayRecent?.matches?.length) {
-    match.awayForm = computeFormFromRecent(match.awayTeam, awayRecent.matches);
+  // Standings are the only enrichment: one shared, hour-cached request
+  // per competition. Per-match detail/head-to-head/team-form calls were
+  // removed on 2026-12-14: five unique provider calls per page against
+  // a 10/minute free limit meant crawling the sitemap exhausted quota,
+  // later pages failed lookup, and those failures were cached as 404s
+  // for sitemap-listed URLs. Enrichment failure degrades the page, it
+  // never blocks it.
+  try {
+    const standings = await fdFetch<{ standings: { type: string; table: Array<{ position: number; team: FDTeam; playedGames: number; won: number; draw: number; lost: number; goalsFor: number; goalsAgainst: number; goalDifference: number; points: number }> }[] }>(
+      `/competitions/${candidate.competition.id}/standings`,
+      REVALIDATE_STANDINGS,
+    );
+    if (standings.standings?.length) {
+      const table = standings.standings.find((s) => s.type === "TOTAL")?.table ?? standings.standings[0]?.table ?? [];
+      match.standings = table.map((row): StandingRow => ({
+        position: row.position,
+        team: toTeamRef(row.team),
+        played: row.playedGames,
+        won: row.won,
+        draw: row.draw,
+        lost: row.lost,
+        goalsFor: row.goalsFor,
+        goalsAgainst: row.goalsAgainst,
+        goalDifference: row.goalDifference,
+        points: row.points,
+      }));
+    }
+  } catch (err) {
+    console.warn(`[football-data] standings enrichment skipped for match ${candidate.id}:`, err);
   }
 
   return match;
@@ -294,7 +263,6 @@ async function getStandings(competitionSlug: string) {
     `/competitions/${comp.ids["football-data"]}/standings`,
     REVALIDATE_STANDINGS
   );
-  if (!data) return null;
   const table = data.standings.find((s) => s.type === "TOTAL")?.table ?? data.standings[0]?.table ?? [];
   return {
     competition: toCompetitionRef(data.competition),
@@ -343,7 +311,6 @@ async function getCompetitionMatches(competitionSlug: string) {
     `/competitions/${comp.ids["football-data"]}/matches?status=SCHEDULED`,
     REVALIDATE_FIXTURES
   );
-  if (!data) return null;
   const now = Date.now();
   const horizon = now + 21 * 24 * 60 * 60 * 1000;
   return {
