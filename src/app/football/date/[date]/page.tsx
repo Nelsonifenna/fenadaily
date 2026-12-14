@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { getMatchesForDateSlug } from "@/football/content";
 import { buildBreadcrumbSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
-import { isIndexableDateSlug } from "@/football/indexation";
+import { isIndexableDateSlug, parseValidDateSlug } from "@/football/indexation";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import { FootballSubNav } from "@/components/football/FootballSubNav";
 import { MatchCard } from "@/components/football/MatchCard";
 
 export const revalidate = 900;
+export const dynamicParams = true;
+export function generateStaticParams() { return [] as { date: string }[]; }
 
 type Params = { date: string };
 
@@ -25,7 +27,7 @@ function formatDateSlugLabel(dateSlug: string): string | null {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { date } = await params;
   const label = formatDateSlugLabel(date);
-  if (!label) return { title: "Not Found", robots: { index: false, follow: false } };
+  if (!label || !parseValidDateSlug(date)) return { title: "Not Found", robots: { index: false, follow: false } };
 
   const title = `Football Matches on ${label}`;
   const description = `Football fixtures scheduled for ${label} in the competitions Fena Daily covers, with kickoff times in UTC.`;
@@ -48,7 +50,7 @@ export default async function DatePage({ params }: { params: Promise<Params> }) 
   }
 
   const label = formatDateSlugLabel(date);
-  if (!label) {
+  if (!label || !parseValidDateSlug(date)) {
     notFound();
   }
 

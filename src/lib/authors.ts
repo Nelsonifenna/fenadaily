@@ -51,13 +51,13 @@ export const AUTHORS: AuthorProfile[] = [
         "commentary written simply to follow the news cycle.",
     ],
     photo: "/authors/nelson-joseph.jpg",
-    email: "nelsonjoseph1878@gmail.com",
+    email: "fenadaily@gmail.com",
     yearsWriting: 4,
     social: [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/nelsonjosep", icon: "linkedin" },
       { label: "GitHub",   href: "https://github.com/Nelsonifenna",         icon: "github" },
       { label: "X",        href: "https://x.com/mrfecox",                  icon: "x" },
-      { label: "Email",    href: "mailto:nelsonjoseph1878@gmail.com",       icon: "email" },
+      { label: "Email",    href: "mailto:fenadaily@gmail.com",       icon: "email" },
     ],
   },
 ];

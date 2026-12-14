@@ -54,7 +54,7 @@ export function Footer() {
           <div className="max-w-md">
             <h2 className="text-xl text-white sm:text-2xl">The Fena Daily newsletter</h2>
             <p className="mt-1 text-sm leading-relaxed text-zinc-400">
-              The day&apos;s most useful stories across AI, football, crypto, business and politics. Free, once a day.
+              The most useful Fena Daily stories across AI, football, crypto, business and politics. Free, no spam.
             </p>
           </div>
           <div className="w-full lg:max-w-md [&_form]:mt-0">

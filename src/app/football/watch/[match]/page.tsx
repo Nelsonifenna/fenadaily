@@ -17,6 +17,8 @@ import { MatchCard } from "@/components/football/MatchCard";
 import { getPostsByCategory } from "@/lib/wordpress";
 
 export const revalidate = 300;
+export const dynamicParams = true;
+export function generateStaticParams() { return [] as { match: string }[]; }
 
 type Params = { match: string };
 
@@ -73,7 +75,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
 
   const [competitionData, relatedArticles] = await Promise.all([
     getCompetitionPage(match.competition.slug),
-    getPostsByCategory("football", 3),
+    getPostsByCategory("football", 3).catch(() => []),
   ]);
 
   const relatedMatches = (competitionData?.matches ?? [])

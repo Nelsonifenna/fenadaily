@@ -8,7 +8,7 @@ import { PredictionCard } from "./PredictionCard";
  * nothing at all until predictions exist, so it can't leave an empty block
  * on those pages. Open (pending) predictions are shown first.
  */
-export async function PredictionsStrip({ limit = 3, eyebrow = "Predictions", title = "Today's football predictions" }: { limit?: number; eyebrow?: string; title?: string }) {
+export async function PredictionsStrip({ limit = 3, eyebrow = "Predictions", title = "Latest football predictions" }: { limit?: number; eyebrow?: string; title?: string }) {
   const all = await getAllPredictions();
   if (all.length === 0) return null;
   const pending = all.filter((p) => effectiveStatus(p) === "pending");

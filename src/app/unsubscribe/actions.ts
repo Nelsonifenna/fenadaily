@@ -19,14 +19,19 @@ export async function processUnsubscribe(
     return { status: "error", message: "Invalid unsubscribe link." };
   }
 
-  if (!verifyUnsubscribeToken(email, token)) {
+  let valid = false;
+  try { valid = verifyUnsubscribeToken(email, token); } catch { valid = false; }
+  if (!valid) {
     return { status: "error", message: "This unsubscribe link is invalid or has expired." };
   }
 
   const apiKey     = process.env.RESEND_API_KEY;
   const audienceId = process.env.RESEND_AUDIENCE_ID;
 
-  if (apiKey && audienceId) {
+  if (!apiKey || !audienceId) {
+    return { status: "error", message: "Unsubscribe is temporarily unavailable. Please try again later." };
+  }
+  {
     try {
       const resend = new Resend(apiKey);
 
@@ -36,6 +41,7 @@ export async function processUnsubscribe(
       if (result.error) {
         if (result.error.name !== "not_found" && result.error.statusCode !== 404) {
           console.error("[unsubscribe] Contact lookup failed:", result.error.name, result.error.message);
+          return { status: "error", message: "We could not confirm your unsubscribe. Please try again." };
         }
       } else if (result.data?.id) {
         const updated = await resend.contacts.update({
@@ -45,11 +51,12 @@ export async function processUnsubscribe(
         });
         if (updated.error) {
           console.error("[unsubscribe] Update failed:", updated.error.name, updated.error.message);
+          return { status: "error", message: "We could not confirm your unsubscribe. Please try again." };
         }
       }
     } catch (err) {
       console.error("[unsubscribe] Resend error:", err);
-      // Still confirm success to the user — manual cleanup can follow
+      return { status: "error", message: "We could not confirm your unsubscribe. Please try again." };
     }
   }
 

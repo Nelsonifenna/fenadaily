@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { jsonLd } from "@/lib/json-ld";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
+import { AdSenseScript } from "@/components/AdSenseScript";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SOCIAL_SAME_AS } from "@/lib/social";
@@ -176,11 +177,7 @@ export default function RootLayout({
           slots are added here, Auto Ads places units automatically once
           the account is approved.
         */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6138950676801278"
-          crossOrigin="anonymous"
-        />
+        <AdSenseScript />
       </head>
       <body className="flex min-h-full flex-col bg-ink text-white">
         <script

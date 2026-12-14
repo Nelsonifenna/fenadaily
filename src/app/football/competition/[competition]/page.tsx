@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { jsonLd } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import { getCompetitionPage, getStandingsForCompetition } from "@/football/content";
-import { getCompetitionBySlug } from "@/football/competitions";
+import { getCompetitionBySlug, COMPETITIONS } from "@/football/competitions";
 import { buildBreadcrumbSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
@@ -11,6 +11,10 @@ import { MatchCard } from "@/components/football/MatchCard";
 import { StandingsTable } from "@/components/football/StandingsTable";
 
 export const revalidate = 900;
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return COMPETITIONS.map((c) => ({ competition: c.slug }));
+}
 
 type Params = { competition: string };
 

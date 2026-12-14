@@ -6,7 +6,7 @@ import { createHmac } from "crypto";
 let warned = false;
 
 function secret(): string {
-  const configured = process.env.UNSUBSCRIBE_SECRET ?? process.env.RESEND_API_KEY;
+  const configured = (process.env.UNSUBSCRIBE_SECRET?.trim() || process.env.RESEND_API_KEY?.trim() || "");
   if (configured) return configured;
 
   if (!warned) {

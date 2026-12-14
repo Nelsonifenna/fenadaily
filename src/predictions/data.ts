@@ -16,8 +16,8 @@ import {
   sanitizeContentHtml,
 } from "@/lib/wordpress";
 import { getMatchesBetween, getMatchesForDateSlug } from "@/football/content";
-import { applyAutoSettlement } from "./settle";
-import { buildMatchSlug, formatDateSlug } from "@/football/slug";
+import { applyAutoSettlement, sameTeam } from "./settle";
+import { formatDateSlug } from "@/football/slug";
 import { isFootballConfigured } from "@/football/config";
 import type {
   AccaKind,
@@ -329,18 +329,24 @@ export async function getFootballMatchLinks(selections: Selection[]): Promise<(s
   const dates = [...new Set(selections.filter((s) => s.kickoff && s.home && s.away).map((s) => formatDateSlug(s.kickoff as string)))].slice(0, 3);
   if (dates.length === 0) return selections.map(() => null);
 
-  const byDate = new Map<string, Set<string>>();
+  const byDate = new Map<string, { slug: string; home: string; away: string }[]>();
   await Promise.all(
     dates.map(async (d) => {
-      const matches = await getMatchesForDateSlug(d);
-      byDate.set(d, new Set(matches.map((m) => m.slug)));
+      try {
+        const matches = await getMatchesForDateSlug(d);
+        byDate.set(d, matches.map((m) => ({ slug: m.slug, home: m.homeTeam.name, away: m.awayTeam.name })));
+      } catch {
+        byDate.set(d, []); // links are optional; never 500 the prediction page
+      }
     })
   );
 
   return selections.map((s) => {
     if (!s.kickoff || !s.home || !s.away) return null;
     const date = formatDateSlug(s.kickoff);
-    const slug = buildMatchSlug(s.home, s.away, s.kickoff);
-    return byDate.get(date)?.has(slug) ? `/football/watch/${slug}` : null;
+    const found = (byDate.get(date) ?? []).find(
+      (m) => sameTeam(s.home as string, m.home) && sameTeam(s.away as string, m.away)
+    );
+    return found ? `/football/watch/${found.slug}` : null;
   });
 }

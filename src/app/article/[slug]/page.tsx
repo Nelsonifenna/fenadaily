@@ -114,7 +114,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const bodyHtml = (article.content ?? "").replace(/<(\/?)h1(?=[\s>])/gi, "<$1h2");
   const edited = new Date(article.dateModified).getTime() - new Date(article.datePublished).getTime() > 24 * 3600 * 1000;
 
-  const catSlug = categoryToSlug(article.category);
+  const catSlug = article.categorySlug ?? categoryToSlug(article.category);
   const articleUrl = `${SITE_URL}/article/${slug}`;
   const imageUrl = article.image
     || `${SITE_URL}/api/og?title=${encodeURIComponent(article.title)}&category=${encodeURIComponent(article.category)}&type=article`;

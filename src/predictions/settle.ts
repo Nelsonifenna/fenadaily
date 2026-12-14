@@ -65,10 +65,17 @@ export function teamTokens(name: string): Set<string> {
   return new Set(tokens);
 }
 
+const AMBIGUOUS_TOKENS = new Set(["madrid", "united", "real", "paris", "milano", "city", "rovers", "wanderers", "athletic", "sporting"]);
 export function sameTeam(a: string, b: string): boolean {
   const ta = teamTokens(a);
   const tb = teamTokens(b);
   if (ta.size === 0 || tb.size === 0) return false;
+  // A lone generic token (Madrid, United, Paris, Milan) matches several
+  // clubs; only exact equality of the full token sets is safe then.
+  const smaller = ta.size <= tb.size ? ta : tb;
+  if (smaller.size === 1 && AMBIGUOUS_TOKENS.has([...smaller][0])) {
+    return ta.size === tb.size && [...ta].every((x) => tb.has(x));
+  }
   const subset = (x: Set<string>, y: Set<string>) => [...x].every((t) => y.has(t));
   return subset(ta, tb) || subset(tb, ta);
 }
@@ -105,6 +112,9 @@ type ParsedPick =
 
 export function parsePick(selection: Selection): ParsedPick {
   const text = `${selection.market} ${selection.pick}`.toLowerCase();
+  // Markets this settler does not model must stay pending for manual
+  // settlement, never settle as plain 1X2/BTTS/O-U.
+  if (/double chance|draw no bet|handicap|to nil|corners|cards|booking|half|first goal|anytime|scorer|&| and /.test(text)) return null;
   const oneUp = /1\s*up/.test(text);
 
   // Pick first: market text like "Over/Under 2.5" contains both words.

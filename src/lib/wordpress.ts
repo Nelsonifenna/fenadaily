@@ -15,6 +15,14 @@ import { resolveAuthorSlug, getAuthorBySlug, getDefaultAuthor } from "./authors"
 const WORDPRESS_URL = (process.env.WORDPRESS_URL ?? "https://cms.fenadaily.com").replace(/\/+$/, "");
 export const WP_API = `${WORDPRESS_URL}/wp-json/wp/v2`;
 
+// Transient WordPress failure must not be cached as empty/404. At runtime
+// this throws so ISR keeps the last good page; at build time callers
+// degrade so a CMS hiccup cannot fail a deploy.
+export class WordPressUnavailableError extends Error {}
+function isBuildPhase(): boolean {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
 // When a WordPress site is copied to a new domain (e.g. fenadaily.com →
 // cms.fenadaily.com via Hostinger's Copy Website), the database retains the
 // original siteurl. Media source_url values therefore still reference the old
@@ -78,7 +86,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
     a: (tagName, attribs) => {
       const href = attribs.href ?? "";
       const internal =
-        href.startsWith("/") ||
+        (href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/\\")) ||
         href.startsWith("#") ||
         /^https?:\/\/(www\.)?fenadaily\.com(\/|$)/i.test(href);
       if (internal) {
@@ -96,7 +104,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
     // least keeps them off the critical path and reduces layout shift cost.
     img: (tagName, attribs) => ({
       tagName,
-      attribs: { loading: "lazy", decoding: "async", ...attribs },
+      attribs: { ...attribs, loading: "lazy", decoding: "async" },
     }),
   },
 };
@@ -208,6 +216,14 @@ export function decodeWpText(html: string): string {
   return decode(stripHtml(html ?? "")).trim();
 }
 
+function extractCategorySlug(post: WPRawPost): string {
+  const terms = post._embedded?.["wp:term"];
+  if (Array.isArray(terms) && Array.isArray(terms[0]) && terms[0].length > 0) {
+    return terms[0][0].slug ?? "general";
+  }
+  return "general";
+}
+
 function extractCategoryName(post: WPRawPost): string {
   const terms = post._embedded?.["wp:term"];
   if (Array.isArray(terms) && Array.isArray(terms[0]) && terms[0].length > 0) {
@@ -237,6 +253,7 @@ function mapPost(post: WPRawPost, full = true) {
     title:         decodeWpText(post.title?.rendered ?? ""),
     excerpt:       truncateAtWord(decodeWpText(post.excerpt?.rendered ?? "")),
     category:      extractCategoryName(post),
+    categorySlug:  extractCategorySlug(post),
     readingTime:   calculateReadingTime(post.content?.rendered ?? ""),
     author:        author.name,
     authorSlug:    author.slug,
@@ -266,15 +283,14 @@ export async function getAllPosts(limit = 20) {
   const url = `${WP_API}/posts?per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
   try {
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
-    if (!res.ok) {
-      console.error(`[wp] getAllPosts failed — ${res.status} ${res.statusText} — URL: ${url}`);
-      return [];
-    }
+    if (!res.ok) throw new WordPressUnavailableError(`getAllPosts ${res.status}`);
     const posts: WPRawPost[] = await res.json();
-    return Array.isArray(posts) ? posts.map((post) => mapPost(post, false)) : [];
+    if (!Array.isArray(posts)) throw new WordPressUnavailableError("getAllPosts invalid response");
+    return posts.map((post) => mapPost(post, false));
   } catch (err) {
     console.error(`[wp] getAllPosts fetch error — URL: ${url}`, err);
-    return [];
+    if (isBuildPhase()) return [];
+    throw err instanceof WordPressUnavailableError ? err : new WordPressUnavailableError("getAllPosts failed");
   }
 }
 
@@ -406,19 +422,15 @@ export async function getPostBySlug(slug: string) {
   const url = `${WP_API}/posts?slug=${encodeURIComponent(slug)}&_embed=author,wp:featuredmedia,wp:term`;
   try {
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
-    if (!res.ok) {
-      console.error(`[wp] getPostBySlug("${slug}") failed — ${res.status} ${res.statusText} — URL: ${url}`);
-      return null;
-    }
+    if (!res.ok) throw new WordPressUnavailableError(`getPostBySlug ${res.status}`);
     const posts: WPRawPost[] = await res.json();
-    if (!Array.isArray(posts) || posts.length === 0) {
-      console.warn(`[wp] getPostBySlug("${slug}") — no posts returned — URL: ${url}`);
-      return null;
-    }
+    if (!Array.isArray(posts)) throw new WordPressUnavailableError("getPostBySlug invalid response");
+    if (posts.length === 0) return null; // provider-confirmed absence: genuine 404
     return mapPost(posts[0]);
   } catch (err) {
     console.error(`[wp] getPostBySlug("${slug}") fetch error — URL: ${url}`, err);
-    return null;
+    if (isBuildPhase()) return null;
+    throw err instanceof WordPressUnavailableError ? err : new WordPressUnavailableError("getPostBySlug failed");
   }
 }
 
@@ -444,24 +456,21 @@ export async function getPostsByCategory(categorySlug: string, limit = 20) {
   const catUrl = `${WP_API}/categories?slug=${encodeURIComponent(categorySlug)}`;
   try {
     const catRes = await wpFetch(catUrl, { next: { revalidate: REVALIDATE_CATS, tags: [WP_CATS_TAG] } });
-    if (!catRes.ok) {
-      console.error(`[wp] getPostsByCategory category lookup failed — ${catRes.status} — URL: ${catUrl}`);
-      return [];
-    }
+    if (!catRes.ok) throw new WordPressUnavailableError(`category lookup ${catRes.status}`);
     const cats: WPRawCategory[] = await catRes.json();
-    if (!Array.isArray(cats) || cats.length === 0) return [];
+    if (!Array.isArray(cats)) throw new WordPressUnavailableError("category lookup invalid response");
+    if (cats.length === 0) return [];
 
     const catId = cats[0].id;
     const url = `${WP_API}/posts?categories=${catId}&per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
-    if (!res.ok) {
-      console.error(`[wp] getPostsByCategory posts fetch failed — ${res.status} — URL: ${url}`);
-      return [];
-    }
+    if (!res.ok) throw new WordPressUnavailableError(`getPostsByCategory ${res.status}`);
     const posts: WPRawPost[] = await res.json();
-    return Array.isArray(posts) ? posts.map((post) => mapPost(post, false)) : [];
-  } catch {
-    return [];
+    if (!Array.isArray(posts)) throw new WordPressUnavailableError("getPostsByCategory invalid response");
+    return posts.map((post) => mapPost(post, false));
+  } catch (err) {
+    if (isBuildPhase()) return [];
+    throw err instanceof WordPressUnavailableError ? err : new WordPressUnavailableError("getPostsByCategory failed");
   }
 }
 

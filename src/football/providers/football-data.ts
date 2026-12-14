@@ -16,7 +16,7 @@ import { getCompetitionByProviderId, getCompetitionBySlug } from "../competition
 
 type FDTeam = { id: number; name: string; shortName?: string; tla?: string; crest?: string };
 type FDCompetition = { id: number; name: string; code?: string; emblem?: string; area?: { name?: string } };
-type FDScore = { fullTime?: { home: number | null; away: number | null }; halfTime?: { home: number | null; away: number | null } };
+type FDScore = { regularTime?: { home: number | null; away: number | null }; fullTime?: { home: number | null; away: number | null }; halfTime?: { home: number | null; away: number | null } };
 type FDReferee = { name?: string };
 type FDMatch = {
   id: number;
@@ -78,6 +78,7 @@ async function fdFetchRaw<T>(path: string): Promise<T> {
     res = await fetch(url, {
       headers: { "X-Auth-Token": FOOTBALL_API_KEY },
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
   } catch (err) {
     throw new FootballProviderUnavailableError(`football-data fetch error for ${path}: ${String(err)}`);
@@ -88,7 +89,11 @@ async function fdFetchRaw<T>(path: string): Promise<T> {
   if (!res.ok) {
     throw new FootballProviderUnavailableError(`football-data ${path} failed: ${res.status} ${res.statusText}`);
   }
-  return (await res.json()) as T;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new FootballProviderUnavailableError(`football-data ${path} returned invalid JSON`);
+  }
 }
 
 // Cached wrapper: unstable_cache stores only successful results, so a
@@ -111,9 +116,12 @@ function mapStatus(status: string): MatchStatus {
     case "SCHEDULED":
     case "TIMED":       return "scheduled";
     case "LIVE":
-    case "IN_PLAY":      return "live";
+    case "IN_PLAY":
+    case "EXTRA_TIME":
+    case "PENALTY_SHOOTOUT": return "live";
     case "PAUSED":       return "paused";
-    case "FINISHED":     return "finished";
+    case "FINISHED":
+    case "AWARDED":      return "finished";
     case "POSTPONED":    return "postponed";
     case "SUSPENDED":
     case "CANCELLED":    return "cancelled";
@@ -138,8 +146,8 @@ function toCompetitionRef(c: FDCompetition): CompetitionRef {
 
 function toScore(s: FDScore): Score {
   return {
-    home: s.fullTime?.home ?? null,
-    away: s.fullTime?.away ?? null,
+    home: s.regularTime?.home ?? s.fullTime?.home ?? null,
+    away: s.regularTime?.away ?? s.fullTime?.away ?? null,
     halfTimeHome: s.halfTime?.home ?? null,
     halfTimeAway: s.halfTime?.away ?? null,
   };
@@ -178,6 +186,7 @@ async function getMatchesInRange(from: string, to: string): Promise<MatchSummary
   const seen = new Set<number>();
   const matches: MatchSummary[] = [];
   for (const data of results) {
+    if (!Array.isArray(data.matches)) throw new FootballProviderUnavailableError("football-data matches response malformed");
     for (const m of data.matches) {
       if (seen.has(m.id) || !isKickoffInRange(m.utcDate, from, to)) continue;
       seen.add(m.id);
@@ -263,6 +272,7 @@ async function getStandings(competitionSlug: string) {
     `/competitions/${comp.ids["football-data"]}/standings`,
     REVALIDATE_STANDINGS
   );
+  if (!Array.isArray(data.standings)) throw new FootballProviderUnavailableError("football-data standings response malformed");
   const table = data.standings.find((s) => s.type === "TOTAL")?.table ?? data.standings[0]?.table ?? [];
   return {
     competition: toCompetitionRef(data.competition),
@@ -315,7 +325,7 @@ async function getCompetitionMatches(competitionSlug: string) {
   const horizon = now + 21 * 24 * 60 * 60 * 1000;
   return {
     competition: toCompetitionRef(data.competition),
-    matches: data.matches
+    matches: (Array.isArray(data.matches) ? data.matches : [])
       .map(toMatchSummary)
       .filter((m) => {
         const kickoff = new Date(m.kickoff).getTime();

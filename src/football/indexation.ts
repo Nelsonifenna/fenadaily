@@ -97,18 +97,32 @@ export function selectIndexableMatches(matches: MatchSummary[], now: Date = new 
     .sort((a, b) => new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime());
 }
 
+const MONTHS = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+];
+
+// Parse a date slug only if it is a real calendar date in canonical
+// form (no zero-padded day). Returns ISO date string or null.
+export function parseValidDateSlug(dateSlug: string): string | null {
+  const parsed = dateSlug.match(/^([a-z]+)-(\d{1,2})-(\d{4})$/);
+  if (!parsed) return null;
+  const month = MONTHS.indexOf(parsed[1]);
+  if (month === -1) return null;
+  const day = Number(parsed[2]);
+  if (String(day) !== parsed[2]) return null; // canonical: no leading zero
+  const year = Number(parsed[3]);
+  const date = new Date(Date.UTC(year, month, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return null;
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
 // Date listing pages are only useful to search engines around the day
 // itself. Older or far-future date pages stay usable but noindex.
 export function isIndexableDateSlug(dateSlug: string, now: Date = new Date()): boolean {
-  const parsed = dateSlug.match(/^([a-z]+)-(\d{1,2})-(\d{4})$/);
-  if (!parsed) return false;
-  const months = [
-    "january", "february", "march", "april", "may", "june",
-    "july", "august", "september", "october", "november", "december",
-  ];
-  const month = months.indexOf(parsed[1]);
-  if (month === -1) return false;
-  const date = Date.UTC(Number(parsed[3]), month, Number(parsed[2]));
+  const iso = parseValidDateSlug(dateSlug);
+  if (!iso) return false;
+  const date = Date.parse(`${iso}T00:00:00Z`);
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   return date >= today - DAY_MS && date <= today + 7 * DAY_MS;
 }

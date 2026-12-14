@@ -19,6 +19,7 @@ export type Article = {
   title:         string;
   excerpt:       string;
   category:      string;
+  categorySlug?: string;
   readingTime:   string;
   author:        string;
   authorSlug:    string; // links a byline to /author/[authorSlug]
@@ -85,7 +86,8 @@ export async function getPopularStories(limit = 6): Promise<Article[]> {
 // "Related" = other stories from the same category; falls back to latest
 // stories when the category has nothing else to offer (new/small categories).
 export async function getRelatedArticles(article: Article, limit = 4): Promise<Article[]> {
-  const slug = categoryToSlug(article.category);
+  try {
+  const slug = article.categorySlug ?? categoryToSlug(article.category);
   const sameCategory = (await getPostsByCategory(slug, limit + 1)).filter(
     (p) => p.slug !== article.slug
   );
@@ -95,11 +97,14 @@ export async function getRelatedArticles(article: Article, limit = 4): Promise<A
     (p) => p.slug !== article.slug && !sameCategory.some((s) => s.slug === p.slug)
   );
   return [...sameCategory, ...fallback].slice(0, limit);
+  } catch { return []; } // related rail degrades, article itself must not 500
 }
 
 export async function getMoreFromCategory(category: string, excludeSlug: string, limit = 4): Promise<Article[]> {
-  const posts = await getPostsByCategory(categoryToSlug(category), limit + 1);
-  return posts.filter((p) => p.slug !== excludeSlug).slice(0, limit);
+  try {
+    const posts = await getPostsByCategory(categoryToSlug(category), limit + 1);
+    return posts.filter((p) => p.slug !== excludeSlug).slice(0, limit);
+  } catch { return []; }
 }
 
 export async function searchArticles(query: string, limit = 20): Promise<Article[]> {

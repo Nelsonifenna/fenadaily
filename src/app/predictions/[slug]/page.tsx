@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
-    robots: isIndexable(p) ? undefined : { index: false, follow: true },
+    ...(isIndexable(p) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       type: "article",
       url,

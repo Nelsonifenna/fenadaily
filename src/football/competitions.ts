@@ -31,6 +31,8 @@ export const COMPETITIONS: CompetitionDef[] = [
   { slug: "ligue-1",          name: "Ligue 1",                country: "France",  ids: { "football-data": "FL1", "api-football": "61",  sportmonks: "301" } },
   { slug: "championship",     name: "EFL Championship",       country: "England", ids: { "football-data": "ELC", "api-football": "40",  sportmonks: "9" } },
   { slug: "eredivisie",       name: "Eredivisie",             country: "Netherlands", ids: { "football-data": "DED", "api-football": "88", sportmonks: "72" } },
+  { slug: "primeira-liga",    name: "Primeira Liga",          country: "Portugal",    ids: { "football-data": "PPL", "api-football": "94", sportmonks: "" } },
+  { slug: "brasileirao",      name: "Brasileirao Serie A",    country: "Brazil",      ids: { "football-data": "BSA", "api-football": "71", sportmonks: "" } },
 ];
 
 export function getCompetitionBySlug(slug: string): CompetitionDef | undefined {

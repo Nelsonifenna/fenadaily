@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isIndexableMatch, selectIndexableMatches, isIndexableDateSlug, isPopularTeamSlug } from "../src/football/indexation.ts";
+import { isIndexableMatch, selectIndexableMatches, isIndexableDateSlug, isPopularTeamSlug, parseValidDateSlug } from "../src/football/indexation.ts";
 import { chunkInclusiveRange, isKickoffInRange } from "../src/football/date-range.ts";
 
 const NOW = new Date("2026-12-14T12:00:00Z");
@@ -126,4 +126,12 @@ test("slug lookup outside indexation window fetches a single day", () => {
     from: "2026-11-01",
     to: "2026-11-01",
   });
+});
+
+test("date slugs must be real canonical calendar dates", () => {
+  assert.equal(parseValidDateSlug("december-14-2026"), "2026-12-14");
+  assert.equal(parseValidDateSlug("february-31-2026"), null);
+  assert.equal(parseValidDateSlug("banana-99-2026"), null);
+  assert.equal(parseValidDateSlug("december-04-2026"), null);
+  assert.equal(isIndexableDateSlug("february-31-2026", NOW), false);
 });

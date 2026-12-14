@@ -48,7 +48,7 @@ export default async function Home() {
   const editorsPicks = take(latestPosts.filter((p) => p.trending), 4);
 
   const desks = CATEGORIES.map(({ slug, label }) => {
-    const pool = latestPosts.filter((p) => categoryToSlug(p.category) === slug && !used.has(p.slug));
+    const pool = latestPosts.filter((p) => (p.categorySlug ?? categoryToSlug(p.category)) === slug && !used.has(p.slug));
     return { slug, label, stories: pool.slice(0, 3) };
   })
     .filter((d) => d.stories.length >= 2)

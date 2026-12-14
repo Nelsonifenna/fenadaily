@@ -7,7 +7,7 @@ import type { Match, MatchSummary, StandingRow, CompetitionRef, TeamRef } from "
 import { getFootballProvider } from "./providers";
 import { parseMatchSlug, toApiDate } from "./slug";
 import { isFootballConfigured } from "./config";
-import { selectIndexableMatches, INDEX_PAST_DAYS, INDEX_FUTURE_DAYS } from "./indexation";
+import { selectIndexableMatches, parseValidDateSlug, INDEX_PAST_DAYS, INDEX_FUTURE_DAYS } from "./indexation";
 import { FootballProviderUnavailableError } from "./errors";
 
 function daysFromNow(days: number): Date {
@@ -58,11 +58,12 @@ export async function getTodayMatches(): Promise<MatchSummary[]> {
 
 export async function getMatchesForDateSlug(dateSlug: string): Promise<MatchSummary[]> {
   if (!isFootballConfigured()) return [];
-  const parsed = dateSlug.match(/^([a-z]+)-(\d{1,2})-(\d{4})$/);
-  if (!parsed) return [];
-  const monthIndex = ["january","february","march","april","may","june","july","august","september","october","november","december"].indexOf(parsed[1]);
-  if (monthIndex === -1) return [];
-  const dateStr = `${parsed[3]}-${String(monthIndex + 1).padStart(2, "0")}-${String(Number(parsed[2])).padStart(2, "0")}`;
+  const dateStr = parseValidDateSlug(dateSlug);
+  if (!dateStr) return [];
+  // Bound provider-backed dates so arbitrary date URLs cannot burn quota.
+  const minDate = toApiDate(daysFromNow(-30));
+  const maxDate = toApiDate(daysFromNow(30));
+  if (dateStr < minDate || dateStr > maxDate) return [];
   try {
     const from = toApiDate(daysFromNow(-INDEX_PAST_DAYS));
     const to = toApiDate(daysFromNow(INDEX_FUTURE_DAYS));
@@ -84,9 +85,10 @@ export async function getUpcomingMatches(days = 7): Promise<MatchSummary[]> {
     const from = toApiDate(new Date());
     const to = toApiDate(daysFromNow(days));
     const matches = await getWindowMatches();
+    const now = Date.now();
     return matches.filter((m) => {
       const day = m.kickoff.slice(0, 10);
-      return day >= from && day <= to;
+      return day >= from && day <= to && new Date(m.kickoff).getTime() > now && m.status === "scheduled";
     });
   } catch (err) {
     rethrowTransient(err);

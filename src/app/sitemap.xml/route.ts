@@ -195,7 +195,11 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
   const now = new Date();
   footballMatchRoutes = matches.map((m) => ({
     url: `${SITE_URL}/football/watch/${m.slug}`,
-    lastModified: new Date(Math.min(new Date(m.kickoff).getTime(), now.getTime())),
+    // Future fixtures have no real modification time; omit lastmod rather
+    // than stamping generation time, which teaches crawlers to ignore it.
+    ...(new Date(m.kickoff).getTime() <= now.getTime()
+      ? { lastModified: new Date(m.kickoff) }
+      : {}),
     changeFrequency: "daily" as const,
     priority: 0.65,
   }));

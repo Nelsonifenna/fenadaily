@@ -107,3 +107,11 @@ test("no provider match leaves prediction untouched", () => {
   const [p] = applyAutoSettlement([p0], []);
   assert.equal(p, p0);
 });
+
+test("unmodelled markets and ambiguous team tokens never auto-settle", () => {
+  assert.equal(sameTeam("Milan", "FC Internazionale Milano"), false);
+  assert.equal(sameTeam("Madrid", "Real Madrid CF"), false);
+  const dc = sel({ market: "Double Chance", pick: "Home or Draw" });
+  const m = { homeTeam: { name: "Arsenal FC" }, awayTeam: { name: "Chelsea FC" }, kickoff: "2026-12-09T20:00:00Z", status: "finished", score: { home: 0, away: 0, halfTimeHome: 0, halfTimeAway: 0 } };
+  assert.equal(settleSelection(dc, m), null);
+});

@@ -142,7 +142,7 @@ export function Header() {
                 <div role="dialog" aria-label="Subscribe to the newsletter" className={POPOVER}>
                   <p className="font-serif text-lg text-white">The Fena Daily newsletter</p>
                   <p className="mt-1 text-[0.8125rem] leading-relaxed text-zinc-400">
-                    The day&apos;s most useful stories across AI, football, crypto and more. Free, once a day.
+                    The most useful Fena Daily stories across AI, football, crypto and more. Free, no spam.
                   </p>
                   <NewsletterForm stacked />
                 </div>
@@ -213,7 +213,7 @@ export function Header() {
 
               <div className="mt-6 border-t border-rule pt-5">
                 <p className="font-serif text-lg text-white">The Fena Daily newsletter</p>
-                <p className="mt-1 text-[0.8125rem] text-zinc-400">Free, once a day.</p>
+                <p className="mt-1 text-[0.8125rem] text-zinc-400">Free, no spam.</p>
                 <NewsletterForm stacked />
               </div>
             </div>

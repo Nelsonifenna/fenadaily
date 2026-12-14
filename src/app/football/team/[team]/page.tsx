@@ -10,6 +10,8 @@ import { FootballSubNav } from "@/components/football/FootballSubNav";
 import { MatchCard } from "@/components/football/MatchCard";
 
 export const revalidate = 900;
+export const dynamicParams = true;
+export function generateStaticParams() { return [] as { team: string }[]; }
 
 type Params = { team: string };
 

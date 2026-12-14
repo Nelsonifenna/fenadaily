@@ -39,17 +39,17 @@ export default function robots(): MetadataRoute.Robots {
         // Discover and rich previews. The more-specific /api/og allow overrides
         // the broader /api/ disallow per Google's longest-match rule.
         allow: ["/", "/api/og"],
-        disallow: ["/api/", "/search"],
+        disallow: ["/api/"],
       },
       {
         userAgent: AI_SEARCH_CRAWLERS,
         allow: ["/", "/api/og"],
-        disallow: ["/api/", "/search"],
+        disallow: ["/api/"],
       },
       {
         userAgent: SEARCH_CRAWLERS,
         allow: ["/", "/api/og"],
-        disallow: ["/api/", "/search"],
+        disallow: ["/api/"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
