@@ -315,30 +315,24 @@ async function getStandings(competitionSlug: string) {
 
 async function getTeamMatches(teamSlug: string) {
   // football-data has no "find team by name" search endpoint on the free
-  // tier, so team pages resolve the team from whichever fixtures/results
-  // currently reference that slug (populated the first time any match
-  // involving that team is fetched elsewhere on the site).
+  // tier, so team pages resolve the team from fixtures/results in a
+  // near-term window. Ranges go through getMatchesInRange so the provider
+  // date cap and exclusive end date are handled in one place.
   const today = new Date();
   const past = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
   const future = new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
-  const [recentData, upcomingData] = await Promise.all([
-    fdFetch<{ matches: FDMatch[] }>(`/matches?dateFrom=${past.toISOString().slice(0,10)}&dateTo=${today.toISOString().slice(0,10)}`, REVALIDATE_FIXTURES),
-    fdFetch<{ matches: FDMatch[] }>(`/matches?dateFrom=${today.toISOString().slice(0,10)}&dateTo=${future.toISOString().slice(0,10)}`, REVALIDATE_FIXTURES),
-  ]);
+  const recent = await getMatchesInRange(past.toISOString().slice(0, 10), today.toISOString().slice(0, 10));
+  const upcoming = await getMatchesInRange(today.toISOString().slice(0, 10), future.toISOString().slice(0, 10));
 
-  const allMatches = [...(recentData?.matches ?? []), ...(upcomingData?.matches ?? [])];
-  const teamMatch = allMatches.find(
-    (m) => slugifyName(m.homeTeam.name) === teamSlug || slugifyName(m.awayTeam.name) === teamSlug
-  );
+  const belongsToTeam = (m: MatchSummary) => m.homeTeam.slug === teamSlug || m.awayTeam.slug === teamSlug;
+  const teamMatch = [...recent, ...upcoming].find(belongsToTeam);
   if (!teamMatch) return null;
-  const team = slugifyName(teamMatch.homeTeam.name) === teamSlug ? toTeamRef(teamMatch.homeTeam) : toTeamRef(teamMatch.awayTeam);
-
-  const belongsToTeam = (m: FDMatch) => slugifyName(m.homeTeam.name) === teamSlug || slugifyName(m.awayTeam.name) === teamSlug;
+  const team = teamMatch.homeTeam.slug === teamSlug ? teamMatch.homeTeam : teamMatch.awayTeam;
 
   return {
     team,
-    recent: (recentData?.matches ?? []).filter(belongsToTeam).map(toMatchSummary),
-    upcoming: (upcomingData?.matches ?? []).filter(belongsToTeam).map(toMatchSummary),
+    recent: recent.filter(belongsToTeam),
+    upcoming: upcoming.filter(belongsToTeam),
   };
 }
 
