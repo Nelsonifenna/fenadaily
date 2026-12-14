@@ -36,7 +36,7 @@ export const WATCH_LIVE_DEFAULT_URL: string = process.env.FOOTBALL_WATCH_LIVE_UR
 // Revalidation windows (seconds). Live-match data goes stale fast; fixtures,
 // standings and team pages change far less often.
 export const REVALIDATE_LIVE        = Number(process.env.FOOTBALL_REVALIDATE_LIVE_SECONDS)        || 60;
-export const REVALIDATE_FIXTURES    = Number(process.env.FOOTBALL_REVALIDATE_FIXTURES_SECONDS)    || 900;   // 15 min
+export const REVALIDATE_FIXTURES    = Number(process.env.FOOTBALL_REVALIDATE_FIXTURES_SECONDS)    || 300;   // 5 min: shared window is 2 requests, well inside 10/min, and prediction auto-settlement should land promptly after full time
 export const REVALIDATE_MATCH       = Number(process.env.FOOTBALL_REVALIDATE_MATCH_SECONDS)       || 300;   // 5 min
 export const REVALIDATE_STANDINGS   = Number(process.env.FOOTBALL_REVALIDATE_STANDINGS_SECONDS)   || 3600;  // 1 hour
 

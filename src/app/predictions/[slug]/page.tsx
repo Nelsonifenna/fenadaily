@@ -31,7 +31,7 @@ import { breadcrumbSchema } from "@/predictions/page-meta";
 import { SITE_URL, predictionOgImagePath, predictionOgImageUrl, predictionUrl } from "@/predictions/urls";
 import { getDefaultAuthor } from "@/lib/authors";
 
-export const revalidate = 600;
+export const revalidate = 300;
 
 // Rendered on first request, then cached (ISR) and refreshed by the
 // WordPress webhook — no build-time dependency on the CMS.

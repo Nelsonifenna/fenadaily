@@ -10,7 +10,7 @@ import { TODAY_GROUPS, computeStats, dayKey, effectiveStatus, isForDay, pickFeat
 import { breadcrumbSchema, hubMetadata } from "@/predictions/page-meta";
 import { SITE_URL } from "@/predictions/urls";
 
-export const revalidate = 600;
+export const revalidate = 300;
 
 const TITLE = "Football Predictions Today, Accumulators & Booking Codes";
 const DESC =

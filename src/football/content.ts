@@ -200,3 +200,18 @@ export async function getSitemapMatches(): Promise<MatchSummary[]> {
     return [];
   }
 }
+
+// Matches between two ISO dates for prediction auto-settlement. Unlike
+// the page wrappers above, provider failure returns [] instead of
+// throwing: settlement is an enhancement over the manual WordPress
+// status, so a provider hiccup must leave predictions exactly as the
+// editor left them, never flip a settled page back or 500 it.
+export async function getMatchesBetween(from: string, to: string): Promise<MatchSummary[]> {
+  if (!isFootballConfigured()) return [];
+  try {
+    return await getFootballProvider().getMatchesInRange(from, to);
+  } catch (err) {
+    console.error("[football] getMatchesBetween failed:", err);
+    return [];
+  }
+}

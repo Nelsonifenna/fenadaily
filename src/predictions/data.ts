@@ -15,7 +15,8 @@ import {
   normalizeContentHtml,
   sanitizeContentHtml,
 } from "@/lib/wordpress";
-import { getMatchesForDateSlug } from "@/football/content";
+import { getMatchesBetween, getMatchesForDateSlug } from "@/football/content";
+import { applyAutoSettlement } from "./settle";
 import { buildMatchSlug, formatDateSlug } from "@/football/slug";
 import { isFootballConfigured } from "@/football/config";
 import type {
@@ -252,8 +253,32 @@ const fetchList = cache(async (): Promise<ListResult> => {
  * (homepage/football strips, related predictions, sitemap) that must never
  * fail because of predictions.
  */
+/**
+ * Auto-settle pending selections from provider results (see settle.ts).
+ * Only predictions with a pending selection kicked off in the last 45
+ * days (or live now) trigger a provider fetch, one cached range request
+ * set shared with the football pages. Provider failure leaves the
+ * manual WordPress status untouched.
+ */
+async function autoSettle(predictions: Prediction[]): Promise<Prediction[]> {
+  if (!isFootballConfigured()) return predictions;
+  const now = Date.now();
+  const horizon = now + 3 * 60 * 60 * 1000; // live matches kicked off recently
+  const floor = now - 45 * 24 * 60 * 60 * 1000;
+  const kickoffs = predictions
+    .flatMap((p) => p.selections)
+    .filter((s) => s.status === "pending" && s.kickoff)
+    .map((s) => new Date(s.kickoff as string).getTime())
+    .filter((t) => Number.isFinite(t) && t >= floor && t <= horizon);
+  if (kickoffs.length === 0) return predictions;
+  const from = new Date(Math.min(...kickoffs)).toISOString().slice(0, 10);
+  const to = new Date(Math.min(Math.max(...kickoffs), now)).toISOString().slice(0, 10);
+  const matches = await getMatchesBetween(from, to);
+  return applyAutoSettlement(predictions, matches);
+}
+
 export async function getAllPredictions(): Promise<Prediction[]> {
-  return (await fetchList()).items;
+  return autoSettle((await fetchList()).items);
 }
 
 /**
@@ -267,7 +292,7 @@ export async function getAllPredictionsStrict(): Promise<Prediction[]> {
   if (!r.ok && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
     throw new PredictionsUnavailableError("Predictions list unavailable");
   }
-  return r.items;
+  return autoSettle(r.items);
 }
 
 /**
@@ -291,7 +316,7 @@ export const getPredictionBySlug = cache(async (slug: string): Promise<Predictio
   }
   const data = await res.json().catch(() => null);
   if (!Array.isArray(data) || !isRawPrediction(data[0])) return null;
-  return mapPrediction(data[0]);
+  return (await autoSettle([mapPrediction(data[0])]))[0];
 });
 
 /**

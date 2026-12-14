@@ -4,7 +4,7 @@ import { getAllPredictionsStrict as getAllPredictions } from "@/predictions/data
 import { isAccumulator } from "@/predictions/logic";
 import { hubMetadata } from "@/predictions/page-meta";
 
-export const revalidate = 600;
+export const revalidate = 300;
 
 const TITLE = "Football Accumulator Predictions & Booking Codes";
 const DESC =
