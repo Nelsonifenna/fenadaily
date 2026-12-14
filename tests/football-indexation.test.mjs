@@ -8,7 +8,7 @@ const match = (over = {}) => ({
   id: "1",
   slug: "arsenal-fc-vs-chelsea-fc-december-20-2026",
   competition: { id: "1", name: "Premier League", slug: "premier-league" },
-  kickoff: "2026-12-20T17:30:00Z",
+  kickoff: "2026-12-19T17:30:00Z",
   status: "scheduled",
   homeTeam: { id: "1", name: "Arsenal FC", slug: "arsenal-fc" },
   awayTeam: { id: "2", name: "Chelsea FC", slug: "chelsea-fc" },
