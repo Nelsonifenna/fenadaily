@@ -12,7 +12,12 @@ import { isAccumulator, isIndexable, isSingle } from "@/predictions/logic";
 // publish webhook is in use. Here the CDN caches the response for five
 // minutes (s-maxage) and revalidates in the background after that, while
 // every underlying fetch is itself cached, so regeneration is light and
-// a newly published article appears within about five minutes.
+// a newly published article appears within about five minutes. The
+// revalidate export is required: without it Next prerenders this GET
+// route handler once and the s-maxage header alone does not refresh it
+// (live Age passed 17 minutes on 2026-12-14).
+export const revalidate = 300;
+
 type SitemapEntry = {
   url: string;
   lastModified?: Date;
@@ -140,6 +145,14 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
     // uses lastmod to judge whether a URL actually changed since its last
     // crawl, so a value that's always "now" is misleading rather than helpful.
     const posts = await getAllPostsForSitemap();
+    // getAllPostsForSitemap returns [] on a WordPress fetch failure
+    // rather than throwing. The site always has published articles, so
+    // an empty result at runtime means WordPress is unreachable: throw
+    // so ISR keeps serving the last good sitemap instead of caching one
+    // with every article missing.
+    if (posts.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
+      throw new Error("[sitemap] no posts returned from WordPress");
+    }
     articleRoutes = posts.map((post) => ({
       url: `${SITE_URL}/article/${post.slug}`,
       lastModified: new Date(post.dateModified),

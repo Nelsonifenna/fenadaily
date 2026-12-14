@@ -1,8 +1,9 @@
 import { getLatestPosts } from "@/lib/content";
 
 // RSS feed of the latest articles. Freshness signal for readers, feed
-// readers and aggregators; the publish webhook revalidates article paths,
-// and this 1h window matches the underlying WordPress fetch cache.
+// readers and aggregators; this five minute window matches the
+// underlying WordPress post fetch cache, so a newly published article
+// appears in the feed within about five minutes with no webhook.
 export const revalidate = 300;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
@@ -18,6 +19,12 @@ function escapeXml(value: string): string {
 
 export async function GET() {
   const posts = await getLatestPosts(30);
+  // An empty result means the WordPress fetch failed (the site always
+  // has published articles). Throw so ISR keeps serving the last good
+  // feed instead of caching an empty one.
+  if (posts.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
+    throw new Error("[feed] no posts returned from WordPress");
+  }
   const items = posts
     .map((post) => {
       const url = `${SITE_URL}/article/${post.slug}`;
