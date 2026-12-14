@@ -15,6 +15,7 @@ import { H2HList } from "@/components/football/H2HList";
 import { MatchFAQ } from "@/components/football/MatchFAQ";
 import { MatchCard } from "@/components/football/MatchCard";
 import { getPostsByCategory } from "@/lib/wordpress";
+import { broadcasterGuide, kickoffTimes } from "@/football/broadcasters";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -36,8 +37,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       ? `${match.homeTeam.name} vs ${match.awayTeam.name}: Result, Score and Match Centre`
       : match.status === "live" || match.status === "paused"
         ? `${match.homeTeam.name} vs ${match.awayTeam.name}: Live Score and Match Centre`
-        : `${match.homeTeam.name} vs ${match.awayTeam.name}: Kickoff Time, Preview and Match Centre`;
-  const description = `${match.homeTeam.name} vs ${match.awayTeam.name} in the ${match.competition.name}: kickoff time in UTC, score and standings where available.`;
+        : `${match.homeTeam.name} vs ${match.awayTeam.name}: Where to Watch Live, Kickoff Time and TV Guide`;
+  const description = match.status === "finished"
+    ? `${match.homeTeam.name} vs ${match.awayTeam.name} result and score in the ${match.competition.name}, with match details and standings where available.`
+    : `Where to watch ${match.homeTeam.name} vs ${match.awayTeam.name} live in the ${match.competition.name}: TV channel and streaming guidance for Nigeria, the UK, the US and India, plus kickoff times. Fena Daily does not stream the match.`;
   const matchUrl = `${SITE_URL}/football/watch/${slug}`;
 
   return {
@@ -143,6 +146,30 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
             {match.watchLiveUrl.startsWith("http") && (
               <div className="mt-6">
                 <WatchLiveButton href={match.watchLiveUrl} />
+              </div>
+            )}
+
+            {/* Where to watch: honest guidance, Fena Daily does not stream */}
+            {match.status !== "finished" && (
+              <div className="mt-8 border-t border-rule pt-6">
+                <h2 className="text-lg font-bold text-white sm:text-xl">Where to watch {match.homeTeam.name} vs {match.awayTeam.name} live</h2>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+                  Fena Daily does not stream this match and does not link to unofficial streams. Broadcast rights vary by country and the channel assigned to a match can change, so confirm with the broadcaster guide before kickoff.
+                </p>
+                <dl className="mt-4 space-y-3">
+                  {broadcasterGuide(match.competition.slug).map((g) => (
+                    <div key={g.region} className="grid gap-1 sm:grid-cols-[220px_1fr]">
+                      <dt className="text-sm font-semibold text-white">{g.region}</dt>
+                      <dd className="text-sm leading-relaxed text-zinc-300">{g.guidance}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <h3 className="mt-6 text-base font-bold text-white">Kickoff time</h3>
+                <ul className="mt-2 grid gap-1 text-sm text-zinc-300 sm:grid-cols-2">
+                  {kickoffTimes(match.kickoff).map((k) => (
+                    <li key={k.label}><span className="font-semibold text-white">{k.label}:</span> {k.time}</li>
+                  ))}
+                </ul>
               </div>
             )}
 

@@ -46,6 +46,8 @@ export function buildSportsEventSchema(match: Match, matchUrl: string) {
     "@id": `${matchUrl}#event`,
     name,
     startDate: match.kickoff,
+    endDate: new Date(new Date(match.kickoff).getTime() + 2 * 60 * 60 * 1000).toISOString(),
+    image: `${SITE_URL}/api/og?title=${encodeURIComponent(name)}&category=${encodeURIComponent(match.competition.name)}&type=article`,
     eventStatus: EVENT_STATUS[match.status],
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url: matchUrl,

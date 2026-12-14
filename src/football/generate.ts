@@ -14,6 +14,7 @@
 // how the strings were produced.
 
 import type { Match, TeamForm, HeadToHead, TeamRef, StandingRow } from "./types";
+import { broadcasterGuide, kickoffTimes } from "./broadcasters";
 
 function formPoints(form: TeamForm): number {
   return form.results.reduce((sum, r) => sum + (r === "W" ? 3 : r === "D" ? 1 : 0), 0);
@@ -120,15 +121,25 @@ export function generateFAQs(match: Match): FAQItem[] {
   const utcTime = kickoff.toISOString().slice(11, 16);
   const dateLabel = kickoff.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+  const times = kickoffTimes(match.kickoff).map((k) => `${k.label} ${k.time}`).join(", ");
   faqs.push({
     question: `What time does ${match.homeTeam.name} vs ${match.awayTeam.name} kick off?`,
-    answer: `Kickoff is at ${utcTime} UTC on ${dateLabel}. Check your local time zone for the equivalent time where you are.`,
+    answer: `Kickoff is at ${utcTime} UTC on ${dateLabel}. By time zone: ${times}.`,
   });
 
-  faqs.push({
-    question: `Where can I watch ${match.homeTeam.name} vs ${match.awayTeam.name}?`,
-    answer: `Fena Daily does not stream this match. Broadcast rights vary by country, so check your local sports broadcaster or official competition listings for confirmed coverage where you are. This page tracks the kickoff time, score and match details.`,
-  });
+  if (match.status !== "finished") {
+    const guide = broadcasterGuide(match.competition.slug)
+      .map((g) => `${g.region}: ${g.guidance}`)
+      .join(" ");
+    faqs.push({
+      question: `Where can I watch ${match.homeTeam.name} vs ${match.awayTeam.name} live?`,
+      answer: `Fena Daily does not stream this match. ${guide} Rights and channel assignments can change, so confirm with the broadcaster before kickoff.`,
+    });
+    faqs.push({
+      question: `Is ${match.homeTeam.name} vs ${match.awayTeam.name} on TV?`,
+      answer: `Coverage depends on your country. ${guide}`,
+    });
+  }
 
   if (match.venue?.name) {
     faqs.push({
