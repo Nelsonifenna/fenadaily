@@ -69,7 +69,7 @@ test("postponed and cancelled matches are not indexable", () => {
 });
 
 test("selection dedupes and sorts by kickoff", () => {
-  const later = match({ id: "2", slug: "b", kickoff: "2026-12-21T15:00:00Z" });
+  const later = match({ id: "2", slug: "b", kickoff: "2026-12-20T15:00:00Z" });
   const earlier = match({ id: "3", slug: "a", kickoff: "2026-12-15T15:00:00Z" });
   assert.deepEqual(selectIndexableMatches([later, earlier, earlier], NOW).map((m) => m.slug), ["a", "b"]);
 });
