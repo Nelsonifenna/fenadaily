@@ -6,6 +6,7 @@ import { getMatchBySlug, getCompetitionPage } from "@/football/content";
 import { generateMatchPreview, generateFAQs } from "@/football/generate";
 import { buildSportsEventSchema, buildBreadcrumbSchema, buildFAQSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
+import { isIndexableMatch } from "@/football/indexation";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import { MatchStatusBadge } from "@/components/football/MatchStatusBadge";
 import { WatchLiveButton } from "@/components/football/WatchLiveButton";
@@ -27,13 +28,20 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     return { title: "Match Not Found", robots: { index: false, follow: false } };
   }
 
-  const title = `${match.homeTeam.name} vs ${match.awayTeam.name}: Watch Live, Kickoff Time & Preview`;
-  const description = `${match.homeTeam.name} vs ${match.awayTeam.name}, ${match.competition.name} kickoff time, team news, head-to-head record, standings and where to watch live.`;
+  const indexable = isIndexableMatch(match);
+  const title =
+    match.status === "finished"
+      ? `${match.homeTeam.name} vs ${match.awayTeam.name}: Result, Score and Match Centre`
+      : match.status === "live" || match.status === "paused"
+        ? `${match.homeTeam.name} vs ${match.awayTeam.name}: Live Score and Match Centre`
+        : `${match.homeTeam.name} vs ${match.awayTeam.name}: Kickoff Time, Preview and Match Centre`;
+  const description = `${match.homeTeam.name} vs ${match.awayTeam.name} in the ${match.competition.name}: kickoff time in UTC, score, head-to-head record, form and standings where available.`;
   const matchUrl = `${SITE_URL}/football/watch/${slug}`;
 
   return {
     title,
     description,
+    robots: indexable ? { index: true, follow: true } : { index: false, follow: true },
     alternates: { canonical: matchUrl, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     openGraph: {
       type: "website",
@@ -69,12 +77,12 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
   ]);
 
   const relatedMatches = (competitionData?.matches ?? [])
-    .filter((m) => m.id !== match.id)
+    .filter((m) => m.id !== match.id && isIndexableMatch(m))
     .slice(0, 4);
 
   const kickoffDate = new Date(match.kickoff);
-  const dateLabel = kickoffDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const timeLabel = kickoffDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+  const dateLabel = kickoffDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const timeLabel = `${kickoffDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
 
   const pageSchema = {
     "@context": "https://schema.org",
@@ -124,15 +132,17 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-rule px-4 py-6 text-center">
                 <span className="text-lg font-semibold text-white sm:text-xl">{match.homeTeam.name}</span>
                 <span className="text-3xl font-black tabular-nums text-white sm:text-4xl">
-                  {match.score.home ?? "–"} : {match.score.away ?? "–"}
+                  {match.score.home ?? "-"} : {match.score.away ?? "-"}
                 </span>
                 <span className="text-lg font-semibold text-white sm:text-xl">{match.awayTeam.name}</span>
               </div>
             )}
 
-            <div className="mt-6">
-              <WatchLiveButton href={match.watchLiveUrl} />
-            </div>
+            {match.watchLiveUrl.startsWith("http") && (
+              <div className="mt-6">
+                <WatchLiveButton href={match.watchLiveUrl} />
+              </div>
+            )}
 
             {/* Match preview */}
             <div className="mt-8 space-y-4 border-t border-rule pt-6 font-serif text-[1.0625rem] leading-[1.7] text-zinc-200">
@@ -197,9 +207,11 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
               </div>
             </div>
 
-            <div className="mt-8 border-t border-rule pt-6">
-              <WatchLiveButton href={match.watchLiveUrl} />
-            </div>
+            {match.watchLiveUrl.startsWith("http") && (
+              <div className="mt-8 border-t border-rule pt-6">
+                <WatchLiveButton href={match.watchLiveUrl} />
+              </div>
+            )}
           </div>
 
           {/* Related matches */}

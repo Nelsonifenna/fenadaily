@@ -7,6 +7,7 @@ import type { Match, MatchSummary, StandingRow, CompetitionRef, TeamRef } from "
 import { getFootballProvider } from "./providers";
 import { parseMatchSlug, toApiDate } from "./slug";
 import { isFootballConfigured } from "./config";
+import { selectIndexableMatches, INDEX_PAST_DAYS, INDEX_FUTURE_DAYS } from "./indexation";
 
 function daysFromNow(days: number): Date {
   const d = new Date();
@@ -91,7 +92,9 @@ export async function getTeamPage(
 ): Promise<{ team: TeamRef; upcoming: MatchSummary[]; recent: MatchSummary[] } | null> {
   if (!isFootballConfigured()) return null;
   try {
-    return await getFootballProvider().getTeamMatches(teamSlug);
+    const data = await getFootballProvider().getTeamMatches(teamSlug);
+    if (!data) return null;
+    return { ...data, upcoming: data.upcoming.slice(0, 12), recent: data.recent.slice(0, 12) };
   } catch (err) {
     console.error(`[football] getTeamPage("${teamSlug}") failed:`, err);
     return null;
@@ -103,24 +106,36 @@ export async function getCompetitionPage(
 ): Promise<{ competition: CompetitionRef; matches: MatchSummary[] } | null> {
   if (!isFootballConfigured()) return null;
   try {
-    return await getFootballProvider().getCompetitionMatches(competitionSlug);
+    const data = await getFootballProvider().getCompetitionMatches(competitionSlug);
+    if (!data) return null;
+    const now = Date.now();
+    const horizon = now + 21 * 24 * 60 * 60 * 1000;
+    return {
+      ...data,
+      matches: data.matches
+        .filter((m) => {
+          const kickoff = new Date(m.kickoff).getTime();
+          return kickoff >= now - 24 * 60 * 60 * 1000 && kickoff <= horizon;
+        })
+        .sort((a, b) => a.kickoff.localeCompare(b.kickoff))
+        .slice(0, 24),
+    };
   } catch (err) {
     console.error(`[football] getCompetitionPage("${competitionSlug}") failed:`, err);
     return null;
   }
 }
 
-// Used by the main sitemap (src/app/sitemap.ts) to automatically list every
-// match page currently worth indexing: recently finished (still useful for
-// "result" searches) through two weeks out (fixture/"where to watch"
-// searches). No manual publishing step — whatever the provider returns here
-// is what gets crawled.
+// Used by the main sitemap to list exactly the match pages the indexation
+// policy allows: near-term major-competition or popular-team matches only.
+// The watch page applies the same policy to its robots meta.
 export async function getSitemapMatches(): Promise<MatchSummary[]> {
   if (!isFootballConfigured()) return [];
   try {
-    const from = toApiDate(daysFromNow(-3));
-    const to = toApiDate(daysFromNow(14));
-    return await getFootballProvider().getMatchesInRange(from, to);
+    const from = toApiDate(daysFromNow(-INDEX_PAST_DAYS));
+    const to = toApiDate(daysFromNow(INDEX_FUTURE_DAYS));
+    const matches = await getFootballProvider().getMatchesInRange(from, to);
+    return selectIndexableMatches(matches);
   } catch (err) {
     console.error("[football] getSitemapMatches failed:", err);
     return [];

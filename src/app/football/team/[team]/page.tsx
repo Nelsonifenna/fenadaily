@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTeamPage } from "@/football/content";
 import { buildBreadcrumbSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
+import { isPopularTeamSlug } from "@/football/indexation";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import { FootballSubNav } from "@/components/football/FootballSubNav";
 import { MatchCard } from "@/components/football/MatchCard";
@@ -17,13 +18,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const data = await getTeamPage(slug);
   if (!data) return { title: "Team Not Found", robots: { index: false, follow: false } };
 
-  const title = `${data.team.name}: Fixtures, Results & Where to Watch`;
-  const description = `${data.team.name} upcoming fixtures, recent results, and kickoff times, updated automatically.`;
+  const title = `${data.team.name}: Fixtures and Results`;
+  const description = `${data.team.name} upcoming fixtures, recent results and kickoff times in UTC.`;
   const teamUrl = `${SITE_URL}/football/team/${slug}`;
 
   return {
     title,
     description,
+    robots: isPopularTeamSlug(slug) ? { index: true, follow: true } : { index: false, follow: true },
     alternates: { canonical: teamUrl, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     openGraph: { type: "website", url: teamUrl, title, description },
     twitter: { card: "summary", title, description },
@@ -55,7 +57,7 @@ export default async function TeamPage({ params }: { params: Promise<Params> }) 
             <span className="kicker">Team</span>
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">{data.team.name}</h1>
             <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
-              Upcoming fixtures and recent results for {data.team.name}, with kickoff times and links to watch.
+              Upcoming fixtures and recent results for {data.team.name}, with kickoff times in UTC.
             </p>
           </div>
 

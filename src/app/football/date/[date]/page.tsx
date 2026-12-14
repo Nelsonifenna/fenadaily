@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getMatchesForDateSlug } from "@/football/content";
 import { buildBreadcrumbSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
+import { isIndexableDateSlug } from "@/football/indexation";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import { FootballSubNav } from "@/components/football/FootballSubNav";
 import { MatchCard } from "@/components/football/MatchCard";
@@ -27,12 +28,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!label) return { title: "Not Found", robots: { index: false, follow: false } };
 
   const title = `Football Matches on ${label}`;
-  const description = `Every football fixture scheduled for ${label}, kickoff times, competitions, and where to watch.`;
+  const description = `Football fixtures scheduled for ${label} in the competitions Fena Daily covers, with kickoff times in UTC.`;
   const dateUrl = `${SITE_URL}/football/date/${date}`;
 
   return {
     title,
     description,
+    robots: isIndexableDateSlug(date) ? { index: true, follow: true } : { index: false, follow: true },
     alternates: { canonical: dateUrl, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     openGraph: { type: "website", url: dateUrl, title, description },
     twitter: { card: "summary", title, description },

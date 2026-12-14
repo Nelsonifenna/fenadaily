@@ -49,7 +49,7 @@ export function buildSportsEventSchema(match: Match, matchUrl: string) {
     eventStatus: EVENT_STATUS[match.status],
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url: matchUrl,
-    description: `${name} — ${match.competition.name}${match.venue?.name ? ` at ${match.venue.name}` : ""}.`,
+    description: `${name}, ${match.competition.name}${match.venue?.name ? ` at ${match.venue.name}` : ""}.`,
     sport: "Football",
     ...(match.venue?.name
       ? {

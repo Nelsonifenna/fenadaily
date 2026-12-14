@@ -8,6 +8,7 @@ import type {
 } from "../types";
 import { FOOTBALL_API_BASE_URL, FOOTBALL_API_KEY, WATCH_LIVE_DEFAULT_URL, REVALIDATE_FIXTURES, REVALIDATE_MATCH, REVALIDATE_STANDINGS } from "../config";
 import { slugifyName, buildMatchSlug } from "../slug";
+import { chunkInclusiveRange, isKickoffInRange } from "../date-range";
 import { getCompetitionByProviderId, getCompetitionBySlug } from "../competitions";
 
 type FDTeam = { id: number; name: string; shortName?: string; tla?: string; crest?: string };
@@ -152,8 +153,28 @@ function toMatchFull(m: FDMatch): Match {
 }
 
 async function getMatchesInRange(from: string, to: string): Promise<MatchSummary[]> {
-  const data = await fdFetch<{ matches: FDMatch[] }>(`/matches?dateFrom=${from}&dateTo=${to}`, REVALIDATE_FIXTURES);
-  return data?.matches?.map(toMatchSummary) ?? [];
+  // dateTo is exclusive and wide ranges are rejected on the free tier,
+  // so fetch short inclusive chunks (see ../date-range) and merge. Chunks
+  // run in parallel but are few, and every response is fetch-cached.
+  const chunks = chunkInclusiveRange(from, to);
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      fdFetch<{ matches: FDMatch[] }>(
+        `/matches?dateFrom=${chunk.from}&dateTo=${chunk.toExclusive}`,
+        REVALIDATE_FIXTURES,
+      ),
+    ),
+  );
+  const seen = new Set<number>();
+  const matches: MatchSummary[] = [];
+  for (const data of results) {
+    for (const m of data?.matches ?? []) {
+      if (seen.has(m.id) || !isKickoffInRange(m.utcDate, from, to)) continue;
+      seen.add(m.id);
+      matches.push(toMatchSummary(m));
+    }
+  }
+  return matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
 }
 
 async function getLiveMatches(): Promise<MatchSummary[]> {
@@ -188,13 +209,16 @@ async function getMatchBySlugParts(parts: SlugParts): Promise<Match | null> {
   const year = Number(dateMatch[3]);
   const dateStr = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
-  const data = await fdFetch<{ matches: FDMatch[] }>(`/matches?dateFrom=${dateStr}&dateTo=${dateStr}`, REVALIDATE_MATCH);
-  const candidate = data?.matches?.find(
-    (m) => slugifyName(m.homeTeam.name) === parts.homeSlug && slugifyName(m.awayTeam.name) === parts.awaySlug
+  const dayMatches = await getMatchesInRange(dateStr, dateStr);
+  const candidate = dayMatches.find(
+    (m) => m.homeTeam.slug === parts.homeSlug && m.awayTeam.slug === parts.awaySlug
   );
   if (!candidate) return null;
 
-  const match = toMatchFull(candidate);
+  const match: Match = {
+    ...candidate,
+    watchLiveUrl: WATCH_LIVE_DEFAULT_URL || `/football/competition/${candidate.competition.slug}`,
+  };
 
   // Best-effort enrichment — each call degrades independently so a failure
   // in one (e.g. head-to-head not permitted on your plan) never blocks the
@@ -207,8 +231,14 @@ async function getMatchBySlugParts(parts: SlugParts): Promise<Match | null> {
     fdFetch<{ matches: FDMatch[] }>(`/teams/${candidate.awayTeam.id}/matches?status=FINISHED&limit=5`, REVALIDATE_FIXTURES),
   ]);
 
-  if (detail?.referees?.length) {
-    match.referee = detail.referees.find((r) => r.name)?.name ?? match.referee;
+  if (detail) {
+    const full = toMatchFull(detail);
+    match.matchday = full.matchday;
+    match.season = full.season;
+    match.referee = full.referee;
+    match.venue = full.venue ?? match.venue;
+    match.status = full.status;
+    match.score = full.score;
   }
 
   if (h2h?.matches?.length) {
@@ -287,7 +317,7 @@ async function getTeamMatches(teamSlug: string) {
   // involving that team is fetched elsewhere on the site).
   const today = new Date();
   const past = new Date(today.getTime() - 14 * 24 * 60 * 60 * 1000);
-  const future = new Date(today.getTime() + 21 * 24 * 60 * 60 * 1000);
+  const future = new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
   const [recentData, upcomingData] = await Promise.all([
     fdFetch<{ matches: FDMatch[] }>(`/matches?dateFrom=${past.toISOString().slice(0,10)}&dateTo=${today.toISOString().slice(0,10)}`, REVALIDATE_FIXTURES),
     fdFetch<{ matches: FDMatch[] }>(`/matches?dateFrom=${today.toISOString().slice(0,10)}&dateTo=${future.toISOString().slice(0,10)}`, REVALIDATE_FIXTURES),
@@ -317,9 +347,18 @@ async function getCompetitionMatches(competitionSlug: string) {
     REVALIDATE_FIXTURES
   );
   if (!data) return null;
+  const now = Date.now();
+  const horizon = now + 21 * 24 * 60 * 60 * 1000;
   return {
     competition: toCompetitionRef(data.competition),
-    matches: data.matches.map(toMatchSummary),
+    matches: data.matches
+      .map(toMatchSummary)
+      .filter((m) => {
+        const kickoff = new Date(m.kickoff).getTime();
+        return kickoff >= now - 24 * 60 * 60 * 1000 && kickoff <= horizon;
+      })
+      .sort((a, b) => a.kickoff.localeCompare(b.kickoff))
+      .slice(0, 24),
   };
 }
 

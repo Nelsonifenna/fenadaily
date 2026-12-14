@@ -1,0 +1,106 @@
+// Indexation policy for football match pages.
+//
+// The provider can describe a whole season, which would create well over a
+// thousand near-identical match pages. Only near-term matches in major
+// competitions, or involving widely followed teams, carry enough search
+// value to index. Everything else stays reachable for readers but is
+// noindex, follow, and is kept out of the sitemap. The same function gates
+// both the page robots meta and the sitemap, so the two can never disagree.
+
+import type { MatchSummary } from "./types";
+
+export const INDEX_PAST_DAYS = 3;
+export const INDEX_FUTURE_DAYS = 10;
+
+const MAJOR_COMPETITIONS = new Set([
+  "premier-league",
+  "champions-league",
+  "la-liga",
+  "bundesliga",
+  "serie-a",
+  "ligue-1",
+]);
+
+// Slug fragments for widely followed clubs. A match involving one of these
+// is indexable even outside the major competitions above, for example a
+// popular club in the Championship or Eredivisie.
+const POPULAR_TEAM_FRAGMENTS = [
+  "arsenal",
+  "aston-villa",
+  "atletico",
+  "barcelona",
+  "bayern",
+  "borussia-dortmund",
+  "celtic",
+  "chelsea",
+  "inter",
+  "juventus",
+  "liverpool",
+  "manchester-city",
+  "manchester-united",
+  "milan",
+  "napoli",
+  "newcastle",
+  "paris-saint-germain",
+  "psg",
+  "rangers",
+  "real-madrid",
+  "roma",
+  "tottenham",
+];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function isPopularTeamSlug(slug: string): boolean {
+  return POPULAR_TEAM_FRAGMENTS.some((fragment) => slug.includes(fragment));
+}
+
+export function isIndexableMatch(
+  match: Pick<MatchSummary, "competition" | "kickoff" | "status" | "homeTeam" | "awayTeam" | "score">,
+  now: Date = new Date(),
+): boolean {
+  if (match.status === "postponed" || match.status === "cancelled" || match.status === "unknown") {
+    return false;
+  }
+  const kickoff = new Date(match.kickoff).getTime();
+  if (Number.isNaN(kickoff)) return false;
+  const start = now.getTime() - INDEX_PAST_DAYS * DAY_MS;
+  const end = now.getTime() + INDEX_FUTURE_DAYS * DAY_MS;
+  if (kickoff < start || kickoff > end) return false;
+  // A finished match only earns indexing once it carries a real score.
+  if (match.status === "finished" && (match.score.home === null || match.score.away === null)) {
+    return false;
+  }
+  return (
+    MAJOR_COMPETITIONS.has(match.competition.slug) ||
+    isPopularTeamSlug(match.homeTeam.slug) ||
+    isPopularTeamSlug(match.awayTeam.slug)
+  );
+}
+
+export function selectIndexableMatches(matches: MatchSummary[], now: Date = new Date()): MatchSummary[] {
+  const seen = new Set<string>();
+  return matches
+    .filter((match) => {
+      if (seen.has(match.slug)) return false;
+      seen.add(match.slug);
+      return isIndexableMatch(match, now);
+    })
+    .sort((a, b) => new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime());
+}
+
+// Date listing pages are only useful to search engines around the day
+// itself. Older or far-future date pages stay usable but noindex.
+export function isIndexableDateSlug(dateSlug: string, now: Date = new Date()): boolean {
+  const parsed = dateSlug.match(/^([a-z]+)-(\d{1,2})-(\d{4})$/);
+  if (!parsed) return false;
+  const months = [
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december",
+  ];
+  const month = months.indexOf(parsed[1]);
+  if (month === -1) return false;
+  const date = Date.UTC(Number(parsed[3]), month, Number(parsed[2]));
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return date >= today - DAY_MS && date <= today + 7 * DAY_MS;
+}

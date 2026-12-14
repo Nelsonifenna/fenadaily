@@ -192,9 +192,11 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
   }
 
   const matches = await getSitemapMatches();
+  const now = new Date();
   footballMatchRoutes = matches.map((m) => ({
     url: `${SITE_URL}/football/watch/${m.slug}`,
-    changeFrequency: "hourly" as const,
+    lastModified: new Date(Math.min(new Date(m.kickoff).getTime(), now.getTime())),
+    changeFrequency: "daily" as const,
     priority: 0.65,
   }));
 

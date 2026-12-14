@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const comp = getCompetitionBySlug(slug);
   if (!comp) return { title: "Competition Not Found", robots: { index: false, follow: false } };
 
-  const title = `${comp.name}: Fixtures, Standings & Live Scores`;
-  const description = `${comp.name} fixtures, live scores, and the current standings table, updated automatically.`;
+  const title = `${comp.name}: Fixtures, Results and Standings`;
+  const description = `${comp.name} upcoming fixtures, kickoff times in UTC, scores and the current standings table.`;
   const compUrl = `${SITE_URL}/football/competition/${slug}`;
 
   return {
@@ -72,7 +72,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
             <span className="kicker">{comp.country}</span>
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">{comp.name}</h1>
             <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
-              Upcoming fixtures and the current {comp.name} table, with kickoff times and live scores.
+              Upcoming fixtures and the current {comp.name} table, with kickoff times in UTC.
             </p>
           </div>
 

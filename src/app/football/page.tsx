@@ -13,22 +13,22 @@ import { PredictionsStrip } from "@/components/predictions/PredictionsStrip";
 export const revalidate = 300;
 
 const DESC =
-  "Live football scores, today's fixtures, kickoff times, standings, and where to watch every major match, Premier League, Champions League, La Liga, and more.";
+  "Football fixtures, results, kickoff times in UTC, standings and match centres for the Premier League, Champions League, La Liga and more.";
 
 export const metadata: Metadata = {
-  title: "Football: Live Scores, Fixtures & Where to Watch",
+  title: "Football: Fixtures, Results and Match Centres",
   description: DESC,
   alternates: { canonical: `${SITE_URL}/football`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   openGraph: {
     type: "website",
     url: `${SITE_URL}/football`,
-    title: "Football: Live Scores, Fixtures & Where to Watch | Fena Daily",
+    title: "Football: Fixtures, Results and Match Centres | Fena Daily",
     description: DESC,
     images: [{ url: `/api/og?title=Football&type=category`, width: 1200, height: 630, alt: "Football" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Football: Live Scores, Fixtures & Where to Watch | Fena Daily",
+    title: "Football: Fixtures, Results and Match Centres | Fena Daily",
     description: DESC,
     images: [`/api/og?title=Football&type=category`],
   },
@@ -56,14 +56,14 @@ export default async function FootballHomePage() {
           <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Football" }]} />
 
           <div className="border-b border-rule-strong pb-5 pt-1">
-            <span className="kicker">Live Football</span>
+            <span className="kicker">Football</span>
             <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
-              Football: Live Scores, Fixtures &amp; Where to Watch
+              Football: Fixtures, Results and Match Centres
             </h1>
             <p className="dek mt-3 max-w-2xl text-[1.0625rem] sm:text-lg">
-              Kickoff times, live scores, standings, head-to-head records and streaming links for the Premier
-              League, Champions League, La Liga, Serie A, Bundesliga, Ligue 1 and more, updated automatically
-              as fixtures are confirmed.
+              Kickoff times in UTC, scores, standings and head-to-head records for the Premier League,
+              Champions League, La Liga, Serie A, Bundesliga, Ligue 1 and more. Fena Daily does not stream
+              matches.
             </p>
           </div>
 
@@ -72,9 +72,9 @@ export default async function FootballHomePage() {
           {!configured && (
             <div className="card-fd border-b border-rule py-12 text-center sm:py-16">
               <p className="text-3xl">⚽</p>
-              <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Football data connecting…</h2>
+              <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Fixtures temporarily unavailable</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
-                Live fixtures will appear here as soon as a football data provider is configured.
+                Fixtures could not be loaded right now. Competition pages and football articles are still available below.
               </p>
             </div>
           )}

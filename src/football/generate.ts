@@ -56,7 +56,7 @@ export function generateH2HSummary(h2h: HeadToHead | undefined, home: TeamRef, a
       ? `Their last meeting finished ${last.homeTeam.name} ${last.score.home}-${last.score.away} ${last.awayTeam.name}${last.competitionName ? ` in the ${last.competitionName}` : ""}.`
       : "";
 
-  return `Across their last ${total} meeting${total === 1 ? "" : "s"}, ${home.name} have won ${h2h.homeWins}, ${away.name} have won ${h2h.awayWins}, and ${h2h.draws} ended level — ${leadPhrase}. ${lastResult}`.trim();
+  return `Across their last ${total} meeting${total === 1 ? "" : "s"}, ${home.name} have won ${h2h.homeWins}, ${away.name} have won ${h2h.awayWins}, and ${h2h.draws} ended level, ${leadPhrase}. ${lastResult}`.trim();
 }
 
 function standingLine(row: StandingRow | undefined, teamName: string): string | null {
@@ -73,7 +73,7 @@ function ordinal(n: number): string {
 export function generateMatchPreview(match: Match): string[] {
   const paragraphs: string[] = [];
   const kickoffDate = new Date(match.kickoff);
-  const dateLabel = kickoffDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const dateLabel = kickoffDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const venuePhrase = match.venue?.name ? ` at ${match.venue.name}` : "";
 
   paragraphs.push(
@@ -117,18 +117,17 @@ export type FAQItem = { question: string; answer: string };
 export function generateFAQs(match: Match): FAQItem[] {
   const faqs: FAQItem[] = [];
   const kickoff = new Date(match.kickoff);
-  const localTime = kickoff.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
   const utcTime = kickoff.toISOString().slice(11, 16);
-  const dateLabel = kickoff.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const dateLabel = kickoff.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   faqs.push({
     question: `What time does ${match.homeTeam.name} vs ${match.awayTeam.name} kick off?`,
-    answer: `Kickoff is at ${localTime} (${utcTime} UTC) on ${dateLabel}.`,
+    answer: `Kickoff is at ${utcTime} UTC on ${dateLabel}. Check your local time zone for the equivalent time where you are.`,
   });
 
   faqs.push({
     question: `Where can I watch ${match.homeTeam.name} vs ${match.awayTeam.name}?`,
-    answer: `Use the Watch Live button on this page for the latest streaming link. Broadcast and streaming rights vary by region, so availability depends on where you're located — check local listings or your usual sports streaming service for confirmed coverage in your country.`,
+    answer: `Fena Daily does not stream this match. Broadcast rights vary by country, so check your local sports broadcaster or official competition listings for confirmed coverage where you are. This page tracks the kickoff time, score and match details.`,
   });
 
   if (match.venue?.name) {

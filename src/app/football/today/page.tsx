@@ -9,7 +9,7 @@ import { MatchCard } from "@/components/football/MatchCard";
 
 export const revalidate = 300;
 
-const DESC = "Every football match on today, with kickoff times, competitions, and live scores as they happen.";
+const DESC = "Football matches scheduled today in the competitions Fena Daily covers, with kickoff times in UTC and scores where available.";
 
 export const metadata: Metadata = {
   title: "Today's Football Matches & Kickoff Times",

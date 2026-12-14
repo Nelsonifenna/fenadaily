@@ -10,7 +10,7 @@ import Link from "next/link";
 
 export const revalidate = 60;
 
-const DESC = "Every football match being played live right now, scores updating automatically, with a direct link to watch each game.";
+const DESC = "Football matches in progress right now in the competitions Fena Daily covers, with scores and match centres. Scores can be delayed by the data provider.";
 
 export const metadata: Metadata = {
   title: "Live Football Scores Right Now",
@@ -68,7 +68,7 @@ export default async function LiveFootballPage() {
               <p className="text-3xl">⚽</p>
               <h2 className="mt-4 text-lg font-semibold text-white sm:text-xl">Nothing kicking off this second</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm text-zinc-400">
-                This page updates automatically the moment a match goes live.
+                This page refreshes as the data provider reports matches in progress. Scores can be delayed.
               </p>
               <Link
                 href="/football/today"
