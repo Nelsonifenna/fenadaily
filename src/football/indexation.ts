@@ -31,9 +31,9 @@ const POPULAR_TEAM_FRAGMENTS = [
   "barcelona",
   "bayern",
   "borussia-dortmund",
-  "celtic",
   "chelsea",
   "inter",
+  "internazionale",
   "juventus",
   "liverpool",
   "manchester-city",
@@ -43,7 +43,6 @@ const POPULAR_TEAM_FRAGMENTS = [
   "newcastle",
   "paris-saint-germain",
   "psg",
-  "rangers",
   "real-madrid",
   "roma",
   "tottenham",
@@ -52,7 +51,16 @@ const POPULAR_TEAM_FRAGMENTS = [
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function isPopularTeamSlug(slug: string): boolean {
-  return POPULAR_TEAM_FRAGMENTS.some((fragment) => slug.includes(fragment));
+  // Token-boundary matching, so Queens Park Rangers does not count as
+  // Rangers and a fragment cannot match inside an unrelated word.
+  if (slug.startsWith("rangers-") || slug.startsWith("celtic-")) return true;
+  return POPULAR_TEAM_FRAGMENTS.some(
+    (fragment) =>
+      slug === fragment ||
+      slug.startsWith(`${fragment}-`) ||
+      slug.endsWith(`-${fragment}`) ||
+      slug.includes(`-${fragment}-`),
+  );
 }
 
 export function isIndexableMatch(

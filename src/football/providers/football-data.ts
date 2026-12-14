@@ -157,14 +157,17 @@ async function getMatchesInRange(from: string, to: string): Promise<MatchSummary
   // so fetch short inclusive chunks (see ../date-range) and merge. Chunks
   // run in parallel but are few, and every response is fetch-cached.
   const chunks = chunkInclusiveRange(from, to);
-  const results = await Promise.all(
-    chunks.map((chunk) =>
-      fdFetch<{ matches: FDMatch[] }>(
+  // Sequential, not parallel: the free tier allows 10 requests a minute,
+  // and a burst of chunk requests plus page enrichment exhausts it.
+  const results: Array<{ matches: FDMatch[] } | null> = [];
+  for (const chunk of chunks) {
+    results.push(
+      await fdFetch<{ matches: FDMatch[] }>(
         `/matches?dateFrom=${chunk.from}&dateTo=${chunk.toExclusive}`,
         REVALIDATE_FIXTURES,
       ),
-    ),
-  );
+    );
+  }
   const seen = new Set<number>();
   const matches: MatchSummary[] = [];
   for (const data of results) {
@@ -316,7 +319,7 @@ async function getTeamMatches(teamSlug: string) {
   // currently reference that slug (populated the first time any match
   // involving that team is fetched elsewhere on the site).
   const today = new Date();
-  const past = new Date(today.getTime() - 14 * 24 * 60 * 60 * 1000);
+  const past = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
   const future = new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
   const [recentData, upcomingData] = await Promise.all([
     fdFetch<{ matches: FDMatch[] }>(`/matches?dateFrom=${past.toISOString().slice(0,10)}&dateTo=${today.toISOString().slice(0,10)}`, REVALIDATE_FIXTURES),

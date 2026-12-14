@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isIndexableMatch, selectIndexableMatches, isIndexableDateSlug } from "../src/football/indexation.ts";
+import { isIndexableMatch, selectIndexableMatches, isIndexableDateSlug, isPopularTeamSlug } from "../src/football/indexation.ts";
 import { chunkInclusiveRange, isKickoffInRange } from "../src/football/date-range.ts";
 
 const NOW = new Date("2026-12-14T12:00:00Z");
@@ -95,4 +95,11 @@ test("wide range chunks within the provider cap", () => {
   assert.deepEqual(chunks[1], { from: "2026-12-20", toExclusive: "2026-12-25" });
   assert.equal(isKickoffInRange("2026-12-24T20:00:00Z", "2026-12-11", "2026-12-24"), true);
   assert.equal(isKickoffInRange("2026-12-25T20:00:00Z", "2026-12-11", "2026-12-24"), false);
+});
+
+test("popular team matching respects token boundaries", () => {
+  assert.equal(isPopularTeamSlug("queens-park-rangers-fc"), false);
+  assert.equal(isPopularTeamSlug("rangers-fc"), true);
+  assert.equal(isPopularTeamSlug("arsenal-fc"), true);
+  assert.equal(isPopularTeamSlug("fc-internazionale-milano"), true);
 });
