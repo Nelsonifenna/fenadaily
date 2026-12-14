@@ -9,8 +9,13 @@
 
 import type { MatchSummary } from "./types";
 
-export const INDEX_PAST_DAYS = 3;
-export const INDEX_FUTURE_DAYS = 10;
+// 2 past + today + 7 future = a 10-day span, which the provider accepts
+// in ONE request. The previous 14-day span needed two chunked requests
+// per cache miss and exhausted the free 10/minute quota across regions,
+// which emptied the sitemap match list. Seven days ahead also matches
+// where-to-watch search demand, which rises in the week before kickoff.
+export const INDEX_PAST_DAYS = 2;
+export const INDEX_FUTURE_DAYS = 7;
 
 const MAJOR_COMPETITIONS = new Set([
   "premier-league",
