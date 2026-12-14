@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import { ContactForm } from "./ContactForm";
 import { SocialLinks } from "@/components/SocialLinks";
 
@@ -8,7 +9,7 @@ const DESC = "Get in touch with Fena Daily for inquiries, feedback, corrections,
 export const metadata: Metadata = {
   title: "Contact Us",
   description: DESC,
-  alternates: { canonical: `${SITE_URL}/contact` },
+  alternates: { canonical: `${SITE_URL}/contact`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   openGraph: {
     type: "website",
     url: `${SITE_URL}/contact`,
@@ -57,7 +58,7 @@ export default function ContactPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
       />
       <main className="text-white">
         <div className="mx-auto max-w-3xl px-4 pb-2 pt-8 sm:pb-4 sm:pt-12 lg:px-8 lg:pt-16">
@@ -110,7 +111,7 @@ export default function ContactPage() {
                   </a>
                 </p>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Flag an inaccuracy — we review every correction request.
+                  Flag an inaccuracy, we review every correction request.
                 </p>
               </div>
             </div>

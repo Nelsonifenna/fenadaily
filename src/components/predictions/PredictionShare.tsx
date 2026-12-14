@@ -7,7 +7,7 @@ import { copyText } from "./clipboard";
 import { track } from "./track";
 
 type Props = {
-  /** Canonical public URL of the prediction — never a preview/CMS URL. */
+  /** Canonical public URL of the prediction, never a preview/CMS URL. */
   url: string;
   title: string;
   /** Short message prepended to the link on WhatsApp / X / Telegram. */
@@ -208,7 +208,7 @@ export function PredictionShare({ url, title, text, slug, imagePath, variant = "
       </div>
       {copyState === "failed" && (
         <p className="mt-3 break-all text-xs text-zinc-400">
-          Couldn&apos;t copy automatically — select and copy this link: <span className="select-all text-zinc-200">{url}</span>
+          Couldn&apos;t copy automatically, select and copy this link: <span className="select-all text-zinc-200">{url}</span>
         </p>
       )}
       {status}

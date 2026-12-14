@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import Image from "next/image";
 import { AUTHORS, authorPhotoExists } from "@/lib/authors";
@@ -10,7 +11,7 @@ const DESC =
 export const metadata: Metadata = {
   title: "Authors",
   description: DESC,
-  alternates: { canonical: `${SITE_URL}/authors` },
+  alternates: { canonical: `${SITE_URL}/authors`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   openGraph: {
     type: "website",
     url: `${SITE_URL}/authors`,
@@ -53,7 +54,7 @@ export default function AuthorsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
       />
       <main className="text-white">
         <div className="mx-auto max-w-4xl px-4 pb-2 pt-8 sm:pb-4 sm:pt-12 lg:px-8 lg:pt-16">
@@ -62,7 +63,7 @@ export default function AuthorsPage() {
             Our Authors
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Every article on Fena Daily is researched, written, and reviewed by a named writer — never
+            Every article on Fena Daily is researched, written, and reviewed by a named writer, never
             published anonymously. Meet the people behind our coverage below.
           </p>
 

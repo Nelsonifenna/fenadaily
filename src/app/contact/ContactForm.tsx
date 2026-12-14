@@ -31,7 +31,7 @@ export function ContactForm({ email }: { email: string | null }) {
 
   return (
     <form action={action} className="mt-8 space-y-5" noValidate>
-      {/* Honeypot — hidden from sighted and screen-reader users, only a bot
+      {/* Honeypot, hidden from sighted and screen-reader users, only a bot
           filling every field would populate this. */}
       <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true">
         <label htmlFor="website">Website</label>

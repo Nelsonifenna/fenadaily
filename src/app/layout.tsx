@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
@@ -13,6 +14,8 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Only booking codes/code blocks use mono; do not preload it site-wide.
+  preload: false,
 });
 
 // Editorial serif for headlines and article text. Variable font with an
@@ -160,17 +163,17 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/*
           Google AdSense site-verification script. Deliberately a plain
-          <script> tag, not next/script — next/script's `beforeInteractive`
+          <script> tag, not next/script, next/script's `beforeInteractive`
           strategy (tried first) doesn't render this as a literal tag in
           <head>; in this Next.js version it emits a `self.__next_s.push(...)`
           bootstrap call placed in <body>, which Google's AdSense
           verification crawler does not reliably detect when it scans the
           raw HTML for the exact snippet. A plain <script> here is rendered
           by React exactly where it's written, so it appears verbatim inside
-          <head> in the initial server response — matching Google's
+          <head> in the initial server response, matching Google's
           "paste between <head></head>" instruction literally. Only one
           instance exists site-wide, via the root layout. No manual ad
-          slots are added here — Auto Ads places units automatically once
+          slots are added here, Auto Ads places units automatically once
           the account is approved.
         */}
         <script
@@ -182,10 +185,13 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col bg-ink text-white">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(siteSchema) }}
         />
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+          Skip to content
+        </a>
         <Header />
-        <div className="flex-1">{children}</div>
+        <div id="main" tabIndex={-1} className="flex-1">{children}</div>
         <Footer />
       </body>
     </html>

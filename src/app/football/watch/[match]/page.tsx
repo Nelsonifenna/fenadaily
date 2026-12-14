@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getMatchBySlug, getCompetitionPage } from "@/football/content";
@@ -27,13 +28,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   }
 
   const title = `${match.homeTeam.name} vs ${match.awayTeam.name}: Watch Live, Kickoff Time & Preview`;
-  const description = `${match.homeTeam.name} vs ${match.awayTeam.name} — ${match.competition.name} kickoff time, team news, head-to-head record, standings and where to watch live.`;
+  const description = `${match.homeTeam.name} vs ${match.awayTeam.name}, ${match.competition.name} kickoff time, team news, head-to-head record, standings and where to watch live.`;
   const matchUrl = `${SITE_URL}/football/watch/${slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: matchUrl },
+    alternates: { canonical: matchUrl, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     openGraph: {
       type: "website",
       url: matchUrl,
@@ -91,7 +92,7 @@ export default async function MatchPage({ params }: { params: Promise<Params> })
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(pageSchema) }} />
       <main className="text-white">
         <div className="mx-auto max-w-4xl px-4 py-6 sm:py-10 lg:px-8">
           <FootballBreadcrumb

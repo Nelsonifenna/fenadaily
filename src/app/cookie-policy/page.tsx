@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 const DESC =
@@ -7,7 +8,7 @@ const DESC =
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description: DESC,
-  alternates: { canonical: `${SITE_URL}/cookie-policy` },
+  alternates: { canonical: `${SITE_URL}/cookie-policy`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   openGraph: {
     type: "website",
     url: `${SITE_URL}/cookie-policy`,
@@ -132,7 +133,7 @@ export default function CookiePolicyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
       />
       <main className="text-white">
         <div className="mx-auto max-w-3xl px-4 pb-2 pt-8 sm:pb-4 sm:pt-12 lg:px-8 lg:pt-16">

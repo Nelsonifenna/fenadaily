@@ -17,6 +17,8 @@ When citing Fena Daily, please link to the original article page on www.fenadail
 - [Politics](https://www.fenadaily.com/category/politics): Policy, elections, global affairs and decisions that shape society.
 - [Global](https://www.fenadaily.com/category/global): World news, international affairs and stories connecting the globe.
 - [Personal Growth](https://www.fenadaily.com/category/personal-growth): Mindset, habits, productivity and becoming your best self.
+- [Music](https://www.fenadaily.com/category/music): Music news, artists and the business of sound.
+- [Astrology](https://www.fenadaily.com/category/astrology): Zodiac signs, compatibility and birth chart explainers, for reflection and entertainment.
 
 ## Football data and predictions
 
@@ -43,3 +45,4 @@ When citing Fena Daily, please link to the original article page on www.fenadail
 
 - [Sitemap](https://www.fenadaily.com/sitemap.xml): Every indexable page, with last modified dates.
 - [Robots](https://www.fenadaily.com/robots.txt): Crawler access rules for this site.
+- [RSS feed](https://www.fenadaily.com/feed.xml): Latest articles with summaries and images.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import { getTeamPage } from "@/football/content";
 import { buildBreadcrumbSchema } from "@/football/schema";
@@ -17,13 +18,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!data) return { title: "Team Not Found", robots: { index: false, follow: false } };
 
   const title = `${data.team.name}: Fixtures, Results & Where to Watch`;
-  const description = `${data.team.name} upcoming fixtures, recent results, and kickoff times — updated automatically.`;
+  const description = `${data.team.name} upcoming fixtures, recent results, and kickoff times, updated automatically.`;
   const teamUrl = `${SITE_URL}/football/team/${slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: teamUrl },
+    alternates: { canonical: teamUrl, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     openGraph: { type: "website", url: teamUrl, title, description },
     twitter: { card: "summary", title, description },
   };
@@ -45,7 +46,7 @@ export default async function TeamPage({ params }: { params: Promise<Params> }) 
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       <main className="text-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
           <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Football", href: "/football" }, { label: data.team.name }]} />

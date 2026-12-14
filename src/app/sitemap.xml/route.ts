@@ -31,79 +31,79 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com"
 const STATIC_ROUTES: SitemapEntry[] = [
   {
     url: SITE_URL,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "daily",
     priority: 1,
   },
   {
     url: `${SITE_URL}/about`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "monthly",
     priority: 0.6,
   },
   {
     url: `${SITE_URL}/contact`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "monthly",
     priority: 0.5,
   },
   {
     url: `${SITE_URL}/authors`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "monthly",
     priority: 0.5,
   },
   {
     url: `${SITE_URL}/editorial-policy`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "yearly",
     priority: 0.4,
   },
   {
     url: `${SITE_URL}/privacy-policy`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "yearly",
     priority: 0.3,
   },
   {
     url: `${SITE_URL}/cookie-policy`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "yearly",
     priority: 0.3,
   },
   {
     url: `${SITE_URL}/terms-and-conditions`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "yearly",
     priority: 0.3,
   },
   {
     url: `${SITE_URL}/disclaimer`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "yearly",
     priority: 0.3,
   },
   {
     url: `${SITE_URL}/affiliate-disclosure`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "yearly",
     priority: 0.3,
   },
   {
     url: `${SITE_URL}/football`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "hourly",
     priority: 0.8,
   },
   {
     url: `${SITE_URL}/football/live`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "always",
     priority: 0.6,
   },
   {
     url: `${SITE_URL}/football/today`,
-    lastModified: new Date(),
+    lastModified: new Date("2026-12-14"),
     changeFrequency: "hourly",
     priority: 0.7,
   },
@@ -111,14 +111,12 @@ const STATIC_ROUTES: SitemapEntry[] = [
 
 const CATEGORY_ROUTES: SitemapEntry[] = CATEGORIES.map(({ slug }) => ({
   url: `${SITE_URL}/category/${slug}`,
-  lastModified: new Date(),
   changeFrequency: "daily" as const,
   priority: 0.8,
 }));
 
 const AUTHOR_ROUTES: SitemapEntry[] = AUTHORS.map(({ slug }) => ({
   url: `${SITE_URL}/author/${slug}`,
-  lastModified: new Date(),
   changeFrequency: "weekly" as const,
   priority: 0.6,
 }));
@@ -129,13 +127,14 @@ const AUTHOR_ROUTES: SitemapEntry[] = AUTHORS.map(({ slug }) => ({
 // the rest of the site.
 const FOOTBALL_COMPETITION_ROUTES: SitemapEntry[] = COMPETITIONS.map(({ slug }) => ({
   url: `${SITE_URL}/football/competition/${slug}`,
-  lastModified: new Date(),
   changeFrequency: "daily" as const,
   priority: 0.6,
 }));
 
 async function buildSitemap(): Promise<SitemapEntry[]> {
   let articleRoutes: SitemapEntry[] = [];
+  let categoryRoutes: SitemapEntry[] = CATEGORY_ROUTES;
+  let authorRoutes: SitemapEntry[] = AUTHOR_ROUTES;
   let footballMatchRoutes: SitemapEntry[] = [];
 
   try {
@@ -153,6 +152,28 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
     if (posts.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
       throw new Error("[sitemap] no posts returned from WordPress");
     }
+    // Category/author lastmod from the newest real post, and empty
+    // categories are omitted: a sitemap that submits noindex or
+    // always-"now" URLs teaches Google to ignore its lastmod values.
+    const newestOverall = posts.length
+      ? new Date(Math.max(...posts.map((post) => new Date(post.dateModified).getTime())))
+      : undefined;
+    categoryRoutes = CATEGORIES.flatMap(({ slug }) => {
+      const inCategory = posts.filter((post) => post.categorySlugs.includes(slug));
+      if (inCategory.length === 0) return [];
+      return [{
+        url: `${SITE_URL}/category/${slug}`,
+        lastModified: new Date(Math.max(...inCategory.map((post) => new Date(post.dateModified).getTime()))),
+        changeFrequency: "daily",
+        priority: 0.8,
+      }];
+    });
+    authorRoutes = AUTHORS.map(({ slug }) => ({
+      url: `${SITE_URL}/author/${slug}`,
+      ...(newestOverall ? { lastModified: newestOverall } : {}),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
     articleRoutes = posts.map((post) => ({
       url: `${SITE_URL}/article/${post.slug}`,
       lastModified: new Date(post.dateModified),
@@ -173,7 +194,6 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
   const matches = await getSitemapMatches();
   footballMatchRoutes = matches.map((m) => ({
     url: `${SITE_URL}/football/watch/${m.slug}`,
-    lastModified: new Date(),
     changeFrequency: "hourly" as const,
     priority: 0.65,
   }));
@@ -210,8 +230,8 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
 
   return [
     ...STATIC_ROUTES,
-    ...CATEGORY_ROUTES,
-    ...AUTHOR_ROUTES,
+    ...categoryRoutes,
+    ...authorRoutes,
     ...articleRoutes,
     ...FOOTBALL_COMPETITION_ROUTES,
     ...footballMatchRoutes,

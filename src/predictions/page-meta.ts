@@ -24,7 +24,7 @@ export function hubMetadata({
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     robots: indexable ? undefined : { index: false, follow: true },
     openGraph: {
       type: "website",

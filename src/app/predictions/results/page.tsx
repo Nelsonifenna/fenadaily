@@ -37,7 +37,7 @@ function readParams(sp: Record<string, string | string[] | undefined>) {
 }
 
 const DESC =
-  "Every Fena Daily football prediction and its outcome — won, lost, void or pending — with selections, odds and a track record calculated from the full history.";
+  "Every Fena Daily football prediction and its outcome, won, lost, void or pending, with selections, odds and a track record calculated from the full history.";
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
   const { hasParams } = readParams(await searchParams);

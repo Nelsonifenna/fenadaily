@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArticleCard } from "@/components/ArticleCard";
 import { LeadStory } from "@/components/LeadStory";
@@ -25,6 +26,9 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com"
 // fetch window, so new articles appear in listings within minutes with
 // no publish webhook and no manual redeploy.
 export const revalidate = 300;
+// Fixed slug set: unknown slugs are a real 404, not a rendered thin page
+// that crawlers can mint without limit.
+export const dynamicParams = false;
 
 // The category set is fixed (src/lib/categories.ts), so pre-render all
 // of them at build time. Unknown slugs still render on first request.
@@ -51,7 +55,7 @@ export async function generateMetadata({
   return {
     title: label,
     description,
-    alternates: { canonical: `${SITE_URL}/category/${slug}` },
+    alternates: { canonical: `${SITE_URL}/category/${slug}`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     ...(isEmpty ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
@@ -114,7 +118,7 @@ export default async function CategoryPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(pageSchema) }}
       />
       <main className="text-white">
         <div className="mx-auto max-w-7xl px-4 pt-5 sm:pt-8 lg:px-8">

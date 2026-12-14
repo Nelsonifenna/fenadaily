@@ -20,10 +20,10 @@ export function NewsletterForm({ stacked = false }: { stacked?: boolean }) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12" />
           </svg>
-          Almost there — check your inbox
+          Almost there, check your inbox
         </p>
         <p className="mt-1 text-sm text-green-300">
-          We sent a confirmation link to your email address. Click it to finish subscribing — it expires in 48 hours.
+          We sent a confirmation link to your email address. Click it to finish subscribing, it expires in 48 hours.
         </p>
       </div>
     );

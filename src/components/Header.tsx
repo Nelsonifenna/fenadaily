@@ -84,7 +84,7 @@ export function Header() {
       <header className="sticky top-0 z-50 border-b border-rule bg-ink">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 lg:h-16 lg:px-8">
           {/* Wordmark */}
-          <Link href="/" className="shrink-0 font-serif text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-white lg:text-[1.75rem]" aria-label="Fena Daily — home">
+          <Link href="/" className="shrink-0 font-serif text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-white lg:text-[1.75rem]" aria-label="Fena Daily, home">
             Fena Daily<span className="text-[#f59e0b]" aria-hidden>.</span>
           </Link>
 

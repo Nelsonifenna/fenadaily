@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { jsonLd } from "@/lib/json-ld";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import type { Prediction } from "@/predictions/types";
 import { breadcrumbSchema } from "@/predictions/page-meta";
@@ -34,7 +35,7 @@ export function ListingPage({
   ]);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions", href: "/predictions" }, { label: crumb }]} />
       <header className="border-b border-rule-strong pb-5 pt-1">
         <p className="kicker">{eyebrow}</p>

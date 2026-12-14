@@ -58,7 +58,7 @@ export default function ResponsibleGamblingPage() {
         <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">Responsible gambling</h1>
         <p className="dek mt-4 max-w-3xl text-lg sm:text-xl">
           Fena Daily Predictions publishes football analysis and opinions. We are not a bookmaker, we don&apos;t take bets,
-          and no prediction — ours or anyone else&apos;s — is ever guaranteed. Betting involves real financial risk.
+          and no prediction, ours or anyone else&apos;s, is ever guaranteed. Betting involves real financial risk.
         </p>
 
         <div className="mt-8 space-y-8 text-sm leading-relaxed text-zinc-300 sm:text-base [&_li::marker]:text-amber-300">

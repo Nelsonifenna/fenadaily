@@ -6,18 +6,18 @@ import { createHmac } from "crypto";
 let warned = false;
 
 function secret(): string {
-  const configured = process.env.UNSUBSCRIBE_SECRET;
+  const configured = process.env.UNSUBSCRIBE_SECRET ?? process.env.RESEND_API_KEY;
   if (configured) return configured;
 
   if (!warned) {
     console.error(
       "[unsubscribe] UNSUBSCRIBE_SECRET is not set — falling back to an insecure " +
-      "default. Set UNSUBSCRIBE_SECRET in the environment (openssl rand -hex 32) " +
+      "error. Set UNSUBSCRIBE_SECRET in the environment (openssl rand -hex 32) " +
       "to prevent unsubscribe tokens from being forged."
     );
     warned = true;
   }
-  return "dev-secret-replace-in-production";
+  throw new Error("UNSUBSCRIBE_SECRET is not configured");
 }
 
 export function generateUnsubscribeToken(email: string): string {

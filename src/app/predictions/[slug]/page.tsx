@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -56,13 +57,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const description = seoDescription(p);
   const url = predictionUrl(p.slug);
   const image = predictionOgImageUrl(p);
-  const imageAlt = `${p.title} — Fena Daily Predictions`;
+  const imageAlt = `${p.title}, Fena Daily Predictions`;
   const author = getDefaultAuthor();
 
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     robots: isIndexable(p) ? undefined : { index: false, follow: true },
     openGraph: {
       type: "article",
@@ -133,7 +134,7 @@ export default async function PredictionPage({ params }: Params) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions", href: "/predictions" }, { label: p.title }]} />
 
       <article className="space-y-6">

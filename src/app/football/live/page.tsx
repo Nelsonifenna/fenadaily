@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import { getLiveMatches } from "@/football/content";
 import { buildBreadcrumbSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
@@ -9,12 +10,12 @@ import Link from "next/link";
 
 export const revalidate = 60;
 
-const DESC = "Every football match being played live right now — scores updating automatically, with a direct link to watch each game.";
+const DESC = "Every football match being played live right now, scores updating automatically, with a direct link to watch each game.";
 
 export const metadata: Metadata = {
   title: "Live Football Scores Right Now",
   description: DESC,
-  alternates: { canonical: `${SITE_URL}/football/live` },
+  alternates: { canonical: `${SITE_URL}/football/live`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   openGraph: {
     type: "website",
     url: `${SITE_URL}/football/live`,
@@ -41,7 +42,7 @@ export default async function LiveFootballPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       <main className="text-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
           <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Football", href: "/football" }, { label: "Live" }]} />
@@ -52,7 +53,7 @@ export default async function LiveFootballPage() {
             <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
               {live.length > 0
                 ? `${live.length} match${live.length === 1 ? "" : "es"} in progress right now.`
-                : "No matches are being played at this exact moment — check today's full schedule below."}
+                : "No matches are being played at this exact moment, check today's full schedule below."}
             </p>
           </div>
 

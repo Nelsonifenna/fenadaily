@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 const DESC =
@@ -7,7 +8,7 @@ const DESC =
 export const metadata: Metadata = {
   title: "Editorial Policy",
   description: DESC,
-  alternates: { canonical: `${SITE_URL}/editorial-policy` },
+  alternates: { canonical: `${SITE_URL}/editorial-policy`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   openGraph: {
     type: "website",
     url: `${SITE_URL}/editorial-policy`,
@@ -52,7 +53,7 @@ export default function EditorialPolicyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
       />
       <main className="text-white">
       <div className="mx-auto max-w-3xl px-4 pb-2 pt-8 sm:pb-4 sm:pt-12 lg:px-8 lg:pt-16">

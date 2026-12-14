@@ -45,6 +45,12 @@ export async function submitContact(
   if (message.length < 10) {
     return { status: "error", message: "Message is too short." };
   }
+  if (name.length > 100 || email.length > 254 || message.length > 5000) {
+    return { status: "error", message: "One of the fields is too long. Please shorten it and try again." };
+  }
+  if (!rateLimit("contact-global", 60, 60 * 60 * 1000)) {
+    return { status: "error", message: "Too many messages sent. Please try again later." };
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {

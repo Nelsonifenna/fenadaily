@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -8,7 +9,10 @@ import { CATEGORIES } from "@/lib/categories";
 import { ArticleCard } from "@/components/ArticleCard";
 import { AuthorSocialLinks } from "@/components/AuthorSocialLinks";
 
-export const revalidate = 300; // 5m, matches WordPress post fetch window
+export const revalidate = 300;
+// Fixed slug set: unknown slugs are a real 404, not a rendered thin page
+// that crawlers can mint without limit.
+export const dynamicParams = false; // 5m, matches WordPress post fetch window
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 
@@ -40,9 +44,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     : { url: `/api/og?title=${encodeURIComponent(author.name)}&category=${encodeURIComponent(author.jobTitle)}&type=article`, width: 1200, height: 630, alt: author.name };
 
   return {
-    title: `${author.name} — ${author.jobTitle}`,
+    title: `${author.name}, ${author.jobTitle}`,
     description,
-    alternates: { canonical: authorUrl },
+    alternates: { canonical: authorUrl, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     openGraph: {
       type: "profile",
       url: authorUrl,
@@ -128,7 +132,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(pageSchema) }}
       />
       <main className="text-white">
         <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10 lg:px-8">

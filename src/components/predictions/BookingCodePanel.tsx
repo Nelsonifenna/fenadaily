@@ -87,12 +87,12 @@ export function BookingCodePanel({ prediction, now }: { prediction: Prediction; 
       <p className="mt-4 text-xs leading-relaxed text-zinc-400">
         {STATUS_NOTE[status]}{" "}
         {b.bookmaker
-          ? `This code only works on ${b.bookmaker} — it can't be used with other bookmakers.`
+          ? `This code only works on ${b.bookmaker}, it can't be used with other bookmakers.`
           : "Booking codes only work on the bookmaker they were created on."}{" "}
         Fena Daily is not a bookmaker and does not accept bets.{" "}
         {b.bookmakerUrl && (
           <>
-            Bookmaker links may be affiliate links — see our{" "}
+            Bookmaker links may be affiliate links, see our{" "}
             <Link href="/affiliate-disclosure" className="text-amber-300 underline underline-offset-4 hover:text-amber-200">affiliate disclosure</Link>.
           </>
         )}

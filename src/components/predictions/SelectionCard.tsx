@@ -83,7 +83,7 @@ export function SelectionCard({ selection: s, index, matchHref }: { selection: S
                 <dt className="text-zinc-500">Match centre</dt>
                 <dd>
                   <Link href={matchHref} className="text-amber-300 transition-colors hover:text-amber-200">
-                    {label} — live score &amp; stats →
+                    {label}, live score &amp; stats →
                   </Link>
                 </dd>
               </>

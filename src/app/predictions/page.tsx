@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
 import { FeaturedPrediction } from "@/components/predictions/FeaturedPrediction";
 import { PredictionCard } from "@/components/predictions/PredictionCard";
@@ -13,7 +14,7 @@ export const revalidate = 600;
 
 const TITLE = "Football Predictions Today, Accumulators & Booking Codes";
 const DESC =
-  "Today's football predictions from Fena Daily: single picks, accumulators, goals and BTTS selections with match analysis, booking codes and a transparent results record.";
+  "Football predictions from Fena Daily: single picks and accumulators with selections, odds, kickoff times, booking codes and a transparent results record.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const all = await getAllPredictions();
@@ -25,11 +26,13 @@ export default async function PredictionsHome() {
   const now = new Date();
   const today = dayKey(now);
 
-  const featured =
-    pickFeatured(all.filter((p) => effectiveStatus(p) === "pending")) ??
-    pickFeatured(all) ??
-    all.find((p) => effectiveStatus(p) === "pending") ??
-    null;
+  // Only a pending pick for today or later may be featured as current.
+  // Featuring any past pick presented 9 December selections as "today"
+  // for days afterwards, which damages trust in the results record.
+  const current = all.filter(
+    (p) => effectiveStatus(p) === "pending" && dayKey(new Date(p.datePublished)) >= today
+  );
+  const featured = pickFeatured(current) ?? current[0] ?? null;
 
   const todays = all.filter((p) => p.slug !== featured?.slug && isForDay(p, today));
   const groups = TODAY_GROUPS.map((g) => ({ ...g, items: todays.filter((p) => p.type === g.type) })).filter((g) => g.items.length > 0);
@@ -59,17 +62,16 @@ export default async function PredictionsHome() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Predictions" }]} />
 
       <header className="border-b border-rule-strong pb-5 pt-1">
         <p className="kicker">Fena Daily Predictions</p>
         <h1 className="mt-3 text-[2rem] leading-[1.08] text-white sm:text-[2.75rem]">
-          Football predictions, match analysis &amp; daily picks
+          Football predictions, selections &amp; booking codes
         </h1>
         <p className="dek mt-3 max-w-2xl text-[1.0625rem] sm:text-lg">
-          Today&apos;s singles and accumulators with the reasoning behind every selection, bookmaker booking codes when
-          available, and a public record of every result — wins and losses.
+          Singles and accumulators with selections, odds and kickoff times, bookmaker booking codes when available, and a public record of every result, wins and losses.
         </p>
       </header>
 
@@ -103,7 +105,7 @@ export default async function PredictionsHome() {
             ))
           ) : (
             <p className="mt-4 border-y border-rule py-3 text-sm text-zinc-400">
-              No other predictions for today yet{featured ? " — see the featured pick above" : ""}. Recent predictions are below.
+              {featured ? "No other predictions for today yet. Recent predictions are below." : "No predictions for today yet. Recent predictions and results are below."}
             </p>
           )}
 

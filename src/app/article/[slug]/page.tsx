@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { jsonLd } from "@/lib/json-ld";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -59,6 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: article.excerpt,
     keywords: [article.category, "Fena Daily"],
     alternates: {
+      types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] },
       canonical: `${SITE_URL}/article/${slug}`,
     },
     openGraph: {
@@ -174,7 +176,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(pageSchema) }}
       />
       <ReadingProgressBar targetId="article-content" />
       <main className="text-white">

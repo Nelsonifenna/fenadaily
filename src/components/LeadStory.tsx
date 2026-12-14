@@ -24,7 +24,7 @@ export function LeadStory({
         <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-[2px] bg-zinc-900 ${split ? "" : "mb-4 sm:mb-5"}`}>
           <Image
             src={article.image}
-            alt={article.title}
+            alt=""
             fill
             priority={priority}
             className="object-cover transition-[filter] duration-300 group-hover:brightness-110"

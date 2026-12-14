@@ -64,7 +64,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   ],
   allowedAttributes: {
     a:       ["href", "title", "rel", "target"],
-    img:     ["src", "srcset", "sizes", "alt", "title", "width", "height", "loading"],
+    img:     ["src", "srcset", "sizes", "alt", "title", "width", "height", "loading", "decoding"],
     source:  ["src", "srcset", "sizes", "type", "media"],
     iframe:  ["src", "title", "width", "height", "allow", "allowfullscreen", "frameborder"],
     "*":     ["class", "id"],
@@ -73,7 +73,31 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedSchemes: ["http", "https", "mailto"],
   allowedSchemesByTag: { img: ["http", "https", "data"] },
   transformTags: {
-    a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer nofollow" }, true),
+    // Same-site links must stay followable and in-tab: blanket nofollow was
+    // cancelling every in-body internal link (59 across the article set).
+    a: (tagName, attribs) => {
+      const href = attribs.href ?? "";
+      const internal =
+        href.startsWith("/") ||
+        href.startsWith("#") ||
+        /^https?:\/\/(www\.)?fenadaily\.com(\/|$)/i.test(href);
+      if (internal) {
+        const rest = { ...attribs };
+        delete rest.rel;
+        delete rest.target;
+        return { tagName, attribs: rest };
+      }
+      return {
+        tagName,
+        attribs: { ...attribs, rel: "noopener noreferrer nofollow" },
+      };
+    },
+    // In-body images ship without dimensions from WordPress; lazy/async at
+    // least keeps them off the critical path and reduces layout shift cost.
+    img: (tagName, attribs) => ({
+      tagName,
+      attribs: { loading: "lazy", decoding: "async", ...attribs },
+    }),
   },
 };
 
@@ -118,6 +142,7 @@ const WP_HEADERS = {
 
 export async function wpFetch(url: string, init: RequestInit = {}): Promise<Response> {
   return fetch(url, {
+    signal: AbortSignal.timeout(8000),
     ...init,
     redirect: "follow",
     headers: { ...WP_HEADERS, ...(init.headers as Record<string, string> | undefined) },
@@ -191,7 +216,14 @@ function extractCategoryName(post: WPRawPost): string {
   return "General";
 }
 
-function mapPost(post: WPRawPost) {
+function truncateAtWord(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trimEnd();
+}
+
+function mapPost(post: WPRawPost, full = true) {
   // Every article is attributed via the author registry (src/lib/authors.ts),
   // never WordPress's raw author field directly — this is what migrates
   // every existing post (and defaults every future one) to the resolved
@@ -203,7 +235,7 @@ function mapPost(post: WPRawPost) {
   return {
     slug:          post.slug,
     title:         decodeWpText(post.title?.rendered ?? ""),
-    excerpt:       decodeWpText(post.excerpt?.rendered ?? "").substring(0, 160),
+    excerpt:       truncateAtWord(decodeWpText(post.excerpt?.rendered ?? "")),
     category:      extractCategoryName(post),
     readingTime:   calculateReadingTime(post.content?.rendered ?? ""),
     author:        author.name,
@@ -221,7 +253,10 @@ function mapPost(post: WPRawPost) {
     imageAlt:  decodeWpText(post._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? ""),
     imageWidth:  post._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width ?? 0,
     imageHeight: post._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.height ?? 0,
-    content:   sanitizeContentHtml(normalizeContentHtml(post.content?.rendered ?? "")),
+    // List/card queries never display the body. Sanitising 24-100 full
+    // bodies per regeneration was the largest render-CPU cost on the site;
+    // only the single-article query pays for it.
+    content:   full ? sanitizeContentHtml(normalizeContentHtml(post.content?.rendered ?? "")) : "",
   };
 }
 
@@ -236,7 +271,7 @@ export async function getAllPosts(limit = 20) {
       return [];
     }
     const posts: WPRawPost[] = await res.json();
-    return Array.isArray(posts) ? posts.map(mapPost) : [];
+    return Array.isArray(posts) ? posts.map((post) => mapPost(post, false)) : [];
   } catch (err) {
     console.error(`[wp] getAllPosts fetch error — URL: ${url}`, err);
     return [];
@@ -265,7 +300,7 @@ export async function getAllPostsForSitemap() {
   const baseUrl =
     `${WP_API}/posts?per_page=${perPage}` +
     `&_fields=slug,date_gmt,modified_gmt,_links,_embedded` +
-    `&_embed=wp:featuredmedia&orderby=date&order=desc`;
+    `&_embed=wp:featuredmedia,wp:term&orderby=date&order=desc`;
 
   const fetchPage = async (page: number) => {
     const res = await wpFetch(`${baseUrl}&page=${page}`, {
@@ -307,6 +342,7 @@ export async function getAllPostsForSitemap() {
       image: normalizeMediaUrl(
         post._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? ""
       ),
+      categorySlugs: (post._embedded?.["wp:term"]?.[0] ?? []).map((term) => term.slug),
     }));
 }
 
@@ -359,7 +395,7 @@ export async function getFeaturedPosts(limit = 3) {
     }
     const posts: WPRawPost[] = await res.json();
     if (!Array.isArray(posts) || posts.length === 0) return [];
-    return posts.map((p) => ({ ...mapPost(p), featured: true }));
+    return posts.map((p) => ({ ...mapPost(p, false), featured: true }));
   } catch (err) {
     console.error(`[wp] getFeaturedPosts fetch error — URL: ${url}`, err);
     return [];
@@ -397,7 +433,7 @@ export async function searchPosts(query: string, limit = 20) {
       return [];
     }
     const posts: WPRawPost[] = await res.json();
-    return Array.isArray(posts) ? posts.map(mapPost) : [];
+    return Array.isArray(posts) ? posts.map((post) => mapPost(post, false)) : [];
   } catch (err) {
     console.error(`[wp] searchPosts("${trimmed}") fetch error — URL: ${url}`, err);
     return [];
@@ -423,7 +459,7 @@ export async function getPostsByCategory(categorySlug: string, limit = 20) {
       return [];
     }
     const posts: WPRawPost[] = await res.json();
-    return Array.isArray(posts) ? posts.map(mapPost) : [];
+    return Array.isArray(posts) ? posts.map((post) => mapPost(post, false)) : [];
   } catch {
     return [];
   }

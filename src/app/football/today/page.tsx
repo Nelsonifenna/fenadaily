@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import { getTodayMatches } from "@/football/content";
 import { buildBreadcrumbSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
@@ -13,7 +14,7 @@ const DESC = "Every football match on today, with kickoff times, competitions, a
 export const metadata: Metadata = {
   title: "Today's Football Matches & Kickoff Times",
   description: DESC,
-  alternates: { canonical: `${SITE_URL}/football/today` },
+  alternates: { canonical: `${SITE_URL}/football/today`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   openGraph: {
     type: "website",
     url: `${SITE_URL}/football/today`,
@@ -41,7 +42,7 @@ export default async function TodayFootballPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       <main className="text-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
           <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Football", href: "/football" }, { label: "Today" }]} />
@@ -52,7 +53,7 @@ export default async function TodayFootballPage() {
             <p className="dek mt-3 max-w-xl text-[1.0625rem] sm:text-lg">
               {matches.length > 0
                 ? `${matches.length} match${matches.length === 1 ? "" : "es"} scheduled today across the competitions we cover.`
-                : "No fixtures scheduled today in the competitions we cover — check back tomorrow."}
+                : "No fixtures scheduled today in the competitions we cover, check back tomorrow."}
             </p>
           </div>
 

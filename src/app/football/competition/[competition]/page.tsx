@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import { getCompetitionPage, getStandingsForCompetition } from "@/football/content";
 import { getCompetitionBySlug } from "@/football/competitions";
@@ -19,13 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!comp) return { title: "Competition Not Found", robots: { index: false, follow: false } };
 
   const title = `${comp.name}: Fixtures, Standings & Live Scores`;
-  const description = `${comp.name} fixtures, live scores, and the current standings table — updated automatically.`;
+  const description = `${comp.name} fixtures, live scores, and the current standings table, updated automatically.`;
   const compUrl = `${SITE_URL}/football/competition/${slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: compUrl },
+    alternates: { canonical: compUrl, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
     openGraph: {
       type: "website",
       url: compUrl,
@@ -62,7 +63,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       <main className="text-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:px-8 lg:py-14">
           <FootballBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Football", href: "/football" }, { label: comp.name }]} />
@@ -86,7 +87,7 @@ export default async function CompetitionPage({ params }: { params: Promise<Para
                 </div>
               ) : (
                 <div className="py-10 text-center">
-                  <p className="text-sm text-zinc-400">No upcoming fixtures found right now — check back soon.</p>
+                  <p className="text-sm text-zinc-400">No upcoming fixtures found right now, check back soon.</p>
                 </div>
               )}
             </section>

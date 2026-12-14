@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
         // at the edge indefinitely — this also means repeated/scripted hits
         // to this endpoint get served from cache instead of re-invoking the
         // (comparatively expensive) image renderer each time.
-        "Cache-Control": "public, immutable, max-age=31536000",
+        "Cache-Control": "public, immutable, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400",
       },
     }
   );

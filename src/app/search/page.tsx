@@ -11,14 +11,14 @@ function initials(name: string): string {
   return name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 }
 
-const AUTHOR_QUERY_PATTERN = /fena\s*daily|editorial|author|team|writer|journalist/i;
+const AUTHOR_QUERY_PATTERN = /fena\s*daily|editorial|author|team|writer|journalist|nelson|joseph/i;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 
 export const metadata: Metadata = {
   title: "Search",
   description: "Search Fena Daily for articles across AI, Football, Crypto, Business, Technology, Music, Politics, and more.",
-  alternates: { canonical: `${SITE_URL}/search` },
+  alternates: { canonical: `${SITE_URL}/search`, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Fena Daily" }] } },
   robots: { index: false, follow: true },
 };
 
@@ -28,8 +28,8 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const query = (q ?? "").trim();
-  const results = query ? await searchArticles(query, 24) : [];
+  const query = (q ?? "").trim().slice(0, 100);
+  const results = query.length >= 2 ? await searchArticles(query, 24) : [];
   const matchedCategories = query ? searchCategories(query) : [];
   const matchedAuthors = query ? AUTHOR_QUERY_PATTERN.test(query) : false;
   const hasAnyResults = results.length > 0 || matchedCategories.length > 0 || matchedAuthors;

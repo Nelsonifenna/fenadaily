@@ -37,7 +37,7 @@ export function ArticleCard({
         >
           <Image
             src={article.image}
-            alt={article.title}
+            alt=""
             fill
             className="object-cover object-center transition-[filter] duration-300 group-hover:brightness-110"
             sizes={c ? `(max-width: 400px) 96px, (max-width: 640px) 112px, ${imageSizes}` : imageSizes}
