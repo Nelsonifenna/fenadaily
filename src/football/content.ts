@@ -194,7 +194,15 @@ export async function getCompetitionPage(
 export async function getSitemapMatches(): Promise<MatchSummary[]> {
   if (!isFootballConfigured()) return [];
   try {
-    const matches = await getWindowMatches();
+    let matches;
+    try {
+      matches = await getWindowMatches();
+    } catch {
+      // One delayed retry: sitemap regeneration often collides with
+      // other pages refreshing against the free 10/minute quota.
+      await new Promise((r) => setTimeout(r, 20000));
+      matches = await getWindowMatches();
+    }
     const selected = selectIndexableMatches(matches);
     // An empty indexable set at runtime means provider trouble, not a
     // football-free fortnight. Throw so ISR keeps the last good sitemap
