@@ -195,7 +195,14 @@ export async function getSitemapMatches(): Promise<MatchSummary[]> {
   if (!isFootballConfigured()) return [];
   try {
     const matches = await getWindowMatches();
-    return selectIndexableMatches(matches);
+    const selected = selectIndexableMatches(matches);
+    // An empty indexable set at runtime means provider trouble, not a
+    // football-free fortnight. Throw so ISR keeps the last good sitemap
+    // instead of dropping every match URL.
+    if (selected.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
+      throw new FootballProviderUnavailableError("no indexable matches in window");
+    }
+    return selected;
   } catch (err) {
     rethrowTransient(err);
     console.error("[football] getSitemapMatches failed:", err);

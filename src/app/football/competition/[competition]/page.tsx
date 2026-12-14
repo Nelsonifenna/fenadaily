@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { jsonLd } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import { getCompetitionPage, getStandingsForCompetition } from "@/football/content";
-import { getCompetitionBySlug, COMPETITIONS } from "@/football/competitions";
+import { getCompetitionBySlug } from "@/football/competitions";
 import { buildBreadcrumbSchema } from "@/football/schema";
 import { SITE_URL } from "@/football/config";
 import { FootballBreadcrumb } from "@/components/football/FootballBreadcrumb";
@@ -11,9 +11,12 @@ import { MatchCard } from "@/components/football/MatchCard";
 import { StandingsTable } from "@/components/football/StandingsTable";
 
 export const revalidate = 900;
-export const dynamicParams = false;
+export const dynamicParams = true;
+// Empty params: prerendering every competition at build burns the free
+// provider quota (standings + fixtures per league) and can cache empty
+// pages. On-demand ISR fills each competition on first request instead.
 export function generateStaticParams() {
-  return COMPETITIONS.map((c) => ({ competition: c.slug }));
+  return [] as { competition: string }[];
 }
 
 type Params = { competition: string };
