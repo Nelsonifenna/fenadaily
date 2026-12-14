@@ -10,11 +10,10 @@ import { CATEGORIES } from "@/lib/categories";
 
 const MAX_DESKS = 4;
 
-// Explicit ISR window matching the WordPress post fetch cache (1h).
-// The publish webhook revalidates "/" immediately; this is only the
-// fallback if that webhook is missing or misfires, and it keeps the
-// heaviest-per-render page from ever rendering per visitor.
-export const revalidate = 3600;
+// Explicit ISR window matching the WordPress post fetch cache (5m), so
+// new articles reach the homepage within minutes without a webhook,
+// while keeping this heaviest-per-render page from rendering per visitor.
+export const revalidate = 300;
 
 function todayLabel(): string {
   return new Intl.DateTimeFormat("en-GB", {

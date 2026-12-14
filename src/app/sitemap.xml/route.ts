@@ -1,4 +1,3 @@
-import type { MetadataRoute } from "next";
 import { getAllPostsForSitemap } from "@/lib/wordpress";
 import { CATEGORIES } from "@/lib/categories";
 import { AUTHORS } from "@/lib/authors";
@@ -7,17 +6,24 @@ import { COMPETITIONS } from "@/football/competitions";
 import { getAllPredictions } from "@/predictions/data";
 import { isAccumulator, isIndexable, isSingle } from "@/predictions/logic";
 
-// Freshness, in order: the publish webhook (POST /api/revalidate) purges
-// the WordPress fetch cache tags and revalidates /sitemap.xml the instant a
-// post is published, so new articles normally appear within seconds. This
-// five minute window is only the fallback if that webhook is missing or
-// misfires, matching the sitemap fetch window in src/lib/wordpress.ts, so
-// the worst case is minutes rather than the hour or day this used to be.
-export const revalidate = 300; // 5m fallback, see comment above
+// This is a route handler, not the sitemap.ts metadata file, on purpose:
+// the metadata file's revalidate export did not refresh the live sitemap
+// (it stayed at its build-time copy for ~12 hours on 2026-12-14), and no
+// publish webhook is in use. Here the CDN caches the response for five
+// minutes (s-maxage) and revalidates in the background after that, while
+// every underlying fetch is itself cached, so regeneration is light and
+// a newly published article appears within about five minutes.
+type SitemapEntry = {
+  url: string;
+  lastModified?: Date;
+  changeFrequency?: string;
+  priority?: number;
+  images?: string[];
+};
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 
-const STATIC_ROUTES: MetadataRoute.Sitemap = [
+const STATIC_ROUTES: SitemapEntry[] = [
   {
     url: SITE_URL,
     lastModified: new Date(),
@@ -98,14 +104,14 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   },
 ];
 
-const CATEGORY_ROUTES: MetadataRoute.Sitemap = CATEGORIES.map(({ slug }) => ({
+const CATEGORY_ROUTES: SitemapEntry[] = CATEGORIES.map(({ slug }) => ({
   url: `${SITE_URL}/category/${slug}`,
   lastModified: new Date(),
   changeFrequency: "daily" as const,
   priority: 0.8,
 }));
 
-const AUTHOR_ROUTES: MetadataRoute.Sitemap = AUTHORS.map(({ slug }) => ({
+const AUTHOR_ROUTES: SitemapEntry[] = AUTHORS.map(({ slug }) => ({
   url: `${SITE_URL}/author/${slug}`,
   lastModified: new Date(),
   changeFrequency: "weekly" as const,
@@ -116,16 +122,16 @@ const AUTHOR_ROUTES: MetadataRoute.Sitemap = AUTHORS.map(({ slug }) => ({
 // (getSitemapMatches) already handles a missing/unreachable provider by
 // returning an empty array, so this can never break sitemap generation for
 // the rest of the site.
-const FOOTBALL_COMPETITION_ROUTES: MetadataRoute.Sitemap = COMPETITIONS.map(({ slug }) => ({
+const FOOTBALL_COMPETITION_ROUTES: SitemapEntry[] = COMPETITIONS.map(({ slug }) => ({
   url: `${SITE_URL}/football/competition/${slug}`,
   lastModified: new Date(),
   changeFrequency: "daily" as const,
   priority: 0.6,
 }));
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let articleRoutes: MetadataRoute.Sitemap = [];
-  let footballMatchRoutes: MetadataRoute.Sitemap = [];
+async function buildSitemap(): Promise<SitemapEntry[]> {
+  let articleRoutes: SitemapEntry[] = [];
+  let footballMatchRoutes: SitemapEntry[] = [];
 
   try {
     // Paginates through every published post (see getAllPostsForSitemap),
@@ -164,7 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // real selections/analysis (see isIndexable). Filtered/paginated archive
   // variants are deliberately never listed.
   const predictions = await getAllPredictions();
-  const predictionRoutes: MetadataRoute.Sitemap = [];
+  const predictionRoutes: SitemapEntry[] = [];
   if (predictions.length > 0) {
     const newest = new Date(Math.max(...predictions.map((p) => new Date(p.dateModified).getTime())));
     const hubs: { path: string; show: boolean; priority: number }[] = [
@@ -198,4 +204,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...footballMatchRoutes,
     ...predictionRoutes,
   ];
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+export async function GET() {
+  const entries = await buildSitemap();
+  const urls = entries
+    .map((entry) => {
+      const parts = [`    <loc>${escapeXml(entry.url)}</loc>`];
+      if (entry.lastModified) {
+        parts.push(`    <lastmod>${entry.lastModified.toISOString()}</lastmod>`);
+      }
+      if (entry.changeFrequency) {
+        parts.push(`    <changefreq>${entry.changeFrequency}</changefreq>`);
+      }
+      if (entry.priority !== undefined) {
+        parts.push(`    <priority>${entry.priority}</priority>`);
+      }
+      for (const image of entry.images ?? []) {
+        parts.push(
+          `    <image:image><image:loc>${escapeXml(image)}</image:loc></image:image>`
+        );
+      }
+      return `  <url>\n${parts.join("\n")}\n  </url>`;
+    })
+    .join("\n");
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>`;
+
+  return new Response(xml, {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control":
+        "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+    },
+  });
 }

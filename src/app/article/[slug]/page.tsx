@@ -18,12 +18,10 @@ import {
 import { getAuthorBySlug, getDefaultAuthor, getAuthorXHandle, authorPhotoExists } from "@/lib/authors";
 import { getAllPostSlugs } from "@/lib/wordpress";
 
-// 1h ISR fallback; the WordPress webhook (/api/revalidate) refreshes the
-// exact article path immediately on publish/update, so this window only
-// bounds staleness if that webhook is missing or misfires. Doubling the
-// previous 30m window halves expiry-driven re-renders, the largest
-// Active CPU route on Vercel.
-export const revalidate = 3600;
+// 5m ISR: no publish webhook is in use, so this window bounds how long a
+// newly published article (or a slug checked before it existed) can stay
+// invisible. Re-renders only happen on request after the window lapses.
+export const revalidate = 300;
 
 // Pre-render every published article at build time (build CPU is not
 // Fluid Active CPU). New slugs not known at build time still render on

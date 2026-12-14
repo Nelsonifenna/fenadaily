@@ -8,7 +8,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { ArticleCard } from "@/components/ArticleCard";
 import { AuthorSocialLinks } from "@/components/AuthorSocialLinks";
 
-export const revalidate = 900;
+export const revalidate = 300; // 5m, matches WordPress post fetch window
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 

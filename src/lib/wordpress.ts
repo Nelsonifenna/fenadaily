@@ -82,12 +82,14 @@ export function sanitizeContentHtml(html: string): string {
   return sanitizeHtml(html, SANITIZE_OPTIONS);
 }
 
-// 1h (was 30m): this fetch cache caps the effective ISR window of every
-// page that lists or shows posts, so it is the main lever on expiry-driven
-// re-renders. The publish webhook (/api/revalidate) refreshes homepage,
-// sitemap, article, category and author paths immediately, so this only
-// bounds staleness if that webhook is missing or misfires.
-const REVALIDATE_POSTS = 3600;
+// 5m: this fetch cache caps the effective ISR window of every page that
+// lists or shows posts. There is no publish webhook in use, so this window
+// is what bounds how long a newly published article can stay invisible
+// (including a slug lookup that returned empty before the article existed).
+// Five minutes keeps that bound short; re-renders only happen when a page
+// is actually requested after the window lapses, and every fetch here is
+// a small fields-limited WordPress request, so the CPU cost stays low.
+const REVALIDATE_POSTS = 300;
 const REVALIDATE_PAGES = 3600;
 const REVALIDATE_CATS  = 3600;
 

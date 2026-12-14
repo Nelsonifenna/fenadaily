@@ -3,7 +3,7 @@ import { getLatestPosts } from "@/lib/content";
 // RSS feed of the latest articles. Freshness signal for readers, feed
 // readers and aggregators; the publish webhook revalidates article paths,
 // and this 1h window matches the underlying WordPress fetch cache.
-export const revalidate = 3600;
+export const revalidate = 300;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fenadaily.com";
 
@@ -51,7 +51,7 @@ ${items}
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
     },
   });
 }
