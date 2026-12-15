@@ -148,6 +148,14 @@ const WP_HEADERS = {
   "Accept":     "application/json",
 } as const;
 
+// List and single post queries ask only for fields mapPost reads. The
+// default post object also carries guid, link, meta and plugin fields,
+// which WordPress must build and serialize on every cache miss. On a
+// small shared host that wasted PHP work is real CPU, and these queries
+// regenerate every five minutes across many pages.
+const POST_FIELDS =
+  "slug,date,date_gmt,modified,modified_gmt,sticky,featured,title,excerpt,content,_links,_embedded";
+
 export async function wpFetch(url: string, init: RequestInit = {}): Promise<Response> {
   return fetch(url, {
     signal: AbortSignal.timeout(8000),
@@ -280,13 +288,17 @@ function mapPost(post: WPRawPost, full = true) {
 // ── Posts ──────────────────────────────────────────────────────────────────
 
 export async function getAllPosts(limit = 20) {
-  const url = `${WP_API}/posts?per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
+  // One shared cache entry for every "latest posts" caller (homepage 40,
+  // feed 30, article rail 7, featured fallback 1). Distinct per_page
+  // values used to mean distinct WordPress queries on every regeneration.
+  const fetchLimit = limit > 40 ? 100 : 40;
+  const url = `${WP_API}/posts?per_page=${fetchLimit}&_fields=${POST_FIELDS}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
   try {
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) throw new WordPressUnavailableError(`getAllPosts ${res.status}`);
     const posts: WPRawPost[] = await res.json();
     if (!Array.isArray(posts)) throw new WordPressUnavailableError("getAllPosts invalid response");
-    return posts.map((post) => mapPost(post, false));
+    return posts.slice(0, limit).map((post) => mapPost(post, false));
   } catch (err) {
     console.error(`[wp] getAllPosts fetch error — URL: ${url}`, err);
     if (isBuildPhase()) return [];
@@ -402,7 +414,7 @@ export async function getAllPostSlugs(): Promise<string[]> {
 }
 
 export async function getFeaturedPosts(limit = 3) {
-  const url = `${WP_API}/posts?sticky=true&per_page=${limit}&_embed=author,wp:featuredmedia,wp:term`;
+  const url = `${WP_API}/posts?sticky=true&per_page=${limit}&_fields=${POST_FIELDS}&_embed=author,wp:featuredmedia,wp:term`;
   try {
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) {
@@ -419,7 +431,7 @@ export async function getFeaturedPosts(limit = 3) {
 }
 
 export async function getPostBySlug(slug: string) {
-  const url = `${WP_API}/posts?slug=${encodeURIComponent(slug)}&_embed=author,wp:featuredmedia,wp:term`;
+  const url = `${WP_API}/posts?slug=${encodeURIComponent(slug)}&_fields=${POST_FIELDS}&_embed=author,wp:featuredmedia,wp:term`;
   try {
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) throw new WordPressUnavailableError(`getPostBySlug ${res.status}`);
@@ -435,9 +447,12 @@ export async function getPostBySlug(slug: string) {
 }
 
 export async function searchPosts(query: string, limit = 20) {
-  const trimmed = query.trim();
+  // Normalise so "AI", " ai " and "ai" share one cached WordPress query
+  // instead of three. Unique bot queries still reach WordPress, but
+  // repeat and case-variant searches no longer multiply CMS load.
+  const trimmed = query.trim().toLowerCase().replace(/\s+/g, " ");
   if (!trimmed) return [];
-  const url = `${WP_API}/posts?search=${encodeURIComponent(trimmed)}&per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=relevance`;
+  const url = `${WP_API}/posts?search=${encodeURIComponent(trimmed)}&per_page=24&_fields=${POST_FIELDS}&_embed=author,wp:featuredmedia,wp:term&orderby=relevance`;
   try {
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) {
@@ -445,7 +460,7 @@ export async function searchPosts(query: string, limit = 20) {
       return [];
     }
     const posts: WPRawPost[] = await res.json();
-    return Array.isArray(posts) ? posts.map((post) => mapPost(post, false)) : [];
+    return Array.isArray(posts) ? posts.slice(0, limit).map((post) => mapPost(post, false)) : [];
   } catch (err) {
     console.error(`[wp] searchPosts("${trimmed}") fetch error — URL: ${url}`, err);
     return [];
@@ -453,7 +468,7 @@ export async function searchPosts(query: string, limit = 20) {
 }
 
 export async function getPostsByCategory(categorySlug: string, limit = 20) {
-  const catUrl = `${WP_API}/categories?slug=${encodeURIComponent(categorySlug)}`;
+  const catUrl = `${WP_API}/categories?slug=${encodeURIComponent(categorySlug)}&_fields=id,slug,name,description,count`;
   try {
     const catRes = await wpFetch(catUrl, { next: { revalidate: REVALIDATE_CATS, tags: [WP_CATS_TAG] } });
     if (!catRes.ok) throw new WordPressUnavailableError(`category lookup ${catRes.status}`);
@@ -462,12 +477,16 @@ export async function getPostsByCategory(categorySlug: string, limit = 20) {
     if (cats.length === 0) return [];
 
     const catId = cats[0].id;
-    const url = `${WP_API}/posts?categories=${catId}&per_page=${limit}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
+    // Shared cache entry per category: metadata (1), related rail (4),
+    // more-from-category (5) and the category page (24) previously ran
+    // four separate WordPress queries for the same category.
+    const fetchLimit = limit > 24 ? limit : 24;
+    const url = `${WP_API}/posts?categories=${catId}&per_page=${fetchLimit}&_fields=${POST_FIELDS}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) throw new WordPressUnavailableError(`getPostsByCategory ${res.status}`);
     const posts: WPRawPost[] = await res.json();
     if (!Array.isArray(posts)) throw new WordPressUnavailableError("getPostsByCategory invalid response");
-    return posts.map((post) => mapPost(post, false));
+    return posts.slice(0, limit).map((post) => mapPost(post, false));
   } catch (err) {
     if (isBuildPhase()) return [];
     throw err instanceof WordPressUnavailableError ? err : new WordPressUnavailableError("getPostsByCategory failed");
@@ -484,7 +503,7 @@ export type WPCategory = {
 };
 
 export async function getAllCategories(): Promise<WPCategory[]> {
-  const url = `${WP_API}/categories?per_page=100&hide_empty=false`;
+  const url = `${WP_API}/categories?per_page=100&hide_empty=false&_fields=id,slug,name,description,count`;
   try {
     const res = await wpFetch(url, { next: { revalidate: REVALIDATE_CATS, tags: [WP_CATS_TAG] } });
     if (!res.ok) {
