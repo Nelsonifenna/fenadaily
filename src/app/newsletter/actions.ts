@@ -121,7 +121,7 @@ function buildConfirmationEmail(
   <div style="display:none;max-height:0;overflow:hidden;">Confirm your Fena Daily newsletter subscription. The link expires in 48 hours.</div>
   <table cellpadding="0" cellspacing="0" role="presentation" width="100%" style="max-width:520px;margin:0 auto;background-color:#fbf8f1;border:1px solid #e7dfcf;border-radius:12px;">
     <tr><td style="padding:28px;">
-      <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#22262e;">Fena Daily<span style="color:#d97706;">.</span></p>
+      <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#22262e;">Fena Daily</p>
       <p style="margin:0 0 12px;font-size:16px;font-weight:700;color:#22262e;">Confirm your subscription</p>
       <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#444a54;">You are receiving this email because this address was entered in the newsletter signup form at fenadaily.com. Press the button below to finish subscribing to the Fena Daily newsletter.</p>
       <p style="margin:0 0 20px;"><a href="${confirmUrl}" style="display:inline-block;background-color:#fbbf24;color:#22262e;font-size:14px;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;">Confirm subscription</a></p>

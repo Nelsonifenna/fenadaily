@@ -67,7 +67,7 @@ export function Footer() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.6fr_1fr_1fr]">
           <div>
             <Link href="/" className="font-serif text-2xl font-semibold tracking-[-0.02em] text-white">
-              Fena Daily<span className="text-[#f59e0b]" aria-hidden>.</span>
+              Fena Daily
             </Link>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-400">
               Independent reporting and explainers on AI, football, crypto, business, technology and the ideas shaping our world.
