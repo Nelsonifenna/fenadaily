@@ -5,6 +5,7 @@ import { getSitemapMatches } from "@/football/content";
 import { COMPETITIONS } from "@/football/competitions";
 import { getAllPredictions } from "@/predictions/data";
 import { isAccumulator, isIndexable, isSingle } from "@/predictions/logic";
+import { orFallback } from "@/lib/degrade";
 
 // This is a route handler, not the sitemap.ts metadata file, on purpose:
 // the metadata file's revalidate export did not refresh the live sitemap
@@ -191,7 +192,14 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
     console.error("[sitemap] WordPress unreachable at build time", err);
   }
 
-  const matches = await getSitemapMatches();
+  // Football provider failure must never block the whole sitemap:
+  // getSitemapMatches throws on transient provider trouble, and an
+  // uncaught throw here made ISR keep serving the last good sitemap
+  // for many hours (Age passed 19 hours on 2026-12-15), hiding new
+  // articles from Google. Degrade to no match URLs for this
+  // regeneration instead; articles, categories and static routes
+  // still refresh, and the next regeneration retries the provider.
+  const matches = await orFallback(getSitemapMatches, [], "sitemap football matches");
   const now = new Date();
   footballMatchRoutes = matches.map((m) => ({
     url: `${SITE_URL}/football/watch/${m.slug}`,
@@ -208,7 +216,7 @@ async function buildSitemap(): Promise<SitemapEntry[]> {
   // noindex while empty), and individual predictions only when they carry
   // real selections/analysis (see isIndexable). Filtered/paginated archive
   // variants are deliberately never listed.
-  const predictions = await getAllPredictions();
+  const predictions = await orFallback(getAllPredictions, [], "sitemap predictions");
   const predictionRoutes: SitemapEntry[] = [];
   if (predictions.length > 0) {
     const newest = new Date(Math.max(...predictions.map((p) => new Date(p.dateModified).getTime())));
