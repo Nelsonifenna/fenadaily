@@ -56,7 +56,6 @@ export const AUTHORS: AuthorProfile[] = [
     social: [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/nelsonjosep", icon: "linkedin" },
       { label: "GitHub",   href: "https://github.com/Nelsonifenna",         icon: "github" },
-      { label: "X",        href: "https://x.com/mrfecox",                  icon: "x" },
       { label: "Email",    href: "mailto:fenadaily@gmail.com",       icon: "email" },
     ],
   },
