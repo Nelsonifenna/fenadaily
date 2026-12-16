@@ -37,11 +37,6 @@ yarn-error.log*
 .env.development
 .env.production
 
-# vercel
-.vercel
-
-# claude code local settings
-.claude/
 
 # typescript
 *.tsbuildinfo
