@@ -52,7 +52,11 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/"],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: [
+      `${SITE_URL}/sitemap.xml`,
+      `${SITE_URL}/sitemaps/articles.xml`,
+      `${SITE_URL}/feed.xml`,
+    ],
     host: SITE_URL,
   };
 }

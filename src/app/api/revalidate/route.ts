@@ -59,8 +59,12 @@ export async function POST(request: NextRequest) {
     // its own even if WordPress sends no payload at all.
   }
 
-  const revalidated: string[] = ["/sitemap.xml", "/", "/feed.xml"];
+  const revalidated: string[] = ["/sitemap.xml", "/sitemaps/articles.xml", "/sitemaps/pages.xml", "/sitemaps/football.xml", "/sitemaps/predictions.xml", "/", "/feed.xml"];
   revalidatePath("/sitemap.xml");
+  revalidatePath("/sitemaps/articles.xml");
+  revalidatePath("/sitemaps/pages.xml");
+  revalidatePath("/sitemaps/football.xml");
+  revalidatePath("/sitemaps/predictions.xml");
   revalidatePath("/");
   revalidatePath("/feed.xml");
 

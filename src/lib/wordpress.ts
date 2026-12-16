@@ -298,7 +298,12 @@ export async function getAllPosts(limit = 20) {
     if (!res.ok) throw new WordPressUnavailableError(`getAllPosts ${res.status}`);
     const posts: WPRawPost[] = await res.json();
     if (!Array.isArray(posts)) throw new WordPressUnavailableError("getAllPosts invalid response");
-    return posts.slice(0, limit).map((post) => mapPost(post, false));
+    // Sort by publish date here, not only in the WordPress query, so a
+    // sticky post can never displace newer articles from Latest lists.
+    return posts
+      .map((post) => mapPost(post, false))
+      .sort((a, b) => new Date(b.datePublished).getTime() - new Date(a.datePublished).getTime())
+      .slice(0, limit);
   } catch (err) {
     console.error(`[wp] getAllPosts fetch error — URL: ${url}`, err);
     if (isBuildPhase()) return [];

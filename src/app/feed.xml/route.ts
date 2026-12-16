@@ -51,6 +51,9 @@ export async function GET() {
     <description>Independent coverage of AI, Football, Crypto, Business, Technology, Politics, and Personal Growth.</description>
     <language>en-us</language>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
+    <lastBuildDate>${posts[0] ? new Date(posts[0].dateModified).toUTCString() : new Date().toUTCString()}</lastBuildDate>
+    <ttl>5</ttl>
 ${items}
   </channel>
 </rss>`;
