@@ -19,13 +19,13 @@ export async function submitRecentArticlesToIndexNow(
     (e) =>
       e.url.includes("/article/") &&
       e.lastModified &&
+      now - e.lastModified.getTime() >= 0 &&
       now - e.lastModified.getTime() < 48 * 60 * 60 * 1000 &&
       now - (submitted.get(e.url) ?? 0) > RESUBMIT_AFTER_MS,
   );
   if (recent.length === 0) return;
-  recent.forEach((e) => submitted.set(e.url, now));
   try {
-    await fetch("https://api.indexnow.org/indexnow", {
+    const res = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({
@@ -36,6 +36,9 @@ export async function submitRecentArticlesToIndexNow(
       }),
       signal: AbortSignal.timeout(3000),
     });
+    // Mark submitted only after acceptance, so a failed request is
+    // retried on the next regeneration instead of blocked for a day.
+    if (res.ok) recent.forEach((e) => submitted.set(e.url, now));
   } catch {
     // Best effort only.
   }

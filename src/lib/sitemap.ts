@@ -120,14 +120,20 @@ const FOOTBALL_COMPETITION_ROUTES: SitemapEntry[] = COMPETITIONS.map(({ slug }) 
   priority: 0.6,
 }));
 
-export async function buildSitemapSections(): Promise<{ articles: SitemapEntry[]; pages: SitemapEntry[]; football: SitemapEntry[]; predictions: SitemapEntry[]; newestArticle?: Date }> {
+export type SitemapSection = "articles" | "pages" | "football" | "predictions";
+
+// Each child sitemap builds only its own section. Building every section
+// for every child coupled them together again: a WordPress outage would
+// fail the pages, football and predictions sitemaps too, and every child
+// regeneration hit the CMS and football provider unnecessarily.
+export async function buildSitemapSections(section?: SitemapSection): Promise<{ articles: SitemapEntry[]; pages: SitemapEntry[]; football: SitemapEntry[]; predictions: SitemapEntry[]; newestArticle?: Date }> {
   let articleRoutes: SitemapEntry[] = [];
   let categoryRoutes: SitemapEntry[] = CATEGORY_ROUTES;
   let authorRoutes: SitemapEntry[] = AUTHOR_ROUTES;
   let footballMatchRoutes: SitemapEntry[] = [];
   let newestArticle: Date | undefined;
 
-  try {
+  if (!section || section === "articles") try {
     // Paginates through every published post (see getAllPostsForSitemap),
     // not just the most recent 100, and uses each post's real modified date
     // rather than the moment the sitemap happened to regenerate — Google
@@ -189,7 +195,7 @@ export async function buildSitemapSections(): Promise<{ articles: SitemapEntry[]
   // articles from Google. Degrade to no match URLs for this
   // regeneration instead; articles, categories and static routes
   // still refresh, and the next regeneration retries the provider.
-  const matches = await orFallback(getSitemapMatches, [], "sitemap football matches");
+  const matches = !section || section === "football" ? await orFallback(getSitemapMatches, [], "sitemap football matches") : [];
   const now = new Date();
   footballMatchRoutes = matches.map((m) => ({
     url: `${SITEMAP_SITE_URL}/football/watch/${m.slug}`,
@@ -206,7 +212,7 @@ export async function buildSitemapSections(): Promise<{ articles: SitemapEntry[]
   // noindex while empty), and individual predictions only when they carry
   // real selections/analysis (see isIndexable). Filtered/paginated archive
   // variants are deliberately never listed.
-  const predictions = await orFallback(getAllPredictions, [], "sitemap predictions");
+  const predictions = !section || section === "predictions" ? await orFallback(getAllPredictions, [], "sitemap predictions") : [];
   const predictionRoutes: SitemapEntry[] = [];
   if (predictions.length > 0) {
     const newest = new Date(Math.max(...predictions.map((p) => new Date(p.dateModified).getTime())));
@@ -259,10 +265,12 @@ function escapeXml(value: string): string {
 }
 
 export function renderUrlset(entries: SitemapEntry[]): Response {
+  const seen = new Set<string>();
   const urls = entries
+    .filter((entry) => (seen.has(entry.url) ? false : (seen.add(entry.url), true)))
     .map((entry) => {
       const parts = [`    <loc>${escapeXml(entry.url)}</loc>`];
-      if (entry.lastModified) parts.push(`    <lastmod>${entry.lastModified.toISOString()}</lastmod>`);
+      if (entry.lastModified && !Number.isNaN(entry.lastModified.getTime())) parts.push(`    <lastmod>${entry.lastModified.toISOString()}</lastmod>`);
       if (entry.changeFrequency) parts.push(`    <changefreq>${entry.changeFrequency}</changefreq>`);
       if (entry.priority !== undefined) parts.push(`    <priority>${entry.priority}</priority>`);
       for (const image of entry.images ?? []) {
