@@ -1,4 +1,4 @@
-import { getLatestPosts } from "@/lib/content";
+import { getAllPosts } from "@/lib/wordpress";
 
 // RSS feed of the latest articles. Freshness signal for readers, feed
 // readers and aggregators; this five minute window matches the
@@ -18,7 +18,8 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const posts = await getLatestPosts(30);
+  // Fresh fetch, CDN cache only: same stale-bake fix as the sitemaps.
+  const posts = await getAllPosts(30, { fresh: true });
   // An empty result means the WordPress fetch failed (the site always
   // has published articles). Throw so ISR keeps serving the last good
   // feed instead of caching an empty one.
@@ -61,7 +62,7 @@ ${items}
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400",
     },
   });
 }

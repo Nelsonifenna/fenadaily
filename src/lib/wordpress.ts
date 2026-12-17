@@ -134,11 +134,15 @@ export const WP_POSTS_TAG = "wordpress-posts";
 export const WP_PAGES_TAG = "wordpress-pages";
 export const WP_CATS_TAG  = "wordpress-categories";
 
-// The sitemap fetch gets a short window of its own. It is one paginated
-// request set, only re-run when a crawler asks for /sitemap.xml after the
-// window lapses, so five minutes costs almost nothing and bounds sitemap
-// staleness even if the publish webhook is missing or misfires.
-const REVALIDATE_SITEMAP = 300;
+// Discovery surfaces (sitemaps, feed) fetch with cache: "no-store" and
+// rely on the route's CDN s-maxage alone. Stacking a 300s fetch data
+// cache under a 300s route cache did not bound staleness at five
+// minutes: Next serves a stale fetch entry while it revalidates in the
+// background, so a regenerating sitemap could bake that old response
+// into a brand new route copy (observed 2026-12-17, Age 0 sitemap still
+// stopping at 2026-12-14, hiding three new articles from Google). One
+// cache layer cannot disagree with itself, and one small fields-limited
+// request per CDN window is cheap for the CMS.
 
 // Headers added to every WordPress API request.
 // A realistic User-Agent is required — WAFs and CDNs block headless fetches
@@ -287,14 +291,14 @@ function mapPost(post: WPRawPost, full = true) {
 
 // ── Posts ──────────────────────────────────────────────────────────────────
 
-export async function getAllPosts(limit = 20) {
+export async function getAllPosts(limit = 20, options: { fresh?: boolean } = {}) {
   // One shared cache entry for every "latest posts" caller (homepage 40,
   // feed 30, article rail 7, featured fallback 1). Distinct per_page
   // values used to mean distinct WordPress queries on every regeneration.
   const fetchLimit = limit > 40 ? 100 : 40;
   const url = `${WP_API}/posts?per_page=${fetchLimit}&_fields=${POST_FIELDS}&_embed=author,wp:featuredmedia,wp:term&orderby=date&order=desc`;
   try {
-    const res = await wpFetch(url, { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
+    const res = await wpFetch(url, options.fresh ? { cache: "no-store" } : { next: { revalidate: REVALIDATE_POSTS, tags: [WP_POSTS_TAG] } });
     if (!res.ok) throw new WordPressUnavailableError(`getAllPosts ${res.status}`);
     const posts: WPRawPost[] = await res.json();
     if (!Array.isArray(posts)) throw new WordPressUnavailableError("getAllPosts invalid response");
@@ -336,9 +340,7 @@ export async function getAllPostsForSitemap() {
     `&_embed=wp:featuredmedia,wp:term&orderby=date&order=desc`;
 
   const fetchPage = async (page: number) => {
-    const res = await wpFetch(`${baseUrl}&page=${page}`, {
-      next: { revalidate: REVALIDATE_SITEMAP, tags: [WP_POSTS_TAG] },
-    });
+    const res = await wpFetch(`${baseUrl}&page=${page}`, { cache: "no-store" });
     if (!res.ok) {
       throw new Error(
         `[wp] getAllPostsForSitemap page ${page} failed: ${res.status} ${res.statusText}`

@@ -208,10 +208,11 @@ export class PredictionsUnavailableError extends Error {
 
 type ListResult = { items: Prediction[]; ok: boolean };
 
-const fetchList = cache(async (): Promise<ListResult> => {
+const fetchList = cache(async (fresh = false): Promise<ListResult> => {
+  const opts: RequestInit = fresh ? { cache: "no-store" } : FETCH_OPTS;
   const base = `${ENDPOINT}?per_page=100&orderby=date&order=desc&_embed=wp:featuredmedia&_fields=${LIST_FIELDS}`;
   try {
-    const first = await wpFetch(`${base}&page=1`, FETCH_OPTS);
+    const first = await wpFetch(`${base}&page=1`, opts);
     if (first.status === 404) {
       // Plugin not installed/activated yet — an expected state, not an error.
       return { items: [], ok: true };
@@ -227,7 +228,7 @@ const fetchList = cache(async (): Promise<ListResult> => {
     const totalPages = Math.min(Number(first.headers.get("X-WP-TotalPages")) || 1, MAX_PAGES);
     if (totalPages > 1) {
       const rest = await Promise.all(
-        Array.from({ length: totalPages - 1 }, (_, i) => wpFetch(`${base}&page=${i + 2}`, FETCH_OPTS))
+        Array.from({ length: totalPages - 1 }, (_, i) => wpFetch(`${base}&page=${i + 2}`, opts))
       );
       for (const res of rest) {
         // A missing page would silently drop predictions from the results
@@ -277,8 +278,11 @@ async function autoSettle(predictions: Prediction[]): Promise<Prediction[]> {
   return applyAutoSettlement(predictions, matches);
 }
 
-export async function getAllPredictions(): Promise<Prediction[]> {
-  return autoSettle((await fetchList()).items);
+export async function getAllPredictions(options: { fresh?: boolean; settle?: boolean } = {}): Promise<Prediction[]> {
+  const items = (await fetchList(options.fresh ?? false)).items;
+  // Sitemaps need slugs and modified dates only, so they skip settlement
+  // and never touch the football provider.
+  return options.settle === false ? items : autoSettle(items);
 }
 
 /**

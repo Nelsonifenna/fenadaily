@@ -212,7 +212,7 @@ export async function buildSitemapSections(section?: SitemapSection): Promise<{ 
   // noindex while empty), and individual predictions only when they carry
   // real selections/analysis (see isIndexable). Filtered/paginated archive
   // variants are deliberately never listed.
-  const predictions = !section || section === "predictions" ? await orFallback(getAllPredictions, [], "sitemap predictions") : [];
+  const predictions = !section || section === "predictions" ? await orFallback(() => getAllPredictions({ fresh: true, settle: false }), [], "sitemap predictions") : [];
   const predictionRoutes: SitemapEntry[] = [];
   if (predictions.length > 0) {
     const newest = new Date(Math.max(...predictions.map((p) => new Date(p.dateModified).getTime())));
@@ -283,7 +283,7 @@ export function renderUrlset(entries: SitemapEntry[]): Response {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400",
     },
   });
 }
@@ -295,15 +295,38 @@ export const CHILD_SITEMAPS = [
   "/sitemaps/predictions.xml",
 ] as const;
 
-export function renderSitemapIndex(): Response {
-  const items = CHILD_SITEMAPS.map(
-    (path) => `  <sitemap>\n    <loc>${escapeXml(SITEMAP_SITE_URL + path)}</loc>\n  </sitemap>`,
-  ).join("\n");
+export async function renderSitemapIndex(): Promise<Response> {
+  // Real lastmod per child, so Google can tell articles.xml changed
+  // without refetching everything on faith. Every lookup degrades to
+  // "no lastmod" on failure: the index itself must never go down with
+  // WordPress, and the football provider is not consulted at all (its
+  // match window rolls at UTC midnight, which is when that child
+  // genuinely changes).
+  const [posts, predictions] = await Promise.all([
+    orFallback(getAllPostsForSitemap, [], "sitemap index articles"),
+    orFallback(() => getAllPredictions({ fresh: true, settle: false }), [], "sitemap index predictions"),
+  ]);
+  const newest = (dates: string[]) =>
+    dates.length ? new Date(Math.max(...dates.map((d) => new Date(d).getTime()))) : undefined;
+  const now = new Date();
+  const lastmod: Record<(typeof CHILD_SITEMAPS)[number], Date | undefined> = {
+    "/sitemaps/articles.xml": newest(posts.map((post) => post.dateModified)),
+    "/sitemaps/pages.xml": newest(
+      STATIC_ROUTES.flatMap((r) => (r.lastModified ? [r.lastModified.toISOString()] : [])),
+    ),
+    "/sitemaps/football.xml": new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
+    "/sitemaps/predictions.xml": newest(predictions.map((p) => p.dateModified)),
+  };
+  const items = CHILD_SITEMAPS.map((path) => {
+    const date = lastmod[path];
+    const mod = date && !Number.isNaN(date.getTime()) ? `\n    <lastmod>${date.toISOString()}</lastmod>` : "";
+    return `  <sitemap>\n    <loc>${escapeXml(SITEMAP_SITE_URL + path)}</loc>${mod}\n  </sitemap>`;
+  }).join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>`;
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400",
     },
   });
 }
