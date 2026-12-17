@@ -264,6 +264,11 @@ function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
+// No stale-while-revalidate on discovery surfaces: after the 300s CDN
+// window lapses, the CDN must revalidate before serving, or the first
+// crawler through could still receive the previous sitemap copy and
+// miss new articles. stale-if-error stays, so a WordPress outage can
+// still serve the last good copy instead of an error.
 export function renderUrlset(entries: SitemapEntry[]): Response {
   const seen = new Set<string>();
   const urls = entries
@@ -283,7 +288,7 @@ export function renderUrlset(entries: SitemapEntry[]): Response {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-if-error=86400",
     },
   });
 }
@@ -326,7 +331,7 @@ export async function renderSitemapIndex(): Promise<Response> {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-if-error=86400",
     },
   });
 }

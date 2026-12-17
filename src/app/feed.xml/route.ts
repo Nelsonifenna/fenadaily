@@ -62,7 +62,7 @@ ${items}
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-if-error=86400",
     },
   });
 }
