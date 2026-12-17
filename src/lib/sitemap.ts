@@ -212,7 +212,14 @@ export async function buildSitemapSections(section?: SitemapSection): Promise<{ 
   // noindex while empty), and individual predictions only when they carry
   // real selections/analysis (see isIndexable). Filtered/paginated archive
   // variants are deliberately never listed.
-  const predictions = !section || section === "predictions" ? await orFallback(() => getAllPredictions({ fresh: true, settle: false }), [], "sitemap predictions") : [];
+  // The predictions child itself is strict: degrading to [] there
+  // would cache an empty sitemap as a successful 200. Throwing lets
+  // stale-if-error serve the last good copy until WordPress recovers.
+  const predictions = section === "predictions"
+    ? await getAllPredictions({ fresh: true, settle: false, strict: true })
+    : !section
+      ? await orFallback(() => getAllPredictions({ fresh: true, settle: false }), [], "sitemap predictions")
+      : [];
   const predictionRoutes: SitemapEntry[] = [];
   if (predictions.length > 0) {
     const newest = new Date(Math.max(...predictions.map((p) => new Date(p.dateModified).getTime())));

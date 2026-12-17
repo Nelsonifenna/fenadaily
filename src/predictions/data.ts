@@ -278,8 +278,16 @@ async function autoSettle(predictions: Prediction[]): Promise<Prediction[]> {
   return applyAutoSettlement(predictions, matches);
 }
 
-export async function getAllPredictions(options: { fresh?: boolean; settle?: boolean } = {}): Promise<Prediction[]> {
-  const items = (await fetchList(options.fresh ?? false)).items;
+export async function getAllPredictions(options: { fresh?: boolean; settle?: boolean; strict?: boolean } = {}): Promise<Prediction[]> {
+  const result = await fetchList(options.fresh ?? false);
+  // Strict callers (the predictions sitemap) must fail on a CMS outage
+  // instead of returning an empty list: an empty 200 sitemap would be
+  // cached by the CDN and hide every prediction, while an error lets
+  // stale-if-error keep serving the last good copy.
+  if (options.strict && !result.ok && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
+    throw new PredictionsUnavailableError("Predictions list unavailable");
+  }
+  const items = result.items;
   // Sitemaps need slugs and modified dates only, so they skip settlement
   // and never touch the football provider.
   return options.settle === false ? items : autoSettle(items);
